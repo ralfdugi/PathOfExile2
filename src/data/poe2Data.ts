@@ -12,6 +12,11 @@ export const ASSET_IMAGES = {
   cathedral: '/src/assets/images/poe2_sorceress_cathedral_1798353073604.jpg',
   astrolabe: '/src/assets/images/poe2_astrolabe_tree_bg_1798353075925.jpg',
   gemsAltar: '/src/assets/images/poe2_skill_gems_altar_1798353074137.jpg',
+  metaHero: '/src/assets/images/metahub_hero_stormweaver_1798354406197.jpg',
+  sceneLightning: '/src/assets/images/skill_scene_lightning_1798354406048.jpg',
+  sceneCold: '/src/assets/images/skill_scene_cold_1798354405885.jpg',
+  sceneFire: '/src/assets/images/skill_scene_fire_1798354407216.jpg',
+  arenaFloor: '/src/assets/images/arena_floor_sanctum_1798354407794.jpg',
 } as const;
 
 export interface BuildRouteInfo {
@@ -96,7 +101,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Considered Casting, Living Lightning I, Elemental Penetration, Pierce / Lightning Mastery',
     gearAndPassives: 'Kostur: +poziomy zaklęć, Spell Damage, Lightning Damage, Cast Speed. Pasywy: Raw Power, Practiced Signs, Stormcharged, Branching Bolts.',
     poe2dbUrl: 'https://poe2db.tw/us/Spark',
-    image: ASSET_IMAGES.lightning,
+    image: ASSET_IMAGES.sceneLightning,
   },
   {
     id: 'orb-of-storms',
@@ -109,7 +114,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Considered Casting, Overabundance II, Efficiency II',
     gearAndPassives: 'Kostur z Spell Damage i +poziomami. Pasywy: Secrets of the Orb (+1 limit Orb Skills), Empowering Infusions.',
     poe2dbUrl: 'https://poe2db.tw/us/Orb_of_Storms',
-    image: ASSET_IMAGES.lightning,
+    image: ASSET_IMAGES.sceneLightning,
   },
   {
     id: 'ember-fusillade',
@@ -122,7 +127,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Compressed Duration II, Swift Affliction II, Rapid Casting I',
     gearAndPassives: 'Kostur: +all Spell Skills, Cast Speed, Spell/Elemental Damage, extra elemental damage. Pasywy: Raw Power, Potent Incantation, Empowering Infusions.',
     poe2dbUrl: 'https://poe2db.tw/us/Ember_Fusillade',
-    image: ASSET_IMAGES.fire,
+    image: ASSET_IMAGES.sceneFire,
   },
   {
     id: 'frost-bomb',
@@ -135,7 +140,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Potent Exposure, Spell Cascade',
     gearAndPassives: 'Broń z +poziomami Spell Skills, biżuteria z maną/odpornościami. Pasywy: Overexposure, Master of Hexes.',
     poe2dbUrl: 'https://poe2db.tw/us/Frost_Bomb',
-    image: ASSET_IMAGES.cold,
+    image: ASSET_IMAGES.sceneCold,
   },
   {
     id: 'flame-wall',
@@ -148,7 +153,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Prolonged Duration II, Rapid Casting II',
     gearAndPassives: 'Ogólne obrażenia zaklęć i żywiołów. Nie inwestuj w ignite bez dedykowanego źródła podpalenia.',
     poe2dbUrl: 'https://poe2db.tw/us/Flame_Wall',
-    image: ASSET_IMAGES.fire,
+    image: ASSET_IMAGES.sceneFire,
   },
   {
     id: 'firestorm',
@@ -161,7 +166,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Considered Casting, Deliberation',
     gearAndPassives: 'Spell/Fire/Elemental Damage, Cast Speed oraz penetracja odporności.',
     poe2dbUrl: 'https://poe2db.tw/us/Firestorm',
-    image: ASSET_IMAGES.fire,
+    image: ASSET_IMAGES.sceneFire,
   },
   {
     id: 'comet',
@@ -174,7 +179,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II',
     gearAndPassives: 'Wysoka ES, +Spell Levels, Cold/Elemental Damage. Call of the Brotherhood i Shaper of Storms dla konfiguracji CoEA.',
     poe2dbUrl: 'https://poe2db.tw/us/Comet',
-    image: ASSET_IMAGES.cold,
+    image: ASSET_IMAGES.sceneCold,
   },
   {
     id: 'mana-tempest',
@@ -187,7 +192,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Efficiency II, Mobility',
     gearAndPassives: 'Regeneracja many, Open Mind, cost efficiency.',
     poe2dbUrl: 'https://poe2db.tw/us/Mana_Tempest',
-    image: ASSET_IMAGES.lightning,
+    image: ASSET_IMAGES.sceneLightning,
   },
   {
     id: 'elemental-weakness',
@@ -200,7 +205,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Focused Curse, Expanse',
     gearAndPassives: 'Weapon Set II z premią do curse magnitude i Exposure effect. Pasywy: Overexposure, Master of Hexes.',
     poe2dbUrl: 'https://poe2db.tw/us/Elemental_Weakness',
-    image: ASSET_IMAGES.cold,
+    image: ASSET_IMAGES.frostSigil,
   },
   {
     id: 'mana-remnants',
@@ -213,7 +218,7 @@ export const COMPENDIUM_SKILLS: CompendiumSkill[] = [
     supportsLate: 'Harmonic Remnants II, Remnant Potency',
     gearAndPassives: 'Spirit na napierśniku/amulecie oraz regeneracja many. Nie rezerwuj ponad dostępny limit Spirit.',
     poe2dbUrl: 'https://poe2db.tw/us/Mana_Remnants',
-    image: ASSET_IMAGES.lightning,
+    image: ASSET_IMAGES.sceneLightning,
   },
 ];
 

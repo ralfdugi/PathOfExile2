@@ -98,7 +98,7 @@ export const RadialPoE2TreePreview: React.FC<{
   const getCoords = (id: string) => RADIAL_NODES.find((n) => n.id === id)!;
 
   return (
-    <div className="relative rounded-xl overflow-hidden border border-[#3a3123] bg-[#0a0c10]">
+    <div className="relative rounded-xl overflow-hidden border border-[#1f2c45] bg-[#090d16]">
       {/* Authentic bronze astrolabe radial tree backdrop */}
       <img
         src={ASSET_IMAGES.astrolabe}
@@ -154,10 +154,22 @@ export const RadialPoE2TreePreview: React.FC<{
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke={edge.active ? accentHex : '#4a556d'}
+                  stroke={edge.active ? accentHex : '#384866'}
                   strokeWidth={edge.active ? '2.4' : '1.4'}
                   strokeDasharray={edge.dashed ? '6 5' : undefined}
                 />
+                {edge.active && (
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke="#ffffff"
+                    strokeWidth="1.4"
+                    strokeOpacity="0.65"
+                    className="poe-edge-flow"
+                  />
+                )}
               </g>
             );
           })}
@@ -265,13 +277,13 @@ export const RadialPoE2TreePreview: React.FC<{
       </div>
 
       {/* Active Node Summary Footer Strip */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0c0e14]/92 border-t border-[#2d2922]">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0d121f]/92 border-t border-[#1f2c45]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-1.5 rounded-lg bg-[#181d29] border border-[#363024] shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#141d31] border border-[#2c3f63] shrink-0">
             <PoE2EntityIcon kind={active.icon} size={24} />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[#f2efe9] truncate">
+            <div className="text-sm font-semibold text-[#eef2f9] truncate">
               {active.name}{' '}
               {active.pts > 0 && (
                 <span className="text-xs font-mono-num font-normal" style={{ color: accentHex }}>
@@ -279,10 +291,10 @@ export const RadialPoE2TreePreview: React.FC<{
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#aeb6c7] truncate">{active.stat}</div>
+            <div className="text-xs text-[#90a1c4] truncate">{active.stat}</div>
           </div>
         </div>
-        <span className="text-[11px] text-[#8d96aa]">
+        <span className="text-[11px] text-[#7c8eb3]">
           Kliknij dowolny węzeł, aby podejrzeć efekt i kierunek ścieżki
         </span>
       </div>

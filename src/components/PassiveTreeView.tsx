@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { PASSIVE_TREE_NODES, type PassiveNodeItem } from '../data/poe2Data';
+import React, { useRef, useState } from 'react';
+import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
+import { ASSET_IMAGES, PASSIVE_TREE_NODES, type PassiveNodeItem } from '../data/poe2Data';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { findEncyclopediaEntry } from '../data/poe2Encyclopedia';
@@ -9,208 +10,471 @@ interface Props {
   onSelectApplyBonus?: (node: PassiveNodeItem) => void;
 }
 
+type BranchFilter = 'all' | 'nw' | 'ne' | 'center';
+
+interface RadialPos {
+  x: number;
+  y: number;
+  branch: 'hub' | 'nw' | 'ne' | 'center' | 'asc';
+  kind: 'start' | 'minor' | 'notable' | 'keystone' | 'ascendancy';
+  labelPos: 'top' | 'bottom' | 'left' | 'right';
+}
+
+const NODE_LAYOUT: Record<string, RadialPos> = {
+  'raw-power': { x: 356, y: 168, branch: 'nw', kind: 'notable', labelPos: 'top' },
+  'practiced-signs': { x: 266, y: 138, branch: 'nw', kind: 'notable', labelPos: 'top' },
+  'potent-incantation': { x: 256, y: 238, branch: 'nw', kind: 'notable', labelPos: 'left' },
+  'open-mind': { x: 342, y: 282, branch: 'nw', kind: 'notable', labelPos: 'bottom' },
+  'chaos-inoculation': { x: 164, y: 294, branch: 'nw', kind: 'keystone', labelPos: 'bottom' },
+  'elemental-force': { x: 644, y: 168, branch: 'ne', kind: 'notable', labelPos: 'top' },
+  stormcharged: { x: 734, y: 138, branch: 'ne', kind: 'notable', labelPos: 'top' },
+  stormbreaker: { x: 744, y: 242, branch: 'ne', kind: 'notable', labelPos: 'right' },
+  'branching-bolts': { x: 836, y: 294, branch: 'ne', kind: 'notable', labelPos: 'bottom' },
+  'secrets-orb': { x: 426, y: 320, branch: 'center', kind: 'notable', labelPos: 'bottom' },
+  'empowering-infusions': { x: 574, y: 320, branch: 'center', kind: 'notable', labelPos: 'bottom' },
+  'elemental-equilibrium': { x: 500, y: 396, branch: 'center', kind: 'keystone', labelPos: 'left' },
+};
+
+const ANCHOR_NODES: Array<{
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  kind: 'start' | 'minor' | 'ascendancy';
+  branch: 'hub' | 'nw' | 'ne' | 'center' | 'asc';
+  icon: PoE2IconKind;
+  labelPos: 'top' | 'bottom' | 'right';
+}> = [
+  { id: 'start', name: 'Start: Sorceress (INT)', x: 500, y: 112, kind: 'start', branch: 'hub', icon: 'spirit', labelPos: 'top' },
+  { id: 'm-nw', name: 'Spell Dmg', x: 432, y: 148, kind: 'minor', branch: 'nw', icon: 'spell-damage', labelPos: 'bottom' },
+  { id: 'm-ne', name: 'Elem Dmg', x: 568, y: 148, kind: 'minor', branch: 'ne', icon: 'passive-lightning', labelPos: 'bottom' },
+  { id: 'm-mid', name: 'Mana Flow', x: 500, y: 204, kind: 'minor', branch: 'center', icon: 'mana', labelPos: 'right' },
+  { id: 'asc-storm', name: 'Stormweaver', x: 500, y: 484, kind: 'ascendancy', branch: 'asc', icon: 'sigil-of-power', labelPos: 'bottom' },
+];
+
+const RADIAL_EDGES: Array<{ from: string; to: string; dashed?: boolean; branch: BranchFilter }> = [
+  { from: 'start', to: 'm-nw', branch: 'nw' },
+  { from: 'start', to: 'm-ne', branch: 'ne' },
+  { from: 'start', to: 'm-mid', branch: 'center' },
+  { from: 'm-nw', to: 'raw-power', branch: 'nw' },
+  { from: 'raw-power', to: 'practiced-signs', branch: 'nw' },
+  { from: 'raw-power', to: 'potent-incantation', branch: 'nw' },
+  { from: 'potent-incantation', to: 'open-mind', branch: 'nw' },
+  { from: 'potent-incantation', to: 'chaos-inoculation', dashed: true, branch: 'nw' },
+  { from: 'm-ne', to: 'elemental-force', branch: 'ne' },
+  { from: 'elemental-force', to: 'stormcharged', branch: 'ne' },
+  { from: 'elemental-force', to: 'stormbreaker', branch: 'ne' },
+  { from: 'stormbreaker', to: 'branching-bolts', branch: 'ne' },
+  { from: 'stormcharged', to: 'branching-bolts', branch: 'ne' },
+  { from: 'm-mid', to: 'secrets-orb', branch: 'center' },
+  { from: 'm-mid', to: 'empowering-infusions', branch: 'center' },
+  { from: 'open-mind', to: 'secrets-orb', branch: 'center' },
+  { from: 'stormbreaker', to: 'empowering-infusions', branch: 'center' },
+  { from: 'secrets-orb', to: 'elemental-equilibrium', branch: 'center' },
+  { from: 'empowering-infusions', to: 'elemental-equilibrium', branch: 'center' },
+  { from: 'elemental-equilibrium', to: 'asc-storm', branch: 'center' },
+];
+
 export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApplyBonus }) => {
   const [selectedId, setSelectedId] = useState<string>('secrets-orb');
+  const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{ active: boolean; startX: number; startY: number; ox: number; oy: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    ox: 0,
+    oy: 0,
+  });
+
   const { openEntry } = useEntityInspector();
   const selected =
     PASSIVE_TREE_NODES.find((n) => n.id === selectedId) ?? PASSIVE_TREE_NODES[0];
 
   const getColor = (node: PassiveNodeItem) => {
+    if (node.id === 'chaos-inoculation') return '#c78ef5';
     if (node.element === 'lightning') return '#e8d474';
-    if (node.element === 'cold') return '#7ad4ea';
+    if (node.element === 'cold') return '#6ec4f2';
     if (node.element === 'fire') return '#ee8450';
-    return '#d9b468';
+    return '#6ec4f2';
   };
 
   const getNodeIcon = (node: PassiveNodeItem): PoE2IconKind => {
     if (node.id === 'chaos-inoculation') return 'chaos-inoculation';
     if (node.id === 'secrets-orb') return 'orb-of-storms';
     if (node.id === 'branching-bolts') return 'spark';
+    if (node.id === 'elemental-equilibrium') return 'frost-bomb';
+    if (node.id === 'raw-power') return 'spell-damage';
+    if (node.id === 'practiced-signs') return 'cast-speed';
+    if (node.id === 'open-mind') return 'mana';
     if (node.element === 'lightning') return 'passive-lightning';
     if (node.element === 'cold') return 'passive-cold';
     if (node.element === 'fire') return 'passive-fire';
     return 'passive-utility';
   };
 
+  const getCoords = (id: string) => {
+    const anchor = ANCHOR_NODES.find((a) => a.id === id);
+    if (anchor) return { x: anchor.x, y: anchor.y, branch: anchor.branch };
+    const lay = NODE_LAYOUT[id];
+    if (lay) return { x: lay.x, y: lay.y, branch: lay.branch };
+    return { x: 500, y: 280, branch: 'center' as const };
+  };
+
+  const unlockedCount = PASSIVE_TREE_NODES.filter((n) => characterLevel + 10 >= n.points).length;
+
+  const isEdgeHighlighted = (branch: BranchFilter) =>
+    branchFilter === 'all' || branchFilter === branch;
+
+  const isNodeDimmed = (branch: string) =>
+    branchFilter !== 'all' && branch !== 'hub' && branch !== branchFilter;
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    dragRef.current = { active: true, startX: e.clientX, startY: e.clientY, ox: pan.x, oy: pan.y };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active) return;
+    setPan({
+      x: Math.max(-220, Math.min(220, dragRef.current.ox + (e.clientX - dragRef.current.startX))),
+      y: Math.max(-160, Math.min(160, dragRef.current.oy + (e.clientY - dragRef.current.startY))),
+    });
+  };
+  const onPointerUp = () => {
+    dragRef.current.active = false;
+  };
+
   return (
     <div className="space-y-6 animate-panel">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-[#d9b468] tracking-wide mb-1">Mapa progresji · Sorceress / Stormweaver</p>
-          <h2 className="font-display text-2xl md:text-3xl text-[#f2efe9]">Drzewko pasywne — kolejność węzłów</h2>
+          <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">
+            Strefa Północna Inteligencji · Sorceress → Stormweaver · Odblokowano {unlockedCount}/{PASSIVE_TREE_NODES.length}
+          </p>
+          <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9] text-balance">
+            Radialne Drzewko Pasywne (układ jak w grze)
+          </h2>
         </div>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex items-center gap-1 p-1 bg-[#101727] border border-[#1f2c45] rounded-lg">
+            {[
+              { id: 'all' as BranchFilter, label: 'Całe' },
+              { id: 'nw' as BranchFilter, label: 'NW: ES / CI' },
+              { id: 'ne' as BranchFilter, label: 'NE: Żywioły' },
+              { id: 'center' as BranchFilter, label: 'Środek / Asc' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setBranchFilter(f.id)}
+                className={`px-3 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  branchFilter === f.id
+                    ? 'bg-[#6ec4f2] text-[#090d16]'
+                    : 'text-[#90a1c4] hover:text-[#eef2f9]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
           <a
             href="https://poe2planner.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 border border-[#3d465c] text-[#f2efe9] rounded-lg hover:border-[#d9b468] transition-colors whitespace-nowrap"
+            className="px-3.5 py-2 border border-[#2c3f63] text-[#eef2f9] rounded-lg hover:border-[#6ec4f2] transition-colors whitespace-nowrap"
           >
             PoE2 Planner ↗
-          </a>
-          <a
-            href="https://burn1n9m4n.github.io/poe2-tree-viewer/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 border border-[#3d465c] text-[#f2efe9] rounded-lg hover:border-[#d9b468] transition-colors whitespace-nowrap"
-          >
-            Tree Viewer ↗
           </a>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Interactive SVG graph */}
-        <div className="lg:col-span-8 bg-[#141821] border border-[#2a3142] rounded-xl p-4 overflow-x-auto">
-          <svg
-            viewBox="0 0 180 96"
-            className="w-full min-w-[640px] h-[340px]"
-            role="img"
-            aria-label="Interaktywna mapa kolejności węzłów pasywnych Stormweaver"
+        {/* Interactive Radial Astrolabe Canvas */}
+        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-[#1f2c45] bg-[#090d16] flex flex-col">
+          <img
+            src={ASSET_IMAGES.astrolabe}
+            alt="Astrolabium drzewka pasywnego Path of Exile 2"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#090d16]/55 via-[#090d16]/30 to-[#090d16]/85 pointer-events-none" />
+
+          {/* Top legend + Zoom controls */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-3 text-[11px] text-[#cfd8eb]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#e8d474] font-medium whitespace-nowrap">Północ: Start (INT)</span>
+              <span className="text-[#4a5c7d]">·</span>
+              <span className="whitespace-nowrap">NW: Zaklęcia / Mana / CI</span>
+              <span className="text-[#4a5c7d]">·</span>
+              <span className="whitespace-nowrap">NE: Żywioły / Crit / Chain</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Oddal drzewko"
+                onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                className="p-1.5 rounded bg-[#0d121f]/90 border border-[#2c3f63] text-[#eef2f9] hover:border-[#6ec4f2] cursor-pointer"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <span className="px-1.5 font-mono-num text-[11px] text-[#90a1c4]">{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                aria-label="Przybliż drzewko"
+                onClick={() => setZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                className="p-1.5 rounded bg-[#0d121f]/90 border border-[#2c3f63] text-[#eef2f9] hover:border-[#6ec4f2] cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Resetuj widok drzewka"
+                onClick={() => {
+                  setZoom(1);
+                  setPan({ x: 0, y: 0 });
+                }}
+                className="p-1.5 rounded bg-[#0d121f]/90 border border-[#2c3f63] text-[#eef2f9] hover:border-[#6ec4f2] cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Pan/Zoom SVG surface */}
+          <div
+            className="relative z-10 flex-1 overflow-hidden cursor-grab active:cursor-grabbing px-2 py-1"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerUp}
           >
-            {/* Subtle background grid rings */}
-            <ellipse cx="90" cy="48" rx="76" ry="37" fill="none" stroke="#222938" strokeWidth="0.35" />
-            <ellipse cx="90" cy="48" rx="40" ry="20" fill="none" stroke="#222938" strokeWidth="0.35" />
+            <svg
+              viewBox="0 0 1000 560"
+              className="w-full h-[380px] md:h-[460px] select-none transition-transform duration-150"
+              style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: '50% 50%' }}
+              role="img"
+              aria-label="Interaktywne radialne drzewko pasywne Sorceress i Stormweaver"
+            >
+              <circle cx="500" cy="292" r="248" fill="none" stroke="#6ec4f2" strokeWidth="0.9" strokeOpacity="0.16" />
+              <circle cx="500" cy="292" r="168" fill="none" stroke="#e8d474" strokeWidth="0.7" strokeOpacity="0.16" strokeDasharray="4 6" />
+              <circle cx="500" cy="292" r="90" fill="none" stroke="#c78ef5" strokeWidth="0.7" strokeOpacity="0.14" strokeDasharray="2 5" />
 
-            {/* Edges */}
-            {PASSIVE_TREE_NODES.map((node) => {
-              if (!node.prereq) return null;
-              const parent = PASSIVE_TREE_NODES.find((p) => p.id === node.prereq);
-              if (!parent) return null;
-              const unlocked = characterLevel + 10 >= node.points;
-              const px = 8 + parent.x * 1.64;
-              const py = 6 + parent.y * 0.84;
-              const nx = 8 + node.x * 1.64;
-              const ny = 6 + node.y * 0.84;
-              return (
-                <line
-                  key={`edge-${node.id}`}
-                  x1={px}
-                  y1={py}
-                  x2={nx}
-                  y2={ny}
-                  stroke={unlocked ? '#d9b468' : '#30384b'}
-                  strokeWidth={unlocked ? 0.65 : 0.4}
-                  strokeDasharray={node.id === 'chaos-inoculation' ? '1.8 1.2' : undefined}
-                />
-              );
-            })}
+              {/* Edges with subtle animated energy pulse */}
+              {RADIAL_EDGES.map((edge, idx) => {
+                const a = getCoords(edge.from);
+                const b = getCoords(edge.to);
+                const hi = isEdgeHighlighted(edge.branch);
+                const targetNode = PASSIVE_TREE_NODES.find((n) => n.id === edge.to);
+                const unlocked = !targetNode || characterLevel + 10 >= targetNode.points;
+                const strokeCol = unlocked ? (edge.branch === 'ne' ? '#e8d474' : '#6ec4f2') : '#384866';
+                return (
+                  <g key={idx} opacity={hi ? 1 : 0.2}>
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={strokeCol}
+                      strokeWidth={unlocked ? 2.4 : 1.4}
+                      strokeDasharray={edge.dashed ? '6 5' : undefined}
+                    />
+                    {unlocked && hi && (
+                      <line
+                        x1={a.x}
+                        y1={a.y}
+                        x2={b.x}
+                        y2={b.y}
+                        stroke="#ffffff"
+                        strokeWidth={1.6}
+                        strokeOpacity={0.75}
+                        className="poe-edge-flow"
+                      />
+                    )}
+                  </g>
+                );
+              })}
 
-            {/* Clickable Nodes */}
-            {PASSIVE_TREE_NODES.map((node) => {
-              const active = node.id === selected.id;
-              const unlocked = characterLevel + 10 >= node.points;
-              const col = getColor(node);
-              const nx = 8 + node.x * 1.64;
-              const ny = 6 + node.y * 0.84;
-              const placeAbove =
-                node.id === 'practiced-signs' ||
-                node.id === 'potent-incantation' ||
-                node.id === 'open-mind' ||
-                node.id === 'stormcharged' ||
-                node.id === 'branching-bolts' ||
-                node.id === 'raw-power';
-              return (
-                <g
-                  key={node.id}
-                  onClick={() => setSelectedId(node.id)}
-                  className="cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${node.name} — ${node.stage}`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedId(node.id);
-                    }
-                  }}
-                >
-                  <circle
-                    cx={nx}
-                    cy={ny}
-                    r={active ? 4.2 : 3.1}
-                    fill={active ? '#242a39' : '#141821'}
-                    stroke={active ? '#ffffff' : unlocked ? col : '#4a5368'}
-                    strokeWidth={active ? 0.85 : 0.55}
-                  />
-                  <circle
-                    cx={nx}
-                    cy={ny}
-                    r={active ? 1.5 : 1.15}
-                    fill={unlocked ? col : '#566078'}
-                  />
-                  <text
-                    x={nx}
-                    y={placeAbove ? ny - 6.0 : ny + 7.0}
-                    textAnchor="middle"
-                    fill={active ? '#f2efe9' : '#c8cedb'}
-                    fontSize="2.55"
-                    fontWeight={active ? 700 : 500}
+              {/* Anchor Hub / Minor / Ascendancy Nodes */}
+              {ANCHOR_NODES.map((a) => {
+                const r = a.kind === 'ascendancy' ? 24 : a.kind === 'start' ? 22 : 12;
+                const lx = a.labelPos === 'right' ? a.x + r + 15 : a.x;
+                const ly = a.labelPos === 'top' ? a.y - r - 12 : a.labelPos === 'bottom' ? a.y + r + 19 : a.y + 4;
+                const anchor = a.labelPos === 'right' ? 'start' : 'middle';
+                const dimmed = isNodeDimmed(a.branch);
+                return (
+                  <g key={a.id} opacity={dimmed ? 0.35 : 1}>
+                    <circle
+                      cx={a.x}
+                      cy={a.y}
+                      r={r}
+                      fill="#0d121f"
+                      stroke={a.kind === 'ascendancy' ? '#6ec4f2' : '#e8d474'}
+                      strokeWidth={a.kind === 'minor' ? 1.6 : 2.5}
+                    />
+                    {a.kind === 'minor' ? (
+                      <circle cx={a.x} cy={a.y} r={4.2} fill="#e8d474" />
+                    ) : (
+                      <foreignObject x={a.x - 13} y={a.y - 13} width={26} height={26} className="pointer-events-none">
+                        <div className="w-full h-full flex items-center justify-center">
+                          <PoE2EntityIcon kind={a.icon} size={22} />
+                        </div>
+                      </foreignObject>
+                    )}
+                    <text
+                      x={lx}
+                      y={ly}
+                      textAnchor={anchor}
+                      fill="#eef2f9"
+                      fontSize={a.kind === 'minor' ? 11 : 13}
+                      fontWeight={a.kind === 'minor' ? 500 : 700}
+                    >
+                      {a.name}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Interactive Build Notable & Keystone Nodes */}
+              {PASSIVE_TREE_NODES.map((node) => {
+                const lay = NODE_LAYOUT[node.id];
+                if (!lay) return null;
+                const active = node.id === selected.id;
+                const unlocked = characterLevel + 10 >= node.points;
+                const col = getColor(node);
+                const r = lay.kind === 'keystone' ? 24 : 19;
+                const lx =
+                  lay.labelPos === 'left'
+                    ? lay.x - r - 16
+                    : lay.labelPos === 'right'
+                      ? lay.x + r + 16
+                      : lay.x;
+                const ly =
+                  lay.labelPos === 'top'
+                    ? lay.y - r - 24
+                    : lay.labelPos === 'bottom'
+                      ? lay.y + r + 20
+                      : lay.y + 4;
+                const anchor =
+                  lay.labelPos === 'left' ? 'end' : lay.labelPos === 'right' ? 'start' : 'middle';
+                const dimmed = isNodeDimmed(lay.branch);
+
+                return (
+                  <g
+                    key={node.id}
+                    opacity={dimmed ? 0.3 : 1}
+                    onClick={() => setSelectedId(node.id)}
+                    className="cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${node.name} — ${node.stage}`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedId(node.id);
+                      }
+                    }}
                   >
-                    {node.name}
-                  </text>
-                  <text
-                    x={nx}
-                    y={placeAbove ? ny + 6.0 : ny - 5.0}
-                    textAnchor="middle"
-                    fill="#7c8599"
-                    fontSize="2.0"
-                  >
-                    {node.points} pkt
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                    {active && (
+                      <circle cx={lay.x} cy={lay.y} r={r + 8} fill="none" stroke={col} strokeWidth="2" strokeOpacity="0.8" />
+                    )}
+                    <circle
+                      cx={lay.x}
+                      cy={lay.y}
+                      r={r}
+                      fill={unlocked ? '#101727' : '#0b0f18'}
+                      stroke={active ? '#ffffff' : unlocked ? col : '#4a5a78'}
+                      strokeWidth={active ? 3 : 2.2}
+                    />
+                    <foreignObject x={lay.x - 13} y={lay.y - 13} width={26} height={26} className="pointer-events-none">
+                      <div className="w-full h-full flex items-center justify-center">
+                        <PoE2EntityIcon kind={getNodeIcon(node)} size={21} />
+                      </div>
+                    </foreignObject>
+                    <text
+                      x={lx}
+                      y={ly}
+                      textAnchor={anchor}
+                      fill={active ? '#ffffff' : unlocked ? '#eef2f9' : '#90a1c4'}
+                      fontSize={12.5}
+                      fontWeight={active || lay.kind === 'keystone' ? 700 : 600}
+                    >
+                      {node.name}
+                    </text>
+                    <text
+                      x={lx}
+                      y={ly + 14}
+                      textAnchor={anchor}
+                      fill={unlocked ? '#6ec4f2' : '#6c7c9c'}
+                      fontSize={10.5}
+                    >
+                      {node.points} pkt
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          <div className="relative z-10 px-4 py-2.5 bg-[#0d121f]/90 border-t border-[#1f2c45] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#90a1c4]">
+            <span className="inline-flex items-center gap-1.5">
+              <Maximize2 className="w-3.5 h-3.5 text-[#6ec4f2]" />
+              Przeciągaj mapę lub użyj przycisków + / −, aby obejrzeć szczegóły węzłów
+            </span>
+            <span className="font-mono-num text-[#eef2f9]">Poziom postaci: {characterLevel}</span>
+          </div>
         </div>
 
         {/* Selected Node Inspector */}
-        <div className="lg:col-span-4 bg-[#141821] border border-[#2a3142] rounded-xl p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-[#1b202d] border border-[#2f384e] shrink-0">
-                <PoE2EntityIcon kind={getNodeIcon(selected)} size={32} />
+        <div className="lg:col-span-4 bg-[#101727] border border-[#1f2c45] rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3.5">
+              <div className="p-2.5 rounded-xl bg-[#141d31] border border-[#2c3f63] shrink-0">
+                <PoE2EntityIcon kind={getNodeIcon(selected)} size={34} />
               </div>
-              <div>
-                <div className="text-xs text-[#a6aec0] flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="text-xs text-[#90a1c4] flex items-center gap-2">
                   <span>{selected.stage}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{selected.points} pkt drzewa</span>
+                  <span className="font-mono-num text-[#6ec4f2]">{selected.points} pkt</span>
                 </div>
-                <h3 className="font-display text-2xl text-[#d9b468] leading-tight">{selected.name}</h3>
+                <h3 className="font-display text-xl text-[#eef2f9] leading-tight">{selected.name}</h3>
               </div>
             </div>
-            <p className="text-sm text-[#e6e2d8] leading-relaxed">
+
+            <p className="text-sm text-[#cfd8eb] leading-relaxed">
               <RichPoEText text={selected.effect} />
             </p>
-            <div className="pt-3 border-t border-[#2a3142]">
-              <div className="text-xs text-[#a6aec0] mb-1">Wpływ na statystyki</div>
-              <div className="font-mono-num text-sm text-[#f2efe9]">
+
+            <div className="pt-3 border-t border-[#1f2c45]">
+              <div className="text-xs text-[#90a1c4] mb-1">Wpływ na parametry</div>
+              <div className="font-mono-num text-sm text-[#e8d474]">
                 <RichPoEText text={selected.statBoost} />
               </div>
             </div>
+
             {selected.id === 'chaos-inoculation' && (
-              <div className="p-3 bg-[#241b1e] border border-[#5c363e] rounded-lg text-xs text-[#f2c4c4] leading-relaxed">
-                Ostrzeżenie: przejdź na Chaos Inoculation dopiero przy Energy Shield ≥ 3200 i wymaksowanych odpornościach żywiołów.
+              <div className="p-3.5 bg-[#231424] border border-[#6e3a73] rounded-xl text-xs text-[#f0d0f5] leading-relaxed">
+                Ostrzeżenie: przejdź na Chaos Inoculation dopiero przy Energy Shield ≥ 3200 i wymaksowanych odpornościach żywiołów (75%).
               </div>
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {findEncyclopediaEntry(selected.name) && (
               <button
                 type="button"
                 onClick={() => openEntry(selected.name)}
-                className="w-full px-4 py-2 text-xs font-medium border border-[#3d465c] text-[#f2efe9] rounded-lg hover:border-[#d9b468] transition-colors cursor-pointer"
+                className="w-full px-4 py-2 text-xs font-medium border border-[#2c3f63] text-[#eef2f9] rounded-lg hover:border-[#6ec4f2] transition-colors cursor-pointer"
               >
-                Pokaż pełny opis i statystyki
+                Pokaż pełny opis i statystyki (PoE2DB)
               </button>
             )}
             {onSelectApplyBonus && (
               <button
                 type="button"
                 onClick={() => onSelectApplyBonus(selected)}
-                className="w-full px-4 py-2.5 text-sm font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] transition-colors cursor-pointer"
+                className="w-full px-4 py-2.5 text-sm font-semibold bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] transition-colors cursor-pointer"
               >
                 Przetestuj wpływ na Arenie 3D
               </button>
@@ -220,9 +484,9 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
       </div>
 
       {/* Reference Table */}
-      <div className="bg-[#141821] border border-[#2a3142] rounded-xl overflow-x-auto">
+      <div className="bg-[#101727] border border-[#1f2c45] rounded-2xl overflow-x-auto">
         <table className="w-full text-sm text-left min-w-[600px]">
-          <thead className="bg-[#1b202c] text-[#d9b468] text-xs">
+          <thead className="bg-[#141d31] text-[#6ec4f2] text-xs">
             <tr>
               <th className="py-3 px-4 font-semibold">Węzeł</th>
               <th className="py-3 px-4 font-semibold">Etap</th>
@@ -230,24 +494,24 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
               <th className="py-3 px-4 font-semibold">Działanie</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#222838]">
+          <tbody className="divide-y divide-[#1a253d]">
             {PASSIVE_TREE_NODES.map((n) => (
               <tr
                 key={n.id}
                 onClick={() => setSelectedId(n.id)}
-                className={`cursor-pointer transition-colors hover:bg-[#1c2230] ${
-                  selected.id === n.id ? 'bg-[#1e2433]' : ''
+                className={`cursor-pointer transition-colors hover:bg-[#141d31] ${
+                  selected.id === n.id ? 'bg-[#17223a]' : ''
                 }`}
               >
-                <td className="py-3 px-4 font-medium text-[#f2efe9]">
+                <td className="py-3 px-4 font-medium text-[#eef2f9]">
                   <span className="inline-flex items-center gap-2">
                     <PoE2EntityIcon kind={getNodeIcon(n)} size={18} />
                     {n.name}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-[#a6aec0]">{n.stage}</td>
-                <td className="py-3 px-4 text-right font-mono-num text-[#d9b468]">{n.points}</td>
-                <td className="py-3 px-4 text-[#cdd3df]">
+                <td className="py-3 px-4 text-[#90a1c4]">{n.stage}</td>
+                <td className="py-3 px-4 text-right font-mono-num text-[#e8d474]">{n.points}</td>
+                <td className="py-3 px-4 text-[#cfd8eb]">
                   <RichPoEText text={n.effect} />
                 </td>
               </tr>

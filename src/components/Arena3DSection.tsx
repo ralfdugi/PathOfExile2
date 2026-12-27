@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Arena3DCanvas, type Arena3DHandle } from './Arena3DCanvas';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+import { ASSET_IMAGES } from '../data/poe2Data';
 import {
   calculatePoE2Dps,
   computeStatDeltaPct,
@@ -117,28 +118,28 @@ export const Arena3DSection: React.FC<Props> = ({
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-[#d9b468] tracking-wide mb-1">Tryb testowy · Symulacja 3D w czasie rzeczywistym</p>
-          <h2 className="font-display text-2xl md:text-3xl text-[#f2efe9]">Arena DPS Czarodziejki</h2>
+          <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">Tryb testowy · Symulacja 3D w czasie rzeczywistym</p>
+          <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9]">Arena DPS Czarodziejki</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.early })}
-            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-medium bg-[#141d31] border border-[#1f2c45] text-[#e6edf8] rounded-md hover:border-[#6ec4f2] cursor-pointer whitespace-nowrap"
           >
             Preset: Akt 1 (poz. 14)
           </button>
           <button
             type="button"
             onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.mid })}
-            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-medium bg-[#141d31] border border-[#1f2c45] text-[#e6edf8] rounded-md hover:border-[#6ec4f2] cursor-pointer whitespace-nowrap"
           >
             Preset: Midgame (poz. 45)
           </button>
           <button
             type="button"
             onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.endgame })}
-            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 text-xs font-medium bg-[#141d31] border border-[#1f2c45] text-[#e6edf8] rounded-md hover:border-[#6ec4f2] cursor-pointer whitespace-nowrap"
           >
             Preset: Endgame CI (poz. 85)
           </button>
@@ -146,31 +147,39 @@ export const Arena3DSection: React.FC<Props> = ({
       </div>
 
       {/* 3D Viewport with Collapsible Bottom Dock */}
-      <div className="relative w-full h-[500px] md:h-[560px] rounded-xl overflow-hidden border border-[#2a3142] bg-[#0c0f16]">
-        <Arena3DCanvas
-          ref={arenaRef}
-          skillId={skillId}
-          gearState={gearState}
-          dpsResult={result}
-          autoCast={autoCast}
-          onHitPulse={(val, crit) => setLastHit({ val, crit })}
+      <div className="relative w-full h-[500px] md:h-[560px] rounded-2xl overflow-hidden border border-[#1f2c45] bg-[#090d16]">
+        <img
+          src={ASSET_IMAGES.arenaFloor}
+          alt="Posadzka areny sanktuarium Path of Exile 2"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
         />
+        <div className="relative z-10 w-full h-full">
+          <Arena3DCanvas
+            ref={arenaRef}
+            skillId={skillId}
+            gearState={gearState}
+            dpsResult={result}
+            autoCast={autoCast}
+            onHitPulse={(val, crit) => setLastHit({ val, crit })}
+          />
+        </div>
 
         {/* Minimal Top-Left Live DPS Readout (solid RGBA, no backdrop-filter over WebGL) */}
         <div
-          className="absolute top-4 left-4 pointer-events-none bg-[#0d0f14]/90 border border-[#2a3142] rounded-lg px-4 py-3 space-y-1 min-w-[205px]"
+          className="absolute top-4 left-4 z-20 pointer-events-none bg-[#090d16]/90 border border-[#1f2c45] rounded-xl px-4 py-3 space-y-1 min-w-[205px]"
           aria-live="polite"
         >
-          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+          <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind={activeSkill.id as PoE2IconKind} size={15} />
             <span>{activeSkill.name}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">poz. klejnotu {result.effectiveLevel}</span>
           </div>
-          <div className="font-mono-num text-2xl font-semibold text-[#d9b468]">
-            {result.totalDps.toLocaleString('pl-PL')} <span className="text-xs font-normal text-[#a6aec0]">DPS</span>
+          <div className="font-mono-num text-2xl font-semibold text-[#e8d474]">
+            {result.totalDps.toLocaleString('pl-PL')} <span className="text-xs font-normal text-[#90a1c4]">DPS</span>
           </div>
-          <div className="text-xs text-[#cdd3df] font-mono-num flex items-center gap-2">
+          <div className="text-xs text-[#cfd8eb] font-mono-num flex items-center gap-2">
             <span>{result.castsPerSec} rzutów/s</span>
             <span aria-hidden="true">·</span>
             <span>Crit {result.effectiveCritChance}%</span>
@@ -181,9 +190,9 @@ export const Arena3DSection: React.FC<Props> = ({
             </div>
           )}
           {lastHit && (
-            <div className="text-[11px] font-mono-num text-[#a6aec0] pt-0.5">
+            <div className="text-[11px] font-mono-num text-[#90a1c4] pt-0.5">
               Ostatnie trafienie:{' '}
-              <span className={lastHit.crit ? 'text-[#f6de8d] font-semibold' : 'text-[#f2efe9]'}>
+              <span className={lastHit.crit ? 'text-[#f6de8d] font-semibold' : 'text-[#eef2f9]'}>
                 {lastHit.val.toLocaleString('pl-PL')}{lastHit.crit ? ' (CRIT)' : ''}
               </span>
             </div>
@@ -191,13 +200,13 @@ export const Arena3DSection: React.FC<Props> = ({
         </div>
 
         {/* Minimal Top-Right Action Bar */}
-        <div className="absolute top-4 right-4 flex items-center gap-2">
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
           <button
             type="button"
             onClick={() => arenaRef.current?.resetCamera()}
             title="Resetuj kamerę"
             aria-label="Resetuj kamerę"
-            className="p-2 bg-[#0d0f14]/90 border border-[#2a3142] text-[#e6e2d8] rounded-lg hover:border-[#d9b468] cursor-pointer"
+            className="p-2 bg-[#090d16]/90 border border-[#1f2c45] text-[#e6edf8] rounded-lg hover:border-[#6ec4f2] cursor-pointer"
           >
             <Camera className="w-4 h-4" />
           </button>
@@ -206,25 +215,25 @@ export const Arena3DSection: React.FC<Props> = ({
             onClick={() => setAutoCast((v) => !v)}
             title={autoCast ? 'Wstrzymaj rzucanie' : 'Wznów rzucanie'}
             aria-label={autoCast ? 'Wstrzymaj rzucanie' : 'Wznów rzucanie'}
-            className="p-2 bg-[#0d0f14]/90 border border-[#2a3142] text-[#e6e2d8] rounded-lg hover:border-[#d9b468] cursor-pointer"
+            className="p-2 bg-[#090d16]/90 border border-[#1f2c45] text-[#e6edf8] rounded-lg hover:border-[#6ec4f2] cursor-pointer"
           >
             {autoCast ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </button>
         </div>
 
         {/* Unified Collapsible Bottom Control Dock */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(900px,95%)] flex flex-col items-center">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[min(900px,95%)] flex flex-col items-center">
           <button
             type="button"
             onClick={() => setDockOpen((v) => !v)}
-            className="mb-1.5 px-3 py-1 text-[11px] font-medium bg-[#0d0f14]/90 border border-[#2a3142] text-[#cdd3df] rounded-md flex items-center gap-1.5 hover:border-[#d9b468] cursor-pointer"
+            className="mb-1.5 px-3 py-1 text-[11px] font-medium bg-[#090d16]/90 border border-[#1f2c45] text-[#cfd8eb] rounded-md flex items-center gap-1.5 hover:border-[#6ec4f2] cursor-pointer"
           >
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
             {dockOpen ? 'Ukryj panel' : 'Pokaż panel'}
           </button>
 
           {dockOpen && (
-            <div className="w-full bg-[#0d0f14]/92 border border-[#2a3142] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="w-full bg-[#090d16]/92 border border-[#1f2c45] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {SIM_SKILLS.map((sk) => (
                   <button
@@ -233,8 +242,8 @@ export const Arena3DSection: React.FC<Props> = ({
                     onClick={() => onChangeSkill(sk.id)}
                     className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                       sk.id === skillId
-                        ? 'bg-[#d9b468] text-[#0d0f14]'
-                        : 'bg-[#1a1f2c] text-[#cdd3df] hover:text-[#f2efe9]'
+                        ? 'bg-[#6ec4f2] text-[#090d16]'
+                        : 'bg-[#141d31] text-[#cfd8eb] hover:text-[#eef2f9]'
                     }`}
                   >
                     <PoE2EntityIcon kind={sk.id as PoE2IconKind} size={15} animated={sk.id === skillId} />
@@ -246,16 +255,16 @@ export const Arena3DSection: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => arenaRef.current?.triggerBurst()}
-                  className="px-3 py-1.5 text-xs font-medium bg-[#272f42] border border-[#3d465c] text-[#f2efe9] rounded-md hover:border-[#d9b468] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium bg-[#1b2740] border border-[#2c3f63] text-[#eef2f9] rounded-md hover:border-[#6ec4f2] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#d9b468]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#6ec4f2]" />
                   Salwa testowa
                 </button>
                 <button
                   type="button"
                   disabled={recording}
                   onClick={handleRecordClip}
-                  className="px-3 py-1.5 text-xs font-medium bg-[#272f42] border border-[#3d465c] text-[#f2efe9] rounded-md hover:border-[#d9b468] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium bg-[#1b2740] border border-[#2c3f63] text-[#eef2f9] rounded-md hover:border-[#6ec4f2] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Film className="w-3.5 h-3.5 text-[#7ad4ea]" />
                   {recording ? 'Nagrywanie...' : 'Nagraj klip .webm'}
@@ -268,25 +277,25 @@ export const Arena3DSection: React.FC<Props> = ({
 
       {/* Recorded Video Clip Preview */}
       {recordedUrl && (
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-5 flex flex-col md:flex-row gap-5 items-center">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-5 flex flex-col md:flex-row gap-5 items-center">
           <video
             src={recordedUrl}
             controls
             loop
             autoPlay
             muted
-            className="w-full md:w-[360px] rounded-lg border border-[#2a3142]"
+            className="w-full md:w-[360px] rounded-lg border border-[#1f2c45]"
           />
           <div className="space-y-3 flex-1">
-            <h3 className="font-display text-lg text-[#d9b468]">Klip animacji testowej gotowy</h3>
-            <p className="text-sm text-[#a6aec0]">
+            <h3 className="font-display text-lg text-[#6ec4f2]">Klip animacji testowej gotowy</h3>
+            <p className="text-sm text-[#90a1c4]">
               Nagranie z Areny 3D dla umiejętności {activeSkill.name} ({result.totalDps.toLocaleString('pl-PL')} DPS). Możesz je pobrać lub porównać po zmianie ekwipunku.
             </p>
             <div className="flex flex-wrap gap-3">
               <a
                 href={recordedUrl}
                 download={`poe2-${activeSkill.id}-dps.webm`}
-                className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782]"
+                className="px-4 py-2 text-xs font-medium bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8]"
               >
                 Pobierz wideo (.webm)
               </a>
@@ -296,7 +305,7 @@ export const Arena3DSection: React.FC<Props> = ({
                   if (recordedUrl) URL.revokeObjectURL(recordedUrl);
                   setRecordedUrl(null);
                 }}
-                className="px-4 py-2 text-xs font-medium border border-[#3d465c] text-[#cdd3df] rounded-lg hover:border-[#d9b468] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium border border-[#2c3f63] text-[#cfd8eb] rounded-lg hover:border-[#6ec4f2] cursor-pointer"
               >
                 Zamknij
               </button>
@@ -307,51 +316,51 @@ export const Arena3DSection: React.FC<Props> = ({
 
       {/* Telemetry Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+          <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="spell-damage" size={15} />
             <span>Bezpośredni DPS</span>
           </div>
-          <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
+          <div className="font-mono-num text-xl font-semibold text-[#eef2f9] mt-1">
             {result.directDps.toLocaleString('pl-PL')}
           </div>
-          <div className="text-xs text-[#7c8599] mt-1 font-mono-num">
+          <div className="text-xs text-[#7c8eb3] mt-1 font-mono-num">
             Śr. hit {result.avgHitAfterCrit.toLocaleString('pl-PL')}
           </div>
         </div>
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+          <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="orb-of-storms" size={15} />
             <span>Bonus Orb of Storms</span>
           </div>
           <div className="font-mono-num text-xl font-semibold text-[#99ccff] mt-1">
             +{result.orbBonusDps.toLocaleString('pl-PL')}
           </div>
-          <div className="text-xs text-[#7c8599] mt-1 font-mono-num">
+          <div className="text-xs text-[#7c8eb3] mt-1 font-mono-num">
             Odp. wroga: {result.effectiveEnemyRes}%
           </div>
         </div>
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+          <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="mana" size={15} />
             <span>Koszt many / sek</span>
           </div>
           <div className={`font-mono-num text-xl font-semibold mt-1 ${result.manaSustainWarning ? 'text-[#e09f5a]' : 'text-[#7ec296]'}`}>
             {result.manaPerSec}
           </div>
-          <div className="text-xs text-[#7c8599] mt-1">
+          <div className="text-xs text-[#7c8eb3] mt-1">
             {result.manaSustainWarning ? 'Wysokie zużycie — rozważ Open Mind' : 'Stabilne utrzymanie many'}
           </div>
         </div>
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+          <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="energy-shield" size={15} />
             <span>Pula przeżywalności (Life + ES)</span>
           </div>
-          <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
+          <div className="font-mono-num text-xl font-semibold text-[#eef2f9] mt-1">
             {result.effectiveHpPool.toLocaleString('pl-PL')}
           </div>
-          <div className={`text-xs mt-1 ${result.ciReady ? 'text-[#7ec296]' : 'text-[#a6aec0]'}`}>
+          <div className={`text-xs mt-1 ${result.ciReady ? 'text-[#7ec296]' : 'text-[#90a1c4]'}`}>
             {result.ciReady ? 'Gotowe pod Chaos Inoculation' : `Brak do 75% Res: ${result.resCapMissing}%`}
           </div>
         </div>
@@ -359,13 +368,13 @@ export const Arena3DSection: React.FC<Props> = ({
 
       {/* Controls Grid: Sliders & Tactical Toggles */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-5">
+        <div className="lg:col-span-7 bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg text-[#f2efe9]">Modyfikatory ekwipunku i pasywów</h3>
+            <h3 className="font-display text-lg text-[#eef2f9]">Modyfikatory ekwipunku i pasywów</h3>
             <button
               type="button"
               onClick={() => setBaselineDps(result.totalDps)}
-              className="px-3 py-1.5 text-xs font-medium bg-[#1c212d] border border-[#3d465c] text-[#d9b468] rounded-md hover:border-[#d9b468] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium bg-[#141d31] border border-[#2c3f63] text-[#6ec4f2] rounded-md hover:border-[#6ec4f2] flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Ustaw jako bazę A/B
@@ -440,8 +449,8 @@ export const Arena3DSection: React.FC<Props> = ({
             />
           </div>
 
-          <div className="pt-4 border-t border-[#2a3142] space-y-3">
-            <div className="text-xs font-medium text-[#d9b468]">Aktywne efekty i synergie w walce</div>
+          <div className="pt-4 border-t border-[#1f2c45] space-y-3">
+            <div className="text-xs font-medium text-[#6ec4f2]">Aktywne efekty i synergie w walce</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               {[
                 { key: 'hasFlameWall', label: 'Flame Wall (dodaje obrażenia ognia)', icon: 'flame-wall' as PoE2IconKind },
@@ -456,16 +465,16 @@ export const Arena3DSection: React.FC<Props> = ({
                 return (
                   <label
                     key={item.key}
-                    className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg bg-[#191e2a] border border-[#262d3d] cursor-pointer hover:border-[#3d465c]"
+                    className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg bg-[#141d31] border border-[#1f2c45] cursor-pointer hover:border-[#2c3f63]"
                   >
                     <input
                       type="checkbox"
                       checked={Boolean(gearState[k])}
                       onChange={(e) => updateField(k, e.target.checked as never)}
-                      className="w-4 h-4 accent-[#d9b468] shrink-0"
+                      className="w-4 h-4 accent-[#6ec4f2] shrink-0"
                     />
                     <PoE2EntityIcon kind={item.icon} size={18} />
-                    <span className="text-xs text-[#e6e2d8]">{item.label}</span>
+                    <span className="text-xs text-[#e6edf8]">{item.label}</span>
                   </label>
                 );
               })}
@@ -474,9 +483,9 @@ export const Arena3DSection: React.FC<Props> = ({
         </div>
 
         {/* Right Column: Multiplier Breakdown + Save Benchmark */}
-        <div className="lg:col-span-5 bg-[#141821] border border-[#2a3142] rounded-xl p-6 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-5 bg-[#101727] border border-[#1f2c45] rounded-xl p-6 flex flex-col justify-between gap-6">
           <div className="space-y-4">
-            <h3 className="font-display text-lg text-[#f2efe9]">Rozkład mnożników obrażeń</h3>
+            <h3 className="font-display text-lg text-[#eef2f9]">Rozkład mnożników obrażeń</h3>
             <div className="space-y-3.5">
               {breakdownRows.map((row) => {
                 const num = typeof row.mult === 'number' ? row.mult : result.breakdown.baseScaled;
@@ -484,12 +493,12 @@ export const Arena3DSection: React.FC<Props> = ({
                 return (
                   <div key={row.label} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-[#a6aec0]">{row.label}</span>
-                      <span className="font-mono-num text-[#f2efe9] font-medium">{row.value}</span>
+                      <span className="text-[#90a1c4]">{row.label}</span>
+                      <span className="font-mono-num text-[#eef2f9] font-medium">{row.value}</span>
                     </div>
-                    <div className="h-1.5 w-full bg-[#222836] rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-[#17223a] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#d9b468] transition-all duration-150"
+                        className="h-full bg-[#6ec4f2] transition-all duration-150"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
@@ -499,8 +508,8 @@ export const Arena3DSection: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#2a3142] space-y-3">
-            <div className="text-xs text-[#a6aec0]">
+          <div className="pt-4 border-t border-[#1f2c45] space-y-3">
+            <div className="text-xs text-[#90a1c4]">
               {isSignedIn
                 ? 'Zapisz ten wynik testu na swoim koncie (Firestore):'
                 : 'Zaloguj się w zakładce Postęp lub zapisz lokalnie:'}
@@ -511,12 +520,12 @@ export const Arena3DSection: React.FC<Props> = ({
                 value={benchLabel}
                 onChange={(e) => setBenchLabel(e.target.value)}
                 placeholder={`np. ${activeSkill.name} +5 kostur`}
-                className="flex-1 bg-[#0f131b] border border-[#2a3142] rounded-lg px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+                className="flex-1 bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3 py-2 text-xs text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
               />
               <button
                 type="button"
                 onClick={handleSaveBench}
-                className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Save className="w-3.5 h-3.5" />
                 Zapisz test
@@ -541,8 +550,8 @@ const SliderRow: React.FC<{
 }> = ({ label, value, min, max, step = 1, suffix, onChange }) => (
   <label className="block space-y-1.5">
     <div className="flex justify-between text-xs">
-      <span className="text-[#a6aec0]">{label}</span>
-      <span className="font-mono-num text-[#d9b468] font-medium">
+      <span className="text-[#90a1c4]">{label}</span>
+      <span className="font-mono-num text-[#6ec4f2] font-medium">
         {value}{suffix}
       </span>
     </div>
@@ -553,7 +562,7 @@ const SliderRow: React.FC<{
       step={step}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full accent-[#d9b468] cursor-pointer"
+      className="w-full accent-[#6ec4f2] cursor-pointer"
     />
   </label>
 );

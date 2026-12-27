@@ -7,19 +7,22 @@
 }
 
 :root {
-  --bg-obsidian: #0d0f14;
-  --surface-1: #141821;
-  --surface-2: #1c212d;
-  --surface-3: #242a39;
-  --border-subtle: #2a3142;
-  --border-strong: #3d465c;
-  --text-primary: #f2efe9;
-  --text-muted: #a6aec0;
-  --accent-gold: #d9b468;
-  --accent-gold-dim: #7b6438;
+  --bg-obsidian: #090d16;
+  --surface-0: #0d121f;
+  --surface-1: #101727;
+  --surface-2: #141d31;
+  --surface-3: #1b2740;
+  --border-subtle: #1f2c45;
+  --border-strong: #2c3f63;
+  --text-primary: #eef2f9;
+  --text-muted: #90a1c4;
+  --accent-cyan: #6ec4f2;
+  --accent-gold: #e8d474;
+  --accent-gold-dim: #7b6c34;
   --elem-lightning: #e8d474;
-  --elem-cold: #7ad4ea;
+  --elem-cold: #6ec4f2;
   --elem-fire: #ee8450;
+  --elem-chaos: #c78ef5;
   --state-good: #7ec296;
   --state-warn: #e09f5a;
   --state-err: #e17c7c;
@@ -169,12 +172,22 @@ body {
 .poe-flicker { animation: poeFlicker 1.9s ease-in-out infinite; transform-origin: bottom center; }
 .poe-glint { animation: poeGlint 2.6s ease-in-out infinite; }
 
+@keyframes poeEnergyFlow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+.poe-edge-flow {
+  stroke-dasharray: 8 20;
+  animation: poeEnergyFlow 2.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .poe-pulse,
   .poe-spin-slow,
   .poe-float,
   .poe-flicker,
-  .poe-glint {
+  .poe-glint,
+  .poe-edge-flow {
     animation: none;
   }
 }

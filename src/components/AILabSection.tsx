@@ -302,12 +302,12 @@ export const AILabSection: React.FC<Props> = ({
   return (
     <div className="space-y-6 animate-panel">
       <div>
-        <p className="text-xs text-[#d9b468] tracking-wide mb-1">Narzędzia serwerowe · Analiza & wyszukiwanie</p>
-        <h2 className="font-display text-2xl md:text-3xl text-[#f2efe9]">Laboratorium AI dla Czarodziejki</h2>
+        <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">Narzędzia serwerowe · Analiza & wyszukiwanie</p>
+        <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9]">Laboratorium AI dla Czarodziejki</h2>
       </div>
 
       {/* Sub-navigation segmented buttons */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#141821] border border-[#2a3142] rounded-xl w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#101727] border border-[#1f2c45] rounded-xl w-fit">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -315,8 +315,8 @@ export const AILabSection: React.FC<Props> = ({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               tab === t.id
-                ? 'bg-[#d9b468] text-[#0d0f14]'
-                : 'text-[#a6aec0] hover:text-[#f2efe9]'
+                ? 'bg-[#6ec4f2] text-[#090d16]'
+                : 'text-[#90a1c4] hover:text-[#eef2f9]'
             }`}
           >
             {t.icon}
@@ -327,17 +327,17 @@ export const AILabSection: React.FC<Props> = ({
 
       {/* TAB 1: CHAT */}
       {tab === 'chat' && (
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl overflow-hidden flex flex-col h-[520px]">
-          <div className="px-5 py-3 border-b border-[#2a3142] flex flex-wrap items-center justify-between gap-2 text-xs text-[#a6aec0]">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl overflow-hidden flex flex-col h-[520px]">
+          <div className="px-5 py-3 border-b border-[#1f2c45] flex flex-wrap items-center justify-between gap-2 text-xs text-[#90a1c4]">
             <span>
               Kontekst: {route === 'cold' ? 'Lód' : route === 'fire' ? 'Ogień' : 'Błyskawice'} · poziom {gearState.characterLevel}
             </span>
-            <label className="flex items-center gap-2 cursor-pointer text-[#e6e2d8]">
+            <label className="flex items-center gap-2 cursor-pointer text-[#e6edf8]">
               <input
                 type="checkbox"
                 checked={thinkingMode}
                 onChange={(e) => setThinkingMode(e.target.checked)}
-                className="accent-[#d9b468]"
+                className="accent-[#6ec4f2]"
               />
               Głębsza analiza odpowiedzi
             </label>
@@ -349,8 +349,8 @@ export const AILabSection: React.FC<Props> = ({
                 key={i}
                 className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'ml-auto bg-[#252d40] text-[#f2efe9]'
-                    : 'bg-[#1a1f2b] border border-[#2a3142] text-[#e6e2d8]'
+                    ? 'ml-auto bg-[#1b2740] text-[#eef2f9]'
+                    : 'bg-[#141d31] border border-[#1f2c45] text-[#e6edf8]'
                 }`}
               >
                 <div className="prose prose-invert prose-sm max-w-none">
@@ -359,7 +359,7 @@ export const AILabSection: React.FC<Props> = ({
               </div>
             ))}
             {chatLoading && (
-              <div className="text-xs text-[#a6aec0]">Analizowanie pytania...</div>
+              <div className="text-xs text-[#90a1c4]">Analizowanie pytania...</div>
             )}
             {chatError && (
               <div className="text-xs text-[#f2b3b3] bg-[#291b1e] border border-[#5a3239] rounded-lg px-3 py-2">
@@ -368,18 +368,18 @@ export const AILabSection: React.FC<Props> = ({
             )}
           </div>
 
-          <form onSubmit={sendChat} className="p-4 border-t border-[#2a3142] flex gap-2">
+          <form onSubmit={sendChat} className="p-4 border-t border-[#1f2c45] flex gap-2">
             <input
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Zapytaj np. które supporty włożyć do Ember Fusillade na poz. 20?"
-              className="flex-1 bg-[#0f131b] border border-[#2a3142] rounded-lg px-3.5 py-2.5 text-sm text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              className="flex-1 bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3.5 py-2.5 text-sm text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
             />
             <button
               type="submit"
               disabled={chatLoading}
-              className="px-4 py-2.5 bg-[#d9b468] text-[#0d0f14] font-medium text-sm rounded-lg hover:bg-[#e7c782] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2.5 bg-[#6ec4f2] text-[#090d16] font-medium text-sm rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               Wyślij
@@ -390,19 +390,19 @@ export const AILabSection: React.FC<Props> = ({
 
       {/* TAB 2: META SEARCH */}
       {tab === 'search-meta' && (
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-5">
           <form onSubmit={runMetaSearch} className="flex flex-col sm:flex-row gap-2.5">
             <input
               type="text"
               value={metaQuery}
               onChange={(e) => setMetaQuery(e.target.value)}
               placeholder="Wpisz zapytanie o aktualne poradniki, zmiany patcha lub filmy YouTube..."
-              className="flex-1 bg-[#0f131b] border border-[#2a3142] rounded-lg px-3.5 py-2.5 text-sm text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              className="flex-1 bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3.5 py-2.5 text-sm text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
             />
             <button
               type="submit"
               disabled={metaLoading}
-              className="px-5 py-2.5 bg-[#d9b468] text-[#0d0f14] font-medium text-sm rounded-lg hover:bg-[#e7c782] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 bg-[#6ec4f2] text-[#090d16] font-medium text-sm rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               {metaLoading ? 'Szukanie...' : 'Szukaj w sieci'}
             </button>
@@ -416,12 +416,12 @@ export const AILabSection: React.FC<Props> = ({
 
           {metaAnswer && (
             <div className="space-y-4">
-              <div className="prose prose-invert prose-sm max-w-none text-[#e6e2d8]">
+              <div className="prose prose-invert prose-sm max-w-none text-[#e6edf8]">
                 <ReactMarkdown>{metaAnswer}</ReactMarkdown>
               </div>
               {metaSources.length > 0 && (
-                <div className="pt-4 border-t border-[#2a3142] space-y-2">
-                  <div className="text-xs text-[#d9b468] font-medium">Źródła internetowe</div>
+                <div className="pt-4 border-t border-[#1f2c45] space-y-2">
+                  <div className="text-xs text-[#6ec4f2] font-medium">Źródła internetowe</div>
                   <ul className="space-y-1.5 text-xs">
                     {metaSources.map((s) => (
                       <li key={s.url}>
@@ -429,7 +429,7 @@ export const AILabSection: React.FC<Props> = ({
                           href={s.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#8fc4f5] hover:underline"
+                          className="text-[#6ec4f2] hover:underline"
                         >
                           {s.title || s.url} ↗
                         </a>
@@ -445,19 +445,19 @@ export const AILabSection: React.FC<Props> = ({
 
       {/* TAB 3: SEMANTIC SEARCH */}
       {tab === 'semantic' && (
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-5">
           <form onSubmit={runSemanticSearch} className="flex flex-col sm:flex-row gap-2.5">
             <input
               type="text"
               value={semQuery}
               onChange={(e) => setSemQuery(e.target.value)}
               placeholder="Opisz problem, np. 'brakuje mi many na bossie' albo 'jak obniżyć odporność'..."
-              className="flex-1 bg-[#0f131b] border border-[#2a3142] rounded-lg px-3.5 py-2.5 text-sm text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              className="flex-1 bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3.5 py-2.5 text-sm text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
             />
             <button
               type="submit"
               disabled={semLoading}
-              className="px-5 py-2.5 bg-[#d9b468] text-[#0d0f14] font-medium text-sm rounded-lg hover:bg-[#e7c782] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 bg-[#6ec4f2] text-[#090d16] font-medium text-sm rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               {semLoading ? 'Dopasowywanie...' : 'Dopasuj inteligentnie'}
             </button>
@@ -469,35 +469,35 @@ export const AILabSection: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="divide-y divide-[#222838]">
+          <div className="divide-y divide-[#1a253d]">
             {semResults.map((r) => (
               <div key={r.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-xs text-[#a6aec0] flex items-center gap-2">
+                  <div className="text-xs text-[#90a1c4] flex items-center gap-2">
                     <span>{r.category}</span>
                     {r.score > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono-num text-[#d9b468]">
+                        <span className="font-mono-num text-[#6ec4f2]">
                           Trafność {(r.score * 100).toFixed(0)}%
                         </span>
                       </>
                     )}
                   </div>
-                  <div className="font-medium text-[#f2efe9]">{r.title}</div>
-                  <p className="text-xs text-[#a6aec0] max-w-2xl">{r.text}</p>
+                  <div className="font-medium text-[#eef2f9]">{r.title}</div>
+                  <p className="text-xs text-[#90a1c4] max-w-2xl">{r.text}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigateSection(r.targetSection)}
-                  className="px-3 py-1.5 text-xs border border-[#3d465c] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap self-start sm:self-center"
+                  className="px-3 py-1.5 text-xs border border-[#2c3f63] text-[#e6edf8] rounded-md hover:border-[#6ec4f2] cursor-pointer whitespace-nowrap self-start sm:self-center"
                 >
                   Otwórz sekcję
                 </button>
               </div>
             ))}
             {semResults.length === 0 && !semLoading && (
-              <p className="text-xs text-[#7c8599] py-4">
+              <p className="text-xs text-[#7c8eb3] py-4">
                 Wpisz frazę powyżej, aby przeszukać wszystkie umiejętności, pasywy, sloty sprzętu i waluty.
               </p>
             )}
@@ -508,28 +508,28 @@ export const AILabSection: React.FC<Props> = ({
       {/* TAB 4: MEDIA, DOCS, AUDIO TRANSCRIBE & TTS */}
       {tab === 'media' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-          <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-4">
-            <h3 className="font-display text-lg text-[#f2efe9]">Analiza plików, obrazów, wideo i audio</h3>
-            <p className="text-xs text-[#a6aec0]">
+          <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-4">
+            <h3 className="font-display text-lg text-[#eef2f9]">Analiza plików, obrazów, wideo i audio</h3>
+            <p className="text-xs text-[#90a1c4]">
               Prześlij zrzut ekranu przedmiotu, plik PDF/HTML/DOCX poradnika, krótkie nagranie wideo lub plik audio MP3/WAV do transkrypcji.
             </p>
             <input
               type="file"
               accept="image/*,video/*,audio/*,.pdf,.html,.txt,.md,.docx,.xlsx,.pptx"
               onChange={(e) => setMediaFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs text-[#cdd3df] file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-[#242a39] file:text-[#f2efe9] hover:file:bg-[#2f374b] cursor-pointer"
+              className="block w-full text-xs text-[#cfd8eb] file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-[#1b2740] file:text-[#eef2f9] hover:file:bg-[#233252] cursor-pointer"
             />
             <textarea
               rows={3}
               value={mediaPrompt}
               onChange={(e) => setMediaPrompt(e.target.value)}
-              className="w-full bg-[#0f131b] border border-[#2a3142] rounded-lg px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              className="w-full bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3 py-2 text-xs text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
             />
             <button
               type="button"
               disabled={!mediaFile || mediaLoading}
               onClick={analyzeUploadedFile}
-              className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 cursor-pointer"
             >
               {mediaLoading ? 'Przetwarzanie...' : 'Analizuj plik'}
             </button>
@@ -540,31 +540,31 @@ export const AILabSection: React.FC<Props> = ({
               </div>
             )}
             {mediaOutput && (
-              <div className="prose prose-invert prose-xs max-w-none bg-[#1a1f2b] border border-[#2a3142] rounded-lg p-4 max-h-[280px] overflow-y-auto scrollbar-thin">
+              <div className="prose prose-invert prose-xs max-w-none bg-[#141d31] border border-[#1f2c45] rounded-lg p-4 max-h-[280px] overflow-y-auto scrollbar-thin">
                 <ReactMarkdown>{mediaOutput}</ReactMarkdown>
               </div>
             )}
           </div>
 
-          <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-4">
-            <h3 className="font-display text-lg text-[#f2efe9] flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-[#d9b468]" />
+          <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-4">
+            <h3 className="font-display text-lg text-[#eef2f9] flex items-center gap-2">
+              <Volume2 className="w-4 h-4 text-[#6ec4f2]" />
               Lektor poradnika (TTS)
             </h3>
-            <p className="text-xs text-[#a6aec0]">
+            <p className="text-xs text-[#90a1c4]">
               Zamień wybrane wskazówki lub rotację na bossa na naturalny polski dźwięk WAV.
             </p>
             <textarea
               rows={5}
               value={ttsText}
               onChange={(e) => setTtsText(e.target.value)}
-              className="w-full bg-[#0f131b] border border-[#2a3142] rounded-lg px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              className="w-full bg-[#0d121f] border border-[#1f2c45] rounded-lg px-3 py-2 text-xs text-[#eef2f9] focus:outline-none focus:border-[#6ec4f2]"
             />
             <button
               type="button"
               disabled={ttsLoading}
               onClick={generateTts}
-              className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 cursor-pointer"
             >
               {ttsLoading ? 'Generowanie dźwięku...' : 'Wygeneruj lektora WAV'}
             </button>
@@ -583,11 +583,11 @@ export const AILabSection: React.FC<Props> = ({
 
       {/* TAB 5: DECISIONS API BUILD SCORER */}
       {tab === 'decision' && (
-        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-5">
+        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h3 className="font-display text-lg text-[#f2efe9]">Kalibrowana ocena aktualnego builda</h3>
-              <p className="text-xs text-[#a6aec0]">
+              <h3 className="font-display text-lg text-[#eef2f9]">Kalibrowana ocena aktualnego builda</h3>
+              <p className="text-xs text-[#90a1c4]">
                 Ocenia Twoje bieżące statystyki z Areny 3D ({route}, poz. {gearState.characterLevel}, ES {gearState.energyShield}, {dpsResult.totalDps.toLocaleString('pl-PL')} DPS).
               </p>
             </div>
@@ -595,7 +595,7 @@ export const AILabSection: React.FC<Props> = ({
               type="button"
               disabled={decisionLoading}
               onClick={runDecisionScore}
-              className="px-5 py-2.5 text-sm font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 text-sm font-medium bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               {decisionLoading ? 'Ocenianie...' : 'Oceń mój build'}
             </button>
@@ -609,41 +609,41 @@ export const AILabSection: React.FC<Props> = ({
 
           {decisionData && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+              <div className="bg-[#141d31] border border-[#1f2c45] rounded-xl p-4 space-y-2">
+                <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
                   <PoE2EntityIcon kind="chaos-inoculation" size={16} />
                   <span>Gotowość pod Chaos Inoculation</span>
                 </div>
-                <div className="font-mono-num text-2xl font-semibold text-[#f2efe9]">
+                <div className="font-mono-num text-2xl font-semibold text-[#eef2f9]">
                   {decisionData.ci_ready ? `${Math.round(decisionData.ci_ready.noul * 100)}%` : '—'}
                 </div>
-                <div className="text-xs text-[#a6aec0]">
+                <div className="text-xs text-[#90a1c4]">
                   Pewność oceny: {decisionData.ci_ready ? `${Math.round(decisionData.ci_ready.confidence * 100)}%` : '—'}
                 </div>
               </div>
-              <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+              <div className="bg-[#141d31] border border-[#1f2c45] rounded-xl p-4 space-y-2">
+                <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
                   <PoE2EntityIcon kind="staff" size={16} />
                   <span>Priorytet ulepszenia slotu</span>
                 </div>
-                <div className="text-sm font-semibold text-[#d9b468]">
+                <div className="text-sm font-semibold text-[#6ec4f2]">
                   {decisionData.priority_slot
                     ? slotNames[decisionData.priority_slot.choice] || decisionData.priority_slot.choice
                     : '—'}
                 </div>
-                <div className="text-xs text-[#a6aec0]">
+                <div className="text-xs text-[#90a1c4]">
                   Pewność: {decisionData.priority_slot ? `${Math.round(decisionData.priority_slot.confidence * 100)}%` : '—'}
                 </div>
               </div>
-              <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+              <div className="bg-[#141d31] border border-[#1f2c45] rounded-xl p-4 space-y-2">
+                <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
                   <PoE2EntityIcon kind="spell-damage" size={16} />
                   <span>Ocena gotowości (skala 0–4)</span>
                 </div>
                 <div className="font-mono-num text-2xl font-semibold text-[#7ec296]">
                   {decisionData.readiness_score ? decisionData.readiness_score.score.toFixed(2) : '—'}
                 </div>
-                <div className="text-xs text-[#a6aec0]">
+                <div className="text-xs text-[#90a1c4]">
                   Im wyżej, tym lepiej zbalansowane obrażenia i defensywa.
                 </div>
               </div>
