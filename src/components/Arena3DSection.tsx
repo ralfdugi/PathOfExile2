@@ -1,0 +1,543 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  Film,
+  Pause,
+  Play,
+  RotateCcw,
+  Save,
+  Sparkles,
+} from 'lucide-react';
+import { Arena3DCanvas, type Arena3DHandle } from './Arena3DCanvas';
+import {
+  calculatePoE2Dps,
+  computeStatDeltaPct,
+  DEFAULT_GEAR_BY_STAGE,
+  SIM_SKILLS,
+  type BuildRoute,
+  type DpsResult,
+  type GearAndPassiveState,
+} from '../lib/poe2Math';
+
+interface Props {
+  route: BuildRoute;
+  skillId: string;
+  onChangeSkill: (id: string) => void;
+  gearState: GearAndPassiveState;
+  onChangeGearState: (next: GearAndPassiveState) => void;
+  onSaveBenchmark?: (label: string, result: DpsResult, skillName: string) => Promise<void>;
+  isSignedIn: boolean;
+}
+
+export const Arena3DSection: React.FC<Props> = ({
+  skillId,
+  onChangeSkill,
+  gearState,
+  onChangeGearState,
+  onSaveBenchmark,
+  isSignedIn,
+}) => {
+  const arenaRef = useRef<Arena3DHandle | null>(null);
+  const [dockOpen, setDockOpen] = useState(true);
+  const [autoCast, setAutoCast] = useState(true);
+  const [lastHit, setLastHit] = useState<{ val: number; crit: boolean } | null>(null);
+  const [baselineDps, setBaselineDps] = useState<number | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [benchLabel, setBenchLabel] = useState('');
+
+  const result = useMemo(() => calculatePoE2Dps(skillId, gearState), [skillId, gearState]);
+  const activeSkill = SIM_SKILLS.find((s) => s.id === skillId) ?? SIM_SKILLS[0];
+  const deltaPct = baselineDps !== null ? computeStatDeltaPct(baselineDps, result.totalDps) : null;
+
+  const updateField = <K extends keyof GearAndPassiveState>(
+    key: K,
+    value: GearAndPassiveState[K]
+  ) => {
+    onChangeGearState({ ...gearState, [key]: value });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    };
+  }, [recordedUrl]);
+
+  const handleRecordClip = async () => {
+    if (!arenaRef.current || recording) return;
+    setRecording(true);
+    setSaveStatus(null);
+    if (recordedUrl) {
+      URL.revokeObjectURL(recordedUrl);
+      setRecordedUrl(null);
+    }
+    const blob = await arenaRef.current.startRecording(3500);
+    setRecording(false);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      setRecordedUrl(url);
+    } else {
+      setSaveStatus('Twoja przeglądarka nie obsługuje nagrywania strumienia WebGL (.webm).');
+    }
+  };
+
+  const handleSaveBench = async () => {
+    if (!onSaveBenchmark) return;
+    const label = benchLabel.trim() || `${activeSkill.name} poz. ${gearState.characterLevel}`;
+    setSaveStatus('Zapisywanie...');
+    try {
+      await onSaveBenchmark(label, result, activeSkill.name);
+      setBenchLabel('');
+      setSaveStatus(`Zapisano wynik: ${result.totalDps.toLocaleString('pl-PL')} DPS`);
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : '';
+      setSaveStatus(
+        raw.startsWith('{')
+          ? 'Nie udało się zapisać wyniku w bazie. Sprawdź logowanie i uprawnienia.'
+          : raw || 'Nie udało się zapisać wyniku.'
+      );
+    }
+  };
+
+  const breakdownRows = [
+    { label: 'Baza zaklęcia (skalowana poziomem)', value: result.breakdown.baseScaled, mult: 'base', max: 1200 },
+    { label: 'Increased Spell / Infuzje / Sigil', value: `${result.breakdown.increasedMult}×`, mult: result.breakdown.increasedMult, max: 6 },
+    { label: 'Extra Elemental Damage', value: `${result.breakdown.extraElemMult}×`, mult: result.breakdown.extraElemMult, max: 2.5 },
+    { label: 'Synergie More (Stormbreaker / Infuzje)', value: `${result.breakdown.synergyMult}×`, mult: result.breakdown.synergyMult, max: 2 },
+    { label: 'Mnożnik odporności wroga', value: `${result.breakdown.resistanceMult}×`, mult: result.breakdown.resistanceMult, max: 1.6 },
+    { label: 'Średni mnożnik krytyczny', value: `${result.breakdown.critMultWeighted}×`, mult: result.breakdown.critMultWeighted, max: 3 },
+  ];
+
+  return (
+    <div className="space-y-6 animate-panel">
+      {/* Header Row */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs text-[#d9b468] tracking-wide mb-1">Tryb testowy · Symulacja 3D w czasie rzeczywistym</p>
+          <h2 className="font-display text-2xl md:text-3xl text-[#f2efe9]">Arena DPS Czarodziejki</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.early })}
+            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+          >
+            Preset: Akt 1 (poz. 14)
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.mid })}
+            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+          >
+            Preset: Midgame (poz. 45)
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeGearState({ ...DEFAULT_GEAR_BY_STAGE.endgame })}
+            className="px-3 py-1.5 text-xs font-medium bg-[#181d28] border border-[#2a3142] text-[#e6e2d8] rounded-md hover:border-[#d9b468] cursor-pointer whitespace-nowrap"
+          >
+            Preset: Endgame CI (poz. 85)
+          </button>
+        </div>
+      </div>
+
+      {/* 3D Viewport with Collapsible Bottom Dock */}
+      <div className="relative w-full h-[500px] md:h-[560px] rounded-xl overflow-hidden border border-[#2a3142] bg-[#0c0f16]">
+        <Arena3DCanvas
+          ref={arenaRef}
+          skillId={skillId}
+          gearState={gearState}
+          dpsResult={result}
+          autoCast={autoCast}
+          onHitPulse={(val, crit) => setLastHit({ val, crit })}
+        />
+
+        {/* Minimal Top-Left Live DPS Readout (solid RGBA, no backdrop-filter over WebGL) */}
+        <div
+          className="absolute top-4 left-4 pointer-events-none bg-[#0d0f14]/90 border border-[#2a3142] rounded-lg px-4 py-3 space-y-1 min-w-[205px]"
+          aria-live="polite"
+        >
+          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <span>{activeSkill.name}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">poz. klejnotu {result.effectiveLevel}</span>
+          </div>
+          <div className="font-mono-num text-2xl font-semibold text-[#d9b468]">
+            {result.totalDps.toLocaleString('pl-PL')} <span className="text-xs font-normal text-[#a6aec0]">DPS</span>
+          </div>
+          <div className="text-xs text-[#cdd3df] font-mono-num flex items-center gap-2">
+            <span>{result.castsPerSec} rzutów/s</span>
+            <span aria-hidden="true">·</span>
+            <span>Crit {result.effectiveCritChance}%</span>
+          </div>
+          {deltaPct !== null && (
+            <div className={`text-xs font-mono-num ${deltaPct >= 0 ? 'text-[#7ec296]' : 'text-[#e17c7c]'}`}>
+              Δ vs baza: {deltaPct >= 0 ? '+' : ''}{deltaPct}%
+            </div>
+          )}
+          {lastHit && (
+            <div className="text-[11px] font-mono-num text-[#a6aec0] pt-0.5">
+              Ostatnie trafienie:{' '}
+              <span className={lastHit.crit ? 'text-[#f6de8d] font-semibold' : 'text-[#f2efe9]'}>
+                {lastHit.val.toLocaleString('pl-PL')}{lastHit.crit ? ' (CRIT)' : ''}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Minimal Top-Right Action Bar */}
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => arenaRef.current?.resetCamera()}
+            title="Resetuj kamerę"
+            aria-label="Resetuj kamerę"
+            className="p-2 bg-[#0d0f14]/90 border border-[#2a3142] text-[#e6e2d8] rounded-lg hover:border-[#d9b468] cursor-pointer"
+          >
+            <Camera className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAutoCast((v) => !v)}
+            title={autoCast ? 'Wstrzymaj rzucanie' : 'Wznów rzucanie'}
+            aria-label={autoCast ? 'Wstrzymaj rzucanie' : 'Wznów rzucanie'}
+            className="p-2 bg-[#0d0f14]/90 border border-[#2a3142] text-[#e6e2d8] rounded-lg hover:border-[#d9b468] cursor-pointer"
+          >
+            {autoCast ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Unified Collapsible Bottom Control Dock */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(900px,95%)] flex flex-col items-center">
+          <button
+            type="button"
+            onClick={() => setDockOpen((v) => !v)}
+            className="mb-1.5 px-3 py-1 text-[11px] font-medium bg-[#0d0f14]/90 border border-[#2a3142] text-[#cdd3df] rounded-md flex items-center gap-1.5 hover:border-[#d9b468] cursor-pointer"
+          >
+            {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+            {dockOpen ? 'Ukryj panel' : 'Pokaż panel'}
+          </button>
+
+          {dockOpen && (
+            <div className="w-full bg-[#0d0f14]/92 border border-[#2a3142] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SIM_SKILLS.map((sk) => (
+                  <button
+                    key={sk.id}
+                    type="button"
+                    onClick={() => onChangeSkill(sk.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      sk.id === skillId
+                        ? 'bg-[#d9b468] text-[#0d0f14]'
+                        : 'bg-[#1a1f2c] text-[#cdd3df] hover:text-[#f2efe9]'
+                    }`}
+                  >
+                    {sk.name}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => arenaRef.current?.triggerBurst()}
+                  className="px-3 py-1.5 text-xs font-medium bg-[#272f42] border border-[#3d465c] text-[#f2efe9] rounded-md hover:border-[#d9b468] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#d9b468]" />
+                  Salwa testowa
+                </button>
+                <button
+                  type="button"
+                  disabled={recording}
+                  onClick={handleRecordClip}
+                  className="px-3 py-1.5 text-xs font-medium bg-[#272f42] border border-[#3d465c] text-[#f2efe9] rounded-md hover:border-[#d9b468] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <Film className="w-3.5 h-3.5 text-[#7ad4ea]" />
+                  {recording ? 'Nagrywanie...' : 'Nagraj klip .webm'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recorded Video Clip Preview */}
+      {recordedUrl && (
+        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-5 flex flex-col md:flex-row gap-5 items-center">
+          <video
+            src={recordedUrl}
+            controls
+            loop
+            autoPlay
+            muted
+            className="w-full md:w-[360px] rounded-lg border border-[#2a3142]"
+          />
+          <div className="space-y-3 flex-1">
+            <h3 className="font-display text-lg text-[#d9b468]">Klip animacji testowej gotowy</h3>
+            <p className="text-sm text-[#a6aec0]">
+              Nagranie z Areny 3D dla umiejętności {activeSkill.name} ({result.totalDps.toLocaleString('pl-PL')} DPS). Możesz je pobrać lub porównać po zmianie ekwipunku.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={recordedUrl}
+                download={`poe2-${activeSkill.id}-dps.webm`}
+                className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782]"
+              >
+                Pobierz wideo (.webm)
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+                  setRecordedUrl(null);
+                }}
+                className="px-4 py-2 text-xs font-medium border border-[#3d465c] text-[#cdd3df] rounded-lg hover:border-[#d9b468] cursor-pointer"
+              >
+                Zamknij
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Telemetry Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
+          <div className="text-xs text-[#a6aec0]">Bezpośredni DPS</div>
+          <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
+            {result.directDps.toLocaleString('pl-PL')}
+          </div>
+          <div className="text-xs text-[#7c8599] mt-1 font-mono-num">
+            Śr. hit {result.avgHitAfterCrit.toLocaleString('pl-PL')}
+          </div>
+        </div>
+        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
+          <div className="text-xs text-[#a6aec0]">Bonus Orb of Storms</div>
+          <div className="font-mono-num text-xl font-semibold text-[#99ccff] mt-1">
+            +{result.orbBonusDps.toLocaleString('pl-PL')}
+          </div>
+          <div className="text-xs text-[#7c8599] mt-1 font-mono-num">
+            Odp. wroga: {result.effectiveEnemyRes}%
+          </div>
+        </div>
+        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
+          <div className="text-xs text-[#a6aec0]">Koszt many / sek</div>
+          <div className={`font-mono-num text-xl font-semibold mt-1 ${result.manaSustainWarning ? 'text-[#e09f5a]' : 'text-[#7ec296]'}`}>
+            {result.manaPerSec}
+          </div>
+          <div className="text-xs text-[#7c8599] mt-1">
+            {result.manaSustainWarning ? 'Wysokie zużycie — rozważ Open Mind' : 'Stabilne utrzymanie many'}
+          </div>
+        </div>
+        <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
+          <div className="text-xs text-[#a6aec0]">Pula przeżywalności (Life + ES)</div>
+          <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
+            {result.effectiveHpPool.toLocaleString('pl-PL')}
+          </div>
+          <div className={`text-xs mt-1 ${result.ciReady ? 'text-[#7ec296]' : 'text-[#a6aec0]'}`}>
+            {result.ciReady ? 'Gotowe pod Chaos Inoculation' : `Brak do 75% Res: ${result.resCapMissing}%`}
+          </div>
+        </div>
+      </div>
+
+      {/* Controls Grid: Sliders & Tactical Toggles */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-lg text-[#f2efe9]">Modyfikatory ekwipunku i pasywów</h3>
+            <button
+              type="button"
+              onClick={() => setBaselineDps(result.totalDps)}
+              className="px-3 py-1.5 text-xs font-medium bg-[#1c212d] border border-[#3d465c] text-[#d9b468] rounded-md hover:border-[#d9b468] flex items-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Ustaw jako bazę A/B
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+            <SliderRow
+              label="Poziom postaci"
+              value={gearState.characterLevel}
+              min={5}
+              max={95}
+              suffix=""
+              onChange={(v) => updateField('characterLevel', v)}
+            />
+            <SliderRow
+              label="+Poziomy wszystkich zaklęć"
+              value={gearState.spellLevels}
+              min={0}
+              max={12}
+              suffix=""
+              onChange={(v) => updateField('spellLevels', v)}
+            />
+            <SliderRow
+              label="Increased Spell / Elem Damage"
+              value={gearState.spellDamagePct}
+              min={0}
+              max={600}
+              suffix="%"
+              onChange={(v) => updateField('spellDamagePct', v)}
+            />
+            <SliderRow
+              label="Increased Cast Speed"
+              value={gearState.castSpeedPct}
+              min={0}
+              max={160}
+              suffix="%"
+              onChange={(v) => updateField('castSpeedPct', v)}
+            />
+            <SliderRow
+              label="Extra Elemental Damage"
+              value={gearState.extraElemPct}
+              min={0}
+              max={120}
+              suffix="%"
+              onChange={(v) => updateField('extraElemPct', v)}
+            />
+            <SliderRow
+              label="Penetracja odporności"
+              value={gearState.penetrationPct}
+              min={0}
+              max={80}
+              suffix="%"
+              onChange={(v) => updateField('penetrationPct', v)}
+            />
+            <SliderRow
+              label="Szansa krytyczna (Inc.)"
+              value={gearState.critChancePct}
+              min={0}
+              max={400}
+              suffix="%"
+              onChange={(v) => updateField('critChancePct', v)}
+            />
+            <SliderRow
+              label="Energy Shield (baza pod CI)"
+              value={gearState.energyShield}
+              min={0}
+              max={8000}
+              step={100}
+              suffix=""
+              onChange={(v) => updateField('energyShield', v)}
+            />
+          </div>
+
+          <div className="pt-4 border-t border-[#2a3142] space-y-3">
+            <div className="text-xs font-medium text-[#d9b468]">Aktywne efekty i synergie w walce</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              {[
+                { key: 'hasFlameWall', label: 'Flame Wall (dodaje obrażenia ognia)' },
+                { key: 'hasOrbOfStorms', label: 'Orb of Storms (dodatkowe pioruny)' },
+                { key: 'hasFrostBombExposure', label: 'Frost Bomb Exposure (-20% Res)' },
+                { key: 'hasElementalWeakness', label: 'Elemental Weakness (-24% Res)' },
+                { key: 'hasEmpoweringInfusion', label: 'Empowering Infusions (+35% / More)' },
+                { key: 'hasSigilOfPower', label: 'Sigil of Power (Set II, +40%)' },
+                { key: 'hasStormbreaker', label: 'Stormbreaker (+24% More)' },
+              ].map((item) => {
+                const k = item.key as keyof GearAndPassiveState;
+                return (
+                  <label
+                    key={item.key}
+                    className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg bg-[#191e2a] border border-[#262d3d] cursor-pointer hover:border-[#3d465c]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(gearState[k])}
+                      onChange={(e) => updateField(k, e.target.checked as never)}
+                      className="w-4 h-4 accent-[#d9b468]"
+                    />
+                    <span className="text-xs text-[#e6e2d8]">{item.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Multiplier Breakdown + Save Benchmark */}
+        <div className="lg:col-span-5 bg-[#141821] border border-[#2a3142] rounded-xl p-6 flex flex-col justify-between gap-6">
+          <div className="space-y-4">
+            <h3 className="font-display text-lg text-[#f2efe9]">Rozkład mnożników obrażeń</h3>
+            <div className="space-y-3.5">
+              {breakdownRows.map((row) => {
+                const num = typeof row.mult === 'number' ? row.mult : result.breakdown.baseScaled;
+                const widthPct = Math.min(100, Math.max(8, (num / row.max) * 100));
+                return (
+                  <div key={row.label} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#a6aec0]">{row.label}</span>
+                      <span className="font-mono-num text-[#f2efe9] font-medium">{row.value}</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-[#222836] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#d9b468] transition-all duration-150"
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#2a3142] space-y-3">
+            <div className="text-xs text-[#a6aec0]">
+              {isSignedIn
+                ? 'Zapisz ten wynik testu na swoim koncie (Firestore):'
+                : 'Zaloguj się w zakładce Postęp lub zapisz lokalnie:'}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={benchLabel}
+                onChange={(e) => setBenchLabel(e.target.value)}
+                placeholder={`np. ${activeSkill.name} +5 kostur`}
+                className="flex-1 bg-[#0f131b] border border-[#2a3142] rounded-lg px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#d9b468]"
+              />
+              <button
+                type="button"
+                onClick={handleSaveBench}
+                className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Save className="w-3.5 h-3.5" />
+                Zapisz test
+              </button>
+            </div>
+            {saveStatus && <p className="text-xs text-[#7ec296]">{saveStatus}</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SliderRow: React.FC<{
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  suffix: string;
+  onChange: (v: number) => void;
+}> = ({ label, value, min, max, step = 1, suffix, onChange }) => (
+  <label className="block space-y-1.5">
+    <div className="flex justify-between text-xs">
+      <span className="text-[#a6aec0]">{label}</span>
+      <span className="font-mono-num text-[#d9b468] font-medium">
+        {value}{suffix}
+      </span>
+    </div>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="w-full accent-[#d9b468] cursor-pointer"
+    />
+  </label>
+);

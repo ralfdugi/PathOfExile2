@@ -1,0 +1,6 @@
+{
+  "name": "PoE2 Czarodziejka Kompendium",
+  "description": "Interaktywne kompendium Path of Exile 2 (Sorceress / Stormweaver) z planerem 5-90, arena testowa 3D DPS, analiza ekwipunku i asystentem AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

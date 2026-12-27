@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE2 Czarodziejka Kompendium (Offline HTML)</title>
+  <meta name="description" content="Samodzielny, działający offline poradnik Path of Exile 2 (Sorceress / Stormweaver) z kalkulatorem DPS, drzewkiem pasywnym, levelingiem 5-90 i checklistą." />
+  <style>
+    :root { --bg:#0d0f14; --s1:#141821; --s2:#1b2130; --bd:#2a3142; --tx:#f2efe9; --mu:#a6aec0; --gd:#d9b468; --ok:#7ec296; --bl:#8fc4f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); line-height:1.55; }
+    header { position:sticky; top:0; z-index:20; background:rgba(13,15,20,.96); border-bottom:1px solid var(--bd); padding:14px 20px; }
+    .head-in { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { font-family:Georgia,serif; font-size:20px; letter-spacing:.03em; font-weight:700; }
+    .brand span { color:var(--gd); }
+    nav { display:flex; flex-wrap:wrap; gap:6px; }
+    nav button { background:var(--s1); color:var(--mu); border:1px solid var(--bd); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+    nav button.active, nav button:hover { color:#0d0f14; background:var(--gd); border-color:var(--gd); font-weight:600; }
+    main { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
+    section { display:none; animation:fade .16s ease; }
+    section.active { display:block; }
+    @keyframes fade { from { opacity:.2; transform:translateY(3px); } to { opacity:1; transform:none; } }
+    h1,h2,h3,h4 { font-family:Georgia,serif; margin:0 0 8px; }
+    h1 { font-size:32px; }
+    h2 { font-size:24px; color:var(--tx); margin-bottom:14px; }
+    p { margin:0 0 10px; }
+    a { color:var(--bl); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .muted { color:var(--mu); }
+    .gold { color:var(--gd); }
+    .small { font-size:13px; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; }
+    .meta { font-size:12px; color:var(--mu); margin-bottom:4px; }
+    .hero { background:linear-gradient(135deg,#181e2c 0%,#0f131b 100%); border:1px solid var(--bd); border-radius:16px; padding:28px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .card { background:var(--s1); border:1px solid var(--bd); border-radius:12px; padding:16px; }
+    .card-active { border-color:var(--gd); }
+    details.skill-item { cursor:pointer; }
+    details.skill-item summary { list-style:none; display:flex; flex-direction:column; gap:2px; }
+    details.skill-item summary::-webkit-details-marker { display:none; }
+    .details-body { margin-top:12px; padding-top:12px; border-top:1px solid #222838; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:var(--s1); border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
+    th,td { padding:10px 12px; border-bottom:1px solid #222838; text-align:left; vertical-align:top; }
+    th { background:var(--s2); color:var(--gd); font-weight:600; }
+    .table-wrap { overflow-x:auto; margin-bottom:16px; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:16px; }
+    label.ctrl { display:block; font-size:12px; color:var(--mu); }
+    label.ctrl input[type="range"], label.ctrl select { width:100%; margin-top:6px; accent-color:var(--gd); }
+    select, input[type="number"] { background:#0f131b; color:var(--tx); border:1px solid var(--bd); border-radius:8px; padding:8px 10px; font-size:14px; }
+    .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:16px 0; }
+    .kpi { background:var(--s2); border:1px solid var(--bd); border-radius:10px; padding:12px; }
+    .kpi .val { font-size:24px; font-weight:700; color:var(--gd); font-family:ui-monospace,monospace; margin-top:2px; }
+    .chk-item { display:flex; align-items:flex-start; gap:10px; background:var(--s2); border:1px solid #262d3d; border-radius:10px; padding:10px 12px; font-size:13px; cursor:pointer; }
+    .chk-item input { margin-top:3px; accent-color:var(--gd); }
+    .chk-item.done { color:var(--ok); text-decoration:line-through; }
+    .bar { height:8px; background:#222836; border-radius:999px; overflow:hidden; margin:10px 0 16px; }
+    .bar-fill { height:100%; background:var(--gd); transition:width .15s; }
+    .svg-box { background:var(--s1); border:1px solid var(--bd); border-radius:12px; padding:14px; overflow-x:auto; margin-bottom:16px; }
+    .toggles { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+    .tog { background:var(--s2); border:1px solid var(--bd); border-radius:8px; padding:7px 11px; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:7px; }
+    .tog input { accent-color:var(--gd); }
+    ul.clean { margin:0; padding-left:18px; }
+    ul.clean li { margin-bottom:8px; font-size:13px; }
+    footer { max-width:1180px; margin:0 auto; padding:18px 20px 36px; border-top:1px solid var(--bd); font-size:12px; color:#7c8599; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+    @media print { header, nav, .no-print { display:none !important; } section { display:block !important; page-break-inside:avoid; margin-bottom:24px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-in">
+      <div class="brand">PoE2 <span>Kompendium</span> · Offline</div>
+      <nav aria-label="Sekcje kompendium">
+        <button type="button" data-tab="start" class="active">Start &amp; Buildy</button>
+        <button type="button" data-tab="leveling">Leveling 5–90</button>
+        <button type="button" data-tab="skills">Umiejętności</button>
+        <button type="button" data-tab="tree">Drzewko pasywne</button>
+        <button type="button" data-tab="gear">Ekwipunek</button>
+        <button type="button" data-tab="calc">Kalkulator DPS</button>
+        <button type="button" data-tab="progress">Postęp &amp; Źródła</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-start" class="active">
+      <div class="hero">
+        <div class="meta gold">Path of Exile 2 · Sorceress → Stormweaver · Dane 1.0 / 1.0.1 · Wygenerowano: 27.12.2026</div>
+        <h1>Kompendium Czarodziejki — wersja samodzielna (.html)</h1>
+        <p class="muted">Działa w całości offline bez serwera. Zawiera ścieżki buildów, kartę levelingu 5–90, 10 umiejętności, mapę drzewka pasywnego, priorytety ekwipunku, kalkulator DPS oraz checklistę zapisującą postęp w przeglądarce.</p>
+        <p class="small">Aktywny kierunek: <strong class="gold">Błyskawice / Stormweaver</strong> · Poziom startowy: <strong class="mono gold">14</strong> · Checklista: <strong class="mono">0/12</strong></p>
+      </div>
+      <h2>Katalog buildów i Tier lista</h2>
+      <div class="grid">
+      <div class="card card-active">
+        <div class="meta"><span style="color:#e8d474;font-weight:600">Tier S</span> · Polecana ścieżka startowa</div>
+        <h3>Błyskawice / Stormweaver</h3>
+        <p>Spark na starcie, Ember Fusillade + Orb of Storms w kampanii, powrót do Spark i opcjonalna Comet w endgame.</p>
+        <p class="mono muted">Spark → Ember Fusillade + Orb of Storms → Spark → Cast on Elemental Ailment + Comet</p>
+        <p class="small">Najpełniej udokumentowana trasa poziomowa i drzewko pasywne. Nie wymaga unikatów do ukończenia kampanii.</p>
+      </div>
+
+      <div class="card">
+        <div class="meta"><span style="color:#7ad4ea;font-weight:600">Tier A</span> · Kontrola i zamrażanie</div>
+        <h3>Lód / Comet</h3>
+        <p>Frost Bomb, Cold Infusions, kontrola tłumu przez freeze i późniejsza Comet w setupie hybrydowym.</p>
+        <p class="mono muted">Spark/Frost Bomb → Cold Infusions → Hybrydowy Stormweaver → Comet</p>
+        <p class="small">Wspólna baza z drzewkiem Stormweaver. Traktuj pasywy jako wariant hybrydowy przed zdobyciem sprzętu endgame.</p>
+      </div>
+
+      <div class="card">
+        <div class="meta"><span style="color:#ee8450;font-weight:600">Tier B</span> · Eksplozje i podpalenie</div>
+        <h3>Ogień / Firestorm</h3>
+        <p>Flame Wall, Ember Fusillade i Firestorm. Wysoki burst na bossach przy odpowiednim doborze kosturu.</p>
+        <p class="mono muted">Flame Wall + Spark → Ember Fusillade → Firestorm (Akty 5–6)</p>
+        <p class="small">Wymaga osobnego dostrojenia końcowego drzewka. Nie kopiuj bezkrytycznie węzłów czystego Spark.</p>
+      </div></div>
+    </section>
+
+    <section id="tab-leveling">
+      <h2>Leveling 5–90 i rotacja na bossów</h2>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px">
+          <label class="ctrl" style="min-width:180px">Wybierz poziom postaci:
+            <select id="lvl-select"></select>
+          </label>
+          <div class="meta" id="lvl-meta"></div>
+        </div>
+        <div id="lvl-card" class="grid-2"></div>
+      </div>
+      <h3>Rotacja na bossów</h3>
+      <div class="grid"><div class="card"><div class="meta gold">Krok 1</div><h4>Sigil of Power (Set II)</h4><p class="small">Postaw krąg wzmocnienia w miejscu walki, jeśli masz Chiming Staff.</p></div>
+<div class="card"><div class="meta gold">Krok 2</div><h4>Orb of Storms</h4><p class="small">Rzuć kulę w zasięgu bossa — wyzwala łańcuchy błyskawic i generuje Lightning Infusions.</p></div>
+<div class="card"><div class="meta gold">Krok 3</div><h4>Frost Bomb</h4><p class="small">Nałóż Exposure obniżające odporności żywiołów oraz zdobądź Cold Infusion.</p></div>
+<div class="card"><div class="meta gold">Krok 4</div><h4>Elemental Weakness</h4><p class="small">Rzuć klątwę na mocnego bossa, aby jeszcze mocniej obniżyć jego odporności.</p></div>
+<div class="card"><div class="meta gold">Krok 5</div><h4>Ember Fusillade / Spark</h4><p class="small">Główna seria obrażeń przez Flame Wall i w zasięgu Orb of Storms.</p></div>
+<div class="card"><div class="meta gold">Krok 6</div><h4>Firestorm (od Aktu 5)</h4><p class="small">Dodatkowe obrażenia na trudniejszych bossach w fazach bez uników.</p></div>
+<div class="card"><div class="meta gold">Krok 7</div><h4>Pozycjonowanie i Mana Tempest</h4><p class="small">Unikaj telegraphed attacks; z Mana Tempest korzystaj krótko i wychodź z kręgu.</p></div></div>
+    </section>
+
+    <section id="tab-skills">
+      <h2>Umiejętności Czarodziejki (10 klejnotów)</h2>
+      <div class="grid-2">
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Błyskawice · Główny atak pociskami</span>
+          <strong>Spark — Iskra</strong>
+        </summary>
+        <div class="details-body">
+          <p>Startuje jako podstawowe zaklęcie w Akcie 1 i wraca jako główny skill endgame po zdobyciu Branching Bolts i dobrego kosturu.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Projectile Acceleration, Efficiency I, Arcane Surge</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Living Lightning I, Elemental Penetration, Pierce / Lightning Mastery</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur: +poziomy zaklęć, Spell Damage, Lightning Damage, Cast Speed. Pasywy: Raw Power, Practiced Signs, Stormcharged, Branching Bolts.</p>
+          <p><a href="https://poe2db.tw/us/Spark" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Błyskawice · Synergia &amp; Infuzje</span>
+          <strong>Orb of Storms — Kula burzy</strong>
+        </summary>
+        <div class="details-body">
+          <p>Kluczowa strefa: wyzwala łańcuchy błyskawic przy rzucaniu innych zaklęć w zasięgu i generuje Lightning Infusions.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Unleash, Overabundance I</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Overabundance II, Efficiency II</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur z Spell Damage i +poziomami. Pasywy: Secrets of the Orb (+1 limit Orb Skills), Empowering Infusions.</p>
+          <p><a href="https://poe2db.tw/us/Orb_of_Storms" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Ogień · Główny DPS kampanii (od poz. 14)</span>
+          <strong>Ember Fusillade — Salwa żarów</strong>
+        </summary>
+        <div class="details-body">
+          <p>Odblokowuje się od Uncut Skill Gem tier 5 (poz. 14). Zużywa Lightning Infusion, aby żary tworzyły łańcuchy błyskawic.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Compressed Duration I, Swift Affliction I</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Compressed Duration II, Swift Affliction II, Rapid Casting I</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur: +all Spell Skills, Cast Speed, Spell/Elemental Damage, extra elemental damage. Pasywy: Raw Power, Potent Incantation, Empowering Infusions.</p>
+          <p><a href="https://poe2db.tw/us/Ember_Fusillade" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Lód · Exposure &amp; Cold Infusion</span>
+          <strong>Frost Bomb — Lodowa bomba</strong>
+        </summary>
+        <div class="details-body">
+          <p>Narzędzie na bossów: obniża odporności żywiołów (Exposure) i daje Cold Infusion. Utrzymuj aktualny poziom klejnotu.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Rapid Casting I</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Potent Exposure, Spell Cascade</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Broń z +poziomami Spell Skills, biżuteria z maną/odpornościami. Pasywy: Overexposure, Master of Hexes.</p>
+          <p><a href="https://poe2db.tw/us/Frost_Bomb" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Ogień · Wzmocnienie pocisków</span>
+          <strong>Flame Wall — Ściana ognia</strong>
+        </summary>
+        <div class="details-body">
+          <p>Stawiaj ścianę na torze pocisków. Każda Spark lub Ember Fusillade przechodząca przez ścianę zyskuje dodatkowe obrażenia ognia.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Prolonged Duration I, Rapid Casting I</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Prolonged Duration II, Rapid Casting II</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Ogólne obrażenia zaklęć i żywiołów. Nie inwestuj w ignite bez dedykowanego źródła podpalenia.</p>
+          <p><a href="https://poe2db.tw/us/Flame_Wall" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Ogień · Dodatkowy burst na bossa</span>
+          <strong>Firestorm — Burza ognia</strong>
+        </summary>
+        <div class="details-body">
+          <p>Dostępny w Aktach 5–6. Rzuć bezpośrednio na bossa i kontynuuj rotację Ember Fusillade lub Spark.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Rising Tempest, Controlled Destruction</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Deliberation</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Spell/Fire/Elemental Damage, Cast Speed oraz penetracja odporności.</p>
+          <p><a href="https://poe2db.tw/us/Firestorm" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Lód · Endgame Burst (CoEA)</span>
+          <strong>Comet — Kometa</strong>
+        </summary>
+        <div class="details-body">
+          <p>Potężne zaklęcie zimna do późnego endgame, wyzwalane przez Cast on Elemental Ailment. Nie jest umiejętnością startową.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Wariant końcowy — nie używaj w Akcie 1–4</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Wysoka ES, +Spell Levels, Cold/Elemental Damage. Call of the Brotherhood i Shaper of Storms dla konfiguracji CoEA.</p>
+          <p><a href="https://poe2db.tw/us/Comet" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Błyskawice · Opcjonalny burst buff</span>
+          <strong>Mana Tempest — Burza many</strong>
+        </summary>
+        <div class="details-body">
+          <p>Zwiększa obrażenia zaklęć kosztem ogromnego drenażu many. Wejdź w krąg na serię strzałów i szybko wyjdź.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Efficiency II</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Efficiency II, Mobility</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Regeneracja many, Open Mind, cost efficiency.</p>
+          <p><a href="https://poe2db.tw/us/Mana_Tempest" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Lód · Debuff na bossy</span>
+          <strong>Elemental Weakness — Klątwa żywiołów</strong>
+        </summary>
+        <div class="details-body">
+          <p>Obniża odporności żywiołów silnych przeciwników i bossów. Kluczowy mnożnik obrażeń w trudnych starciach.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Focused Curse</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Focused Curse, Expanse</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Weapon Set II z premią do curse magnitude i Exposure effect. Pasywy: Overexposure, Master of Hexes.</p>
+          <p><a href="https://poe2db.tw/us/Elemental_Weakness" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details>
+
+      <details class="card skill-item">
+        <summary>
+          <span class="meta">Błyskawice · Persistent Skill (Spirit)</span>
+          <strong>Mana Remnants — Pozostałości many</strong>
+        </summary>
+        <div class="details-body">
+          <p>Umiejętność za Spirit wspomagająca utrzymanie many w długich walkach. Wymaga wolnego budżetu Spirit.</p>
+          <p><span class="gold">Wczesne wsparcia:</span> Harmonic Remnants I</p>
+          <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Harmonic Remnants II, Remnant Potency</p>
+          <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Spirit na napierśniku/amulecie oraz regeneracja many. Nie rezerwuj ponad dostępny limit Spirit.</p>
+          <p><a href="https://poe2db.tw/us/Mana_Remnants" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+        </div>
+      </details></div>
+    </section>
+
+    <section id="tab-tree">
+      <h2>Drzewko pasywne — kolejność węzłów (Stormweaver)</h2>
+      <div class="svg-box">
+        <svg viewBox="0 0 180 96" style="width:100%;min-width:640px;height:330px" role="img" aria-label="Mapa węzłów pasywnych Stormweaver">
+          <ellipse cx="90" cy="48" rx="76" ry="37" fill="none" stroke="#222938" stroke-width="0.35" />
+          <ellipse cx="90" cy="48" rx="40" ry="20" fill="none" stroke="#222938" stroke-width="0.35" />
+          
+<line x1="24.4" y1="48.0" x2="44.1" y2="34.6" stroke="#d9b468" stroke-width="0.6" />
+<line x1="24.4" y1="48.0" x2="44.1" y2="61.4" stroke="#d9b468" stroke-width="0.6" />
+<line x1="44.1" y1="34.6" x2="65.4" y2="48.0" stroke="#d9b468" stroke-width="0.6" />
+<line x1="65.4" y1="48.0" x2="85.1" y2="29.5" stroke="#d9b468" stroke-width="0.6" />
+<line x1="65.4" y1="48.0" x2="85.1" y2="48.0" stroke="#d9b468" stroke-width="0.6" />
+<line x1="44.1" y1="61.4" x2="85.1" y2="66.5" stroke="#d9b468" stroke-width="0.6" />
+<line x1="85.1" y1="48.0" x2="108.0" y2="34.6" stroke="#d9b468" stroke-width="0.6" />
+<line x1="85.1" y1="66.5" x2="108.0" y2="61.4" stroke="#d9b468" stroke-width="0.6" />
+<line x1="108.0" y1="34.6" x2="129.4" y2="48.0" stroke="#d9b468" stroke-width="0.6" />
+<line x1="129.4" y1="48.0" x2="149.0" y2="31.2" stroke="#d9b468" stroke-width="0.6" />
+<line x1="129.4" y1="48.0" x2="149.0" y2="64.8" stroke="#d9b468" stroke-width="0.6" stroke-dasharray="1.8 1.2" />
+          
+      <g>
+        <circle cx="24.4" cy="48.0" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="24.4" cy="48.0" r="1.2" fill="#e8d474" />
+        <text x="24.4" y="42.0" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Raw Power</text>
+        <text x="24.4" y="54.0" text-anchor="middle" fill="#8f98ad" font-size="2.0">4 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="44.1" cy="34.6" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="44.1" cy="34.6" r="1.2" fill="#e8d474" />
+        <text x="44.1" y="28.6" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Practiced Signs</text>
+        <text x="44.1" y="40.6" text-anchor="middle" fill="#8f98ad" font-size="2.0">7 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="44.1" cy="61.4" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="44.1" cy="61.4" r="1.2" fill="#e8d474" />
+        <text x="44.1" y="68.4" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Elemental Force</text>
+        <text x="44.1" y="56.4" text-anchor="middle" fill="#8f98ad" font-size="2.0">11 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="65.4" cy="48.0" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="65.4" cy="48.0" r="1.2" fill="#e8d474" />
+        <text x="65.4" y="42.0" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Potent Incantation</text>
+        <text x="65.4" y="54.0" text-anchor="middle" fill="#8f98ad" font-size="2.0">15 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="85.1" cy="29.5" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="85.1" cy="29.5" r="1.2" fill="#e8d474" />
+        <text x="85.1" y="23.5" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Open Mind</text>
+        <text x="85.1" y="35.5" text-anchor="middle" fill="#8f98ad" font-size="2.0">21 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="85.1" cy="48.0" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="85.1" cy="48.0" r="1.2" fill="#e8d474" />
+        <text x="85.1" y="55.0" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Secrets of the Orb</text>
+        <text x="85.1" y="43.0" text-anchor="middle" fill="#8f98ad" font-size="2.0">26 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="85.1" cy="66.5" r="3.1" fill="#141821" stroke="#ee8450" stroke-width="0.65" />
+        <circle cx="85.1" cy="66.5" r="1.2" fill="#ee8450" />
+        <text x="85.1" y="73.5" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Empowering Infusions</text>
+        <text x="85.1" y="61.5" text-anchor="middle" fill="#8f98ad" font-size="2.0">30 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="108.0" cy="34.6" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="108.0" cy="34.6" r="1.2" fill="#e8d474" />
+        <text x="108.0" y="28.6" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Stormcharged</text>
+        <text x="108.0" y="40.6" text-anchor="middle" fill="#8f98ad" font-size="2.0">44 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="108.0" cy="61.4" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="108.0" cy="61.4" r="1.2" fill="#e8d474" />
+        <text x="108.0" y="68.4" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Stormbreaker</text>
+        <text x="108.0" y="56.4" text-anchor="middle" fill="#8f98ad" font-size="2.0">53 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="129.4" cy="48.0" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="129.4" cy="48.0" r="1.2" fill="#e8d474" />
+        <text x="129.4" y="55.0" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Elemental Equilibrium</text>
+        <text x="129.4" y="43.0" text-anchor="middle" fill="#8f98ad" font-size="2.0">62 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="149.0" cy="31.2" r="3.1" fill="#141821" stroke="#e8d474" stroke-width="0.65" />
+        <circle cx="149.0" cy="31.2" r="1.2" fill="#e8d474" />
+        <text x="149.0" y="25.2" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Branching Bolts</text>
+        <text x="149.0" y="37.2" text-anchor="middle" fill="#8f98ad" font-size="2.0">73 pkt</text>
+      </g>
+
+      <g>
+        <circle cx="149.0" cy="64.8" r="3.1" fill="#141821" stroke="#7ad4ea" stroke-width="0.65" />
+        <circle cx="149.0" cy="64.8" r="1.2" fill="#7ad4ea" />
+        <text x="149.0" y="71.8" text-anchor="middle" fill="#f2efe9" font-size="2.6" font-weight="600">Chaos Inoculation</text>
+        <text x="149.0" y="59.8" text-anchor="middle" fill="#8f98ad" font-size="2.0">90 pkt</text>
+      </g>
+        </svg>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Węzeł</th><th>Etap</th><th>Próg pkt</th><th>Działanie</th></tr></thead>
+          <tbody><tr><td><strong>Raw Power</strong></td><td>Akt 1</td><td class="mono gold">4</td><td>Obrażenia zaklęć + Inteligencja (+20% Spell Damage, +10 INT)</td></tr>
+<tr><td><strong>Practiced Signs</strong></td><td>Akt 1</td><td class="mono gold">7</td><td>Szybkość rzucania zaklęć (+12% Cast Speed)</td></tr>
+<tr><td><strong>Elemental Force</strong></td><td>Akt 1</td><td class="mono gold">11</td><td>Obrażenia żywiołów + odporności (+18% Elemental Damage, +8% All Res)</td></tr>
+<tr><td><strong>Potent Incantation</strong></td><td>Akt 1</td><td class="mono gold">15</td><td>Silny skok Spell Damage (wyższy koszt many) (+30% Spell Damage)</td></tr>
+<tr><td><strong>Open Mind</strong></td><td>Akt 2</td><td class="mono gold">21</td><td>Regeneracja many do utrzymania rotacji (+25% Mana Regen)</td></tr>
+<tr><td><strong>Secrets of the Orb</strong></td><td>Akt 2</td><td class="mono gold">26</td><td>+1 limit umiejętności typu Orb (+1 Orb Limit, +20% Orb Duration)</td></tr>
+<tr><td><strong>Empowering Infusions</strong></td><td>Akt 2</td><td class="mono gold">30</td><td>Premia do Spell Damage po zużyciu Infuzji (+35% Spell Damage (on Infusion))</td></tr>
+<tr><td><strong>Stormcharged</strong></td><td>Akty 3–4</td><td class="mono gold">44</td><td>Penetracja odporności żywiołów przeciwnika (+18% Elem Penetration, +25% Crit)</td></tr>
+<tr><td><strong>Stormbreaker</strong></td><td>Akty 3–4</td><td class="mono gold">53</td><td>Więcej obrażeń za różne dolegliwości żywiołów (+24% More Damage (3 ailments))</td></tr>
+<tr><td><strong>Elemental Equilibrium</strong></td><td>Akty 5–6</td><td class="mono gold">62</td><td>Zmienia rodzaj generowanych Infusion Remnants (Rotacja Infuzji Cold/Fire/Lightning)</td></tr>
+<tr><td><strong>Branching Bolts</strong></td><td>Spark (73 pkt)</td><td class="mono gold">73</td><td>Dodatkowe łańcuchy dla Lightning Skills (+2 Chain / Spark bounce boost)</td></tr>
+<tr><td><strong>Chaos Inoculation</strong></td><td>Comet (90 pkt)</td><td class="mono gold">90</td><td>Pełna odporność na Chaos, Life = 1 (tylko przy dużej ES!) (Wymaga ES &gt;= 3200 &amp; capped Res)</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-gear">
+      <h2>Priorytety ekwipunku i crafting</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Slot</th><th>Priorytet statystyk</th><th>Wskazówka</th></tr></thead>
+          <tbody><tr><td><strong class="gold">Broń główna (Kostur)</strong></td><td class="mono small">+Level of all Spell Skills · +Lightning/Fire Levels · Spell Damage · Cast Speed · Extra Elemental · Mana Regen</td><td class="small muted">Najważniejszy slot ofensywny w kampanii. Niebieski (Magic) z +poziomami bije słabego Rare.</td></tr>
+<tr><td><strong class="gold">Weapon Set II (Chiming Staff)</strong></td><td class="mono small">Sigil of Power · Exposure Effect · Curse Magnitude</td><td class="small muted">Tani drugi kostur tylko pod buffy i klątwy na bossów.</td></tr>
+<tr><td><strong class="gold">Hełm</strong></td><td class="mono small">Energy Shield · Life (przed CI) · Odporności · Atrybuty</td><td class="small muted">Kluczowa baza ES w późnym endgame.</td></tr>
+<tr><td><strong class="gold">Napierśnik</strong></td><td class="mono small">Wysoka Energy Shield · Spirit · Odporności · Life</td><td class="small muted">Główny slot defensywny i źródło Spirit pod persistent skille.</td></tr>
+<tr><td><strong class="gold">Rękawice</strong></td><td class="mono small">Energy Shield · Odporności · Life · Cast Speed</td><td class="small muted">Cast Speed traktuj jako bonus, nie kosztem odporności.</td></tr>
+<tr><td><strong class="gold">Buty</strong></td><td class="mono small">Movement Speed · Energy Shield · Odporności</td><td class="small muted">Szybkość ruchu to bezwzględny priorytet podczas levelingu.</td></tr>
+<tr><td><strong class="gold">Amulet</strong></td><td class="mono small">+Spell Levels · Cast Speed · Spirit · ES · Mana Regen</td><td class="small muted">Jeden z najsilniejszych slotów skalujących DPS.</td></tr>
+<tr><td><strong class="gold">Pierścienie</strong></td><td class="mono small">Odporności · Cast Speed · Lightning/Cold Damage · Mana</td><td class="small muted">Uzupełniaj nimi braki do 75% odporności.</td></tr>
+<tr><td><strong class="gold">Pas</strong></td><td class="mono small">Life · Odporności · Modyfikatory mikstur</td><td class="small muted">Prosta stabilizacja defensywy.</td></tr>
+<tr><td><strong class="gold">Fokus / Off-hand</strong></td><td class="mono small">+Spell Levels · ES · Mana · Odporności</td><td class="small muted">Stosuj w parze z różdżką i porównuj łączny wynik z kosturem.</td></tr></tbody>
+        </table>
+      </div>
+      <h3>Kamienie milowe ekwipunku</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Etap</th><th>Przykładowe bazy</th><th>Runy</th><th>Cel</th></tr></thead>
+          <tbody><tr><td class="mono gold">Poz. ~15</td><td>Rare Druidic Staff, Wicker Tiara, Hexer’s Robe</td><td class="muted">Lesser Iron / Desert / Glacial / Storm Rune</td><td>Poziomy zaklęć, Spell Damage, ruch na butach</td></tr>
+<tr><td class="mono gold">Poz. ~30</td><td>Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff (Set II)</td><td class="muted">Iron, Desert, Glacial Rune</td><td>Skok DPS + utility na drugim zestawie</td></tr>
+<tr><td class="mono gold">Poz. ~52</td><td>Rare Roaring Staff, Desert Circlet, Luxurious Robe</td><td class="muted">Greater Iron / Desert / Glacial / Storm Rune</td><td>Utrzymaj odporności i wysoką bazę ES</td></tr>
+<tr><td class="mono gold">Poz. ~65</td><td>Rare Ravenous Staff, Skycrown Tiara, Vile Robe</td><td class="muted">Greater runy, lepsze flaszki i charmy</td><td>Przygotowanie do końca kampanii</td></tr>
+<tr><td class="mono gold">Poz. ~75–85</td><td>Rare Permafrost Staff, Ancestral Tiara, Feathered Raiment</td><td class="muted">Perfect Iron / Desert / Glacial / Storm Rune</td><td>Wysoka ES przed ewentualnym przejściem na CI</td></tr></tbody>
+        </table>
+      </div>
+      <h3>Waluty i crafting</h3>
+      <div class="grid"><div class="card"><div class="meta">Normalny → Magiczny</div><h4>Orb of Transmutation</h4><p class="small">Użyj na dobrej bazie kosturu, gdy szukasz pierwszego mocnego moda.</p></div>
+<div class="card"><div class="meta">Dodaje mod do Magicznego</div><h4>Orb of Augmentation</h4><p class="small">Dobierz drugi mod do udanego magicznego kosturu.</p></div>
+<div class="card"><div class="meta">Magiczny → Rare</div><h4>Regal Orb</h4><p class="small">Nie wydawaj na bazę ze słabym startowym modem.</p></div>
+<div class="card"><div class="meta">Dodaje mod do Rare</div><h4>Exalted Orb</h4><p class="small">Zachowaj na wartościowy przedmiot endgame.</p></div>
+<div class="card"><div class="meta">Bonus w gnieździe sprzętu</div><h4>Runy</h4><p class="small">Dobieraj pod braki odporności lub obrażenia broni.</p></div>
+<div class="card"><div class="meta">Dodatkowe gniazdo Support</div><h4>Lesser Jeweller’s Orb</h4><p class="small">Priorytet: Orb of Storms i główny skill.</p></div></div>
+    </section>
+
+    <section id="tab-calc">
+      <h2>Interaktywny kalkulator DPS (offline)</h2>
+      <div class="card">
+        <div class="controls">
+          <label class="ctrl">Umiejętność
+            <select id="calc-skill"></select>
+          </label>
+          <label class="ctrl">Poziom postaci: <strong id="v-clvl" class="gold mono">14</strong>
+            <input id="c-clvl" type="range" min="5" max="95" value="14" />
+          </label>
+          <label class="ctrl">+Poziomy zaklęć: <strong id="v-slvl" class="gold mono">2</strong>
+            <input id="c-slvl" type="range" min="0" max="12" value="2" />
+          </label>
+          <label class="ctrl">Increased Spell/Elem %: <strong id="v-inc" class="gold mono">65%</strong>
+            <input id="c-inc" type="range" min="0" max="600" value="65" />
+          </label>
+          <label class="ctrl">Increased Cast Speed %: <strong id="v-cs" class="gold mono">18%</strong>
+            <input id="c-cs" type="range" min="0" max="160" value="18" />
+          </label>
+          <label class="ctrl">Penetracja odporności %: <strong id="v-pen" class="gold mono">8%</strong>
+            <input id="c-pen" type="range" min="0" max="80" value="8" />
+          </label>
+        </div>
+        <div class="toggles">
+          <label class="tog"><input id="t-fw" type="checkbox" checked /> Flame Wall</label>
+          <label class="tog"><input id="t-orb" type="checkbox" checked /> Orb of Storms</label>
+          <label class="tog"><input id="t-exp" type="checkbox" checked /> Frost Bomb Exposure (-20% Res)</label>
+          <label class="tog"><input id="t-ew" type="checkbox" /> Elemental Weakness (-24% Res)</label>
+          <label class="tog"><input id="t-inf" type="checkbox" /> Empowering Infusions (+35%)</label>
+          <label class="tog"><input id="t-sig" type="checkbox" /> Sigil of Power (+40%)</label>
+          <label class="tog"><input id="t-sb" type="checkbox" /> Stormbreaker (+24% More)</label>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="meta">Łączny DPS</div><div class="val" id="k-dps">0</div></div>
+          <div class="kpi"><div class="meta">Średnie trafienie (z Crit)</div><div class="val" id="k-hit">0</div></div>
+          <div class="kpi"><div class="meta">Rzuty / sek</div><div class="val" id="k-cps">0</div></div>
+          <div class="kpi"><div class="meta">Odporność wroga po debuffach</div><div class="val" id="k-res">0%</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-progress">
+      <h2>Checklista postępu kampanii</h2>
+      <div class="card" style="margin-bottom:16px">
+        <div class="meta mono" id="chk-summary"></div>
+        <div class="bar"><div class="bar-fill" id="chk-bar" style="width:0%"></div></div>
+        <div class="grid-2" id="chk-grid"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card"><h3>Zapisane buildy (migawka)</h3><ul class="clean"><li class="muted">Brak zapisanych buildów w tym eksporcie.</li></ul></div>
+        <div class="card"><h3>Wyniki testów DPS (migawka)</h3><ul class="clean"><li class="muted">Brak zapisanych testów DPS w tym eksporcie.</li></ul></div>
+      </div>
+      <div class="card">
+        <h3>Źródła i wiarygodność</h3>
+        <ul class="clean"><li><strong>ARPGDB — Spark Comet Stormweaver 1.0 / 1.0.1</strong> — Progresja umiejętności aktami, kolejność notable, gear etapami i rotacja na bossach. <a href="https://arpgdb.com/path-of-exile-2/guides/spark-comet-stormweaver-build/" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li>
+<li><strong>Mobalytics — AnimePrincess Stormweaver</strong> — 8 etapów builda, priorytety statystyk i dobór przedmiotów. <a href="https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li>
+<li><strong>PoE2DB — Skill Gems</strong> — Poziomy klejnotów, wymagania atrybutów, tagi i kompatybilne supporty. <a href="https://poe2db.tw/us/Skill_Gems" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li>
+<li><strong>D4Guides.gg</strong> — Inspiracja strukturą katalogu buildów, tier listy, poradników i planera. <a href="https://d4guides.gg/pl/" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li>
+<li><strong>PoE2 Planner &amp; Tree Viewer</strong> — Zewnętrzne mapy pełnego drzewka pasywnego Path of Exile 2. <a href="https://burn1n9m4n.github.io/poe2-tree-viewer/" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>PoE2 Kompendium Czarodziejki · Eksport samodzielny HTML</span>
+    <span>Nieoficjalny poradnik fanowski Path of Exile 2</span>
+  </footer>
+
+  <script id="poe2-data" type="application/json">{"activeRoute":"lightning","characterLevel":14,"checkedIds":[],"levelingStages":[{"minLvl":5,"maxLvl":13,"act":"Akt 1 · Start","skills":"Spark + Frost Bomb + Flame Wall","supports":"Spark: Unleash / Controlled Destruction / Rapid Casting I; Frost Bomb: Rapid Casting I; Flame Wall: Prolonged Duration I + Rapid Casting I.","gear":"Kostur: Spell Damage / +poziomy zaklęć. Buty: Movement Speed. Pancerz: życie, ES i odporności.","task":"Zbieraj Uncut Gems. Sprawdzaj sprzedawcę po każdym powrocie do miasta. Utrzymuj Frost Bomb na aktualnym poziomie dla Exposure.","tree":"Raw Power → Practiced Signs → Elemental Force → Potent Incantation → Stripped Defences (cel: ok. 15 pkt)."},{"minLvl":14,"maxLvl":29,"act":"Akt 2 · Przełom Tier 5","skills":"Ember Fusillade + Orb of Storms; Spark do czyszczenia, Frost Bomb i Elemental Weakness na bossy.","supports":"Ember Fusillade: Compressed Duration I + Swift Affliction I, potem Rapid Casting I. Orb: Overabundance I + Unleash + Considered Casting.","gear":"Poz. ~15: Rare Druidic Staff, Wicker Tiara, Hexer’s Robe; buty z ruchem. Poz. ~30: Pyrophyte Staff, Chain Tiara, Keth Raiment.","task":"Na poz. 14 odblokowuje się Tier 5 Uncut Skill Gem — weź Ember Fusillade i Orb of Storms. Pierwszy Lesser Jeweller’s Orb daj w Orb of Storms.","tree":"Open Mind → Secrets of the Orb → Empowering Infusions → Overexposure (cel: ok. 30 pkt)."},{"minLvl":30,"maxLvl":40,"act":"Akty 3–4 · Weapon Set II","skills":"Ember Fusillade + Orb of Storms + Sigil of Power (Set II); Arctic Armour gdy Spirit pozwala.","supports":"Orb: Overabundance II + Unleash + Considered Casting. Wyższe tiery Flame Wall i Frost Bomb.","gear":"Roaring Staff, Desert Circlet, Luxurious Robe; tani Chiming Staff w zestawie II dla Sigil of Power. Runy pod odporności.","task":"Ustaw Weapon Set II: Chiming Staff + Sigil of Power + Frost Bomb + Elemental Weakness. W Venom Draught wybierz 25% Mana Regeneration Rate.","tree":"Pure Energy → Anticipation → Sacrificial Blood → All Natural → Stormcharged → Breaking Point → Stormbreaker → Chronomancy → Roil (cel: ok. 53 pkt)."},{"minLvl":41,"maxLvl":60,"act":"Akty 5–6 · Infuzje i Firestorm","skills":"Ember Fusillade + Orb of Storms + Firestorm + Siphon Elements.","supports":"Firestorm: Rising Tempest + Controlled Destruction + Considered Casting + Deliberation. Orb: Overabundance II + Efficiency II.","gear":"Ravenous Staff, Skycrown Tiara, Vile Robe; Chiming Staff w zestawie II. Utrzymuj odporności blisko 75%.","task":"Siphon Elements generuje więcej Infusion Remnants z dolegliwości. Zbieraj Greater runy i sprawdź budżet Spirit.","tree":"Dampening Shield → Elemental Equilibrium → Echoing Frost → Echoing Thunder → Alternating Current → Echoing Flames → Master of Hexes (cel: ok. 62 pkt)."},{"minLvl":61,"maxLvl":76,"act":"Koniec kampanii / przejście na Spark","skills":"Przygotuj powrót Ember Fusillade → Spark. Zachowaj Orb of Storms i boss setup.","supports":"Spark: Lightning Mastery / Efficiency II / Elemental Penetration. Nie usuwaj starych wsparć przed testem DPS na Arenie 3D.","gear":"Permafrost Staff, Kamasan Tiara, Sacramental Robe. Szukaj wysokiej ES, Spirit, odporności i +Spell Levels.","task":"Przejdź na Spark dopiero gdy masz kostur i pasywy wspierające Lightning. Zbierz wszystkie 24 punkty pasywne z questów.","tree":"Melding → Insightfulness → Branching Bolts → Illuminated Crown (cel: ok. 73 pkt)."},{"minLvl":77,"maxLvl":90,"act":"Endgame / wariant Comet (CI)","skills":"Spark + Cast on Elemental Ailment + Comet (tylko po spełnieniu warunków Spirit i sprzętu).","supports":"CoEA + Comet: Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II.","gear":"Permafrost Staff, Ancestral Tiara, Feathered Raiment; Call of the Brotherhood i wysoka ES (\u003e= 3200–4500 przed CI).","task":"Warunki CI: stabilna ES \u003e= 3200, zmakowane odporności żywiołów, Call of the Brotherhood i Shaper of Storms.","tree":"Climate Change → Endless Blizzard → Inescapable Cold → Chilled to the Bone → Glaciation → Chaos Inoculation → Enhanced Barrier (cel: ok. 90 pkt)."}],"skills":[{"id":"spark","name":"Spark","plName":"Iskra","element":"lightning","baseMin":8,"baseMax":156,"baseCastTime":0.7,"baseCritPct":9,"hitsPerCast":1.8,"manaCost":14,"levelScalingFactor":1.115},{"id":"ember-fusillade","name":"Ember Fusillade","plName":"Salwa żarów","element":"fire","baseMin":34,"baseMax":52,"baseCastTime":0.65,"baseCritPct":9,"hitsPerCast":4,"manaCost":18,"levelScalingFactor":1.12},{"id":"orb-of-storms","name":"Orb of Storms","plName":"Kula burzy","element":"lightning","baseMin":26,"baseMax":78,"baseCastTime":0.75,"baseCritPct":10,"hitsPerCast":2.2,"manaCost":24,"levelScalingFactor":1.11},{"id":"frost-bomb","name":"Frost Bomb","plName":"Lodowa bomba","element":"cold","baseMin":95,"baseMax":145,"baseCastTime":0.85,"baseCritPct":11,"hitsPerCast":1,"manaCost":28,"levelScalingFactor":1.125},{"id":"firestorm","name":"Firestorm","plName":"Burza ognia","element":"fire","baseMin":58,"baseMax":89,"baseCastTime":0.9,"baseCritPct":10,"hitsPerCast":3.4,"manaCost":34,"levelScalingFactor":1.12},{"id":"comet","name":"Comet","plName":"Kometa","element":"cold","baseMin":280,"baseMax":425,"baseCastTime":1.25,"baseCritPct":13,"hitsPerCast":1,"manaCost":52,"levelScalingFactor":1.13}],"checklist":[{"id":"route-chosen","label":"Wybrałem kierunek rozwoju (Błyskawice / Lód / Ogień)."},{"id":"spark-main","label":"Mam Spark na głównym przycisku ataku."},{"id":"frost-bomb","label":"Mam Frost Bomb do nakładania Exposure na bossów."},{"id":"flame-wall","label":"Mam Flame Wall ustawiony na torze pocisków."},{"id":"better-staff","label":"Znalazłem lepszy kostur (+poziomy zaklęć lub Spell Damage)."},{"id":"vendor-check","label":"Sprawdziłem sprzedawcę w mieście pod kątem kosturu i butów."},{"id":"ms-boots","label":"Mam buty z Movement Speed."},{"id":"uncut-support","label":"Znalazłem i użyłem Uncut Support Gem."},{"id":"all-valid","label":"Sprawdziłem zgodność wsparcia na liście All Valid."},{"id":"quest-passives","label":"Odebrałem punkty pasywne i Spirit z nagród questowych."},{"id":"res-check","label":"Utrzymuję życie / Energy Shield oraz odporności żywiołów."},{"id":"next-level","label":"Przejrzałem plan działania i DPS na następny próg poziomu."}]}</script>
+  <script>
+    (function () {
+      var data = JSON.parse(document.getElementById('poe2-data').textContent || '{}');
+      var LS_CHK = 'poe2_offline_checklist_v1';
+
+      // Tabs
+      var tabBtns = document.querySelectorAll('nav button[data-tab]');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-tab');
+          tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('main section').forEach(function (s) {
+            s.classList.toggle('active', s.id === 'tab-' + id);
+          });
+        });
+      });
+
+      // Leveling 5-90
+      var lvlSel = document.getElementById('lvl-select');
+      for (var l = 5; l <= 90; l++) {
+        var opt = document.createElement('option');
+        opt.value = String(l);
+        opt.textContent = 'Poziom ' + l;
+        if (l === data.characterLevel) opt.selected = true;
+        lvlSel.appendChild(opt);
+      }
+      function renderLevel(lvl) {
+        var stage = data.levelingStages.find(function (s) { return lvl >= s.minLvl && lvl <= s.maxLvl; }) || data.levelingStages[data.levelingStages.length - 1];
+        document.getElementById('lvl-meta').textContent = stage.act + ' · zakres ' + stage.minLvl + '–' + stage.maxLvl;
+        var card = document.getElementById('lvl-card');
+        card.innerHTML = '';
+        [
+          ['Główne umiejętności', stage.skills],
+          ['Klejnoty wsparcia', stage.supports],
+          ['Priorytet ekwipunku', stage.gear],
+          ['Zadanie na etapie', stage.task],
+          ['Drzewko pasywne', stage.tree],
+        ].forEach(function (pair) {
+          var div = document.createElement('div');
+          var t = document.createElement('div');
+          t.className = 'meta gold';
+          t.textContent = pair[0];
+          var p = document.createElement('p');
+          p.className = 'small';
+          p.textContent = pair[1];
+          div.appendChild(t);
+          div.appendChild(p);
+          card.appendChild(div);
+        });
+      }
+      lvlSel.addEventListener('change', function () { renderLevel(Number(lvlSel.value)); });
+      renderLevel(Number(lvlSel.value));
+
+      // Offline DPS Calculator
+      var skSel = document.getElementById('calc-skill');
+      data.skills.forEach(function (sk) {
+        var o = document.createElement('option');
+        o.value = sk.id;
+        o.textContent = sk.name + ' (' + sk.plName + ')';
+        skSel.appendChild(o);
+      });
+      function baseGemForLvl(cl) {
+        if (cl < 10) return 2;
+        if (cl < 14) return 4;
+        if (cl < 22) return 5;
+        if (cl < 32) return 8;
+        if (cl < 45) return 11;
+        if (cl < 60) return 14;
+        if (cl < 75) return 17;
+        return 20;
+      }
+      function updateCalc() {
+        var sk = data.skills.find(function (s) { return s.id === skSel.value; }) || data.skills[0];
+        var cl = Number(document.getElementById('c-clvl').value);
+        var sl = Number(document.getElementById('c-slvl').value);
+        var inc = Number(document.getElementById('c-inc').value);
+        var cs = Number(document.getElementById('c-cs').value);
+        var pen = Number(document.getElementById('c-pen').value);
+        document.getElementById('v-clvl').textContent = String(cl);
+        document.getElementById('v-slvl').textContent = String(sl);
+        document.getElementById('v-inc').textContent = inc + '%';
+        document.getElementById('v-cs').textContent = cs + '%';
+        document.getElementById('v-pen').textContent = pen + '%';
+        var fw = document.getElementById('t-fw').checked;
+        var orb = document.getElementById('t-orb').checked;
+        var exp = document.getElementById('t-exp').checked;
+        var ew = document.getElementById('t-ew').checked;
+        var inf = document.getElementById('t-inf').checked;
+        var sig = document.getElementById('t-sig').checked;
+        var sb = document.getElementById('t-sb').checked;
+
+        var effLvl = Math.min(35, baseGemForLvl(cl) + sl);
+        var baseAvg = ((sk.baseMin + sk.baseMax) / 2) * Math.pow(sk.levelScalingFactor, effLvl - 1);
+        var fwAdd = fw && (sk.id === 'spark' || sk.id === 'ember-fusillade') ? 14 * Math.pow(1.09, effLvl - 1) : 0;
+        var incMult = 1 + (inc + (inf ? 35 : 0) + (sig ? 40 : 0)) / 100;
+        var synMult = (sb ? 1.24 : 1) * (inf && sk.id === 'ember-fusillade' ? 1.18 : 1);
+        var enemyRes = Math.max(-50, Math.min(90, 20 - (exp ? 20 : 0) - (ew ? 24 : 0) - pen));
+        var resMult = 1 - enemyRes / 100;
+        var critMult = 1 + (sk.baseCritPct / 100) * 1.0;
+        var avgHit = (baseAvg + fwAdd) * incMult * synMult * resMult * critMult;
+        var cps = (1 / sk.baseCastTime) * (1 + cs / 100);
+        var direct = avgHit * cps * sk.hitsPerCast;
+        var orbBonus = orb && sk.id !== 'orb-of-storms' ? 52 * Math.pow(1.11, effLvl - 1) * incMult * resMult * cps * 1.1 : 0;
+        document.getElementById('k-dps').textContent = Math.round(direct + orbBonus).toLocaleString('pl-PL');
+        document.getElementById('k-hit').textContent = Math.round(avgHit).toLocaleString('pl-PL');
+        document.getElementById('k-cps').textContent = cps.toFixed(2);
+        document.getElementById('k-res').textContent = enemyRes + '%';
+      }
+      ['calc-skill','c-clvl','c-slvl','c-inc','c-cs','c-pen','t-fw','t-orb','t-exp','t-ew','t-inf','t-sig','t-sb'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updateCalc);
+        document.getElementById(id).addEventListener('change', updateCalc);
+      });
+      updateCalc();
+
+      // Persistent checklist
+      var checked = Array.isArray(data.checkedIds) ? data.checkedIds.slice() : [];
+      try {
+        var saved = JSON.parse(localStorage.getItem(LS_CHK) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) checked = saved;
+      } catch (e) {}
+      var chkGrid = document.getElementById('chk-grid');
+      function renderChecklist() {
+        chkGrid.innerHTML = '';
+        var pct = Math.round((checked.length / data.checklist.length) * 100);
+        document.getElementById('chk-summary').textContent = checked.length + ' / ' + data.checklist.length + ' wykonane (' + pct + '%)';
+        document.getElementById('chk-bar').style.width = pct + '%';
+        data.checklist.forEach(function (item) {
+          var isDone = checked.indexOf(item.id) >= 0;
+          var lbl = document.createElement('label');
+          lbl.className = 'chk-item' + (isDone ? ' done' : '');
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.addEventListener('change', function () {
+            if (cb.checked && checked.indexOf(item.id) < 0) checked.push(item.id);
+            if (!cb.checked) checked = checked.filter(function (x) { return x !== item.id; });
+            try { localStorage.setItem(LS_CHK, JSON.stringify(checked)); } catch (e) {}
+            renderChecklist();
+          });
+          var span = document.createElement('span');
+          span.textContent = item.label;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          chkGrid.appendChild(lbl);
+        });
+      }
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user display profile without private email/phone PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "SavedBuild": {
+      "title": "SavedBuild",
+      "description": "User-saved Path of Exile 2 Sorceress build configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "route": { "type": "string", "enum": ["lightning", "cold", "fire"] },
+        "level": { "type": "integer" },
+        "skillId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "spellLevels": { "type": "integer" },
+        "spellDamagePct": { "type": "number" },
+        "castSpeedPct": { "type": "number" },
+        "critChancePct": { "type": "number" },
+        "penetrationPct": { "type": "number" },
+        "estimatedDps": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "route", "level", "skillId", "estimatedDps", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Campaign leveling checklist and active route state for the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeRoute": { "type": "string", "enum": ["lightning", "cold", "fire"] },
+        "currentLevel": { "type": "integer" },
+        "checkedIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "activeRoute", "currentLevel", "checkedIds", "updatedAt"]
+    },
+    "DpsBenchmark": {
+      "title": "DpsBenchmark",
+      "description": "Saved 3D arena DPS test snapshot comparing gear and passive tweaks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "route": { "type": "string", "enum": ["lightning", "cold", "fire"] },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "dps": { "type": "number" },
+        "avgHit": { "type": "number" },
+        "castsPerSec": { "type": "number" },
+        "effectiveCrit": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "route", "skillName", "dps", "avgHit", "castsPerSec", "effectiveCrit", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-only user profile document"
+    },
+    "/users/{userId}/builds/{buildId}": {
+      "schema": { "$ref": "SavedBuild" },
+      "description": "User's saved PoE2 Sorceress builds"
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "UserProgress" },
+      "description": "User's campaign checklist and active level progress"
+    },
+    "/users/{userId}/dpsLogs/{logId}": {
+      "schema": { "$ref": "DpsBenchmark" },
+      "description": "User's saved 3D arena DPS test runs"
+    }
+  }
+}

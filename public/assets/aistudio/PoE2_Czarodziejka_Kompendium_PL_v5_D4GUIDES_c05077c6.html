@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11131a">
+<title>Path of Exile 2 — Sorceress | Kompendium PL V4</title>
+<style>
+:root{--bg:#101117;--panel:#1a1e28;--panel2:#242a38;--line:#3a4050;--txt:#f2f0e9;--muted:#aeb3c0;--gold:#e0bd79;--ice:#83d9ec;--fire:#f18a55;--bolt:#e5d47a;--green:#8bc99b;--red:#e17c7c}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#383148 0,#171923 38%,var(--bg) 75%);color:var(--txt);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#a6d0fa;text-decoration:none}a:hover{text-decoration:underline}button,select,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:12px 15px;border-radius:13px;font-weight:750;cursor:pointer}button:active{transform:scale(.985)}button:hover{border-color:var(--gold)}.primary{background:linear-gradient(135deg,#795d37,#4d3d2c);border-color:#b38c51}.muted{color:var(--muted)}.small{font-size:.85rem;color:var(--muted)}.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:850}
+header{padding:28px 18px 22px;border-bottom:1px solid var(--line)}.hero{max-width:1180px;margin:auto}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.02;margin:8px 0 12px}h2{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.15;margin:5px 0 10px}h3{font-size:1.12rem;margin:0 0 8px}.lead{max-width:780px;color:var(--muted);font-size:1.05rem}.pills{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.pill,.tag{font-size:.76rem;padding:4px 9px;border-radius:999px;background:#343b4b;color:#d4e4fb;border:1px solid #4a5266}.pill.gold,.tag.gold{background:#4b3b26;color:#f5d69c;border-color:#76603e}.tag.green{background:#20352b;color:#a8e1b5;border-color:#41664d}
+nav{position:sticky;top:0;z-index:10;background:#11131aee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto}.navinner{max-width:1180px;margin:auto;padding:9px 14px;display:flex;gap:7px;white-space:nowrap}.tab{flex:0 0 auto;min-height:48px}.tab.active{background:#55442e;border-color:var(--gold);color:#ffe3a9}
+.toolbar{position:sticky;top:67px;z-index:9;display:flex;gap:8px;align-items:center;padding:8px max(14px,calc((100vw - 1180px)/2));background:#171a23ed;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}.toolbar .crumb{flex:1;color:var(--muted);font-size:.88rem}.toolbar button{min-width:88px;padding:9px 11px}
+main{max-width:1180px;margin:auto;padding:16px 18px 50px}section{display:none;min-height:68vh}section.active{display:block;animation:fade .16s ease}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px;margin:14px 0}.card{background:linear-gradient(145deg,#222735,#171a23);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.card p{margin:6px 0}.cardhead{display:flex;gap:12px;align-items:center}.cardhead img{width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid #4a5266;background:#0d0f15}.art{width:100%;max-height:300px;object-fit:contain;object-position:left center;border-radius:12px;background:#0c0e14;border:1px solid var(--line);margin:10px 0}.skillart{width:76px;height:76px;object-fit:cover;border-radius:14px;border:1px solid #555;background:#0b0d12}.skillrow{display:flex;gap:13px;align-items:flex-start}.skillrow .body{flex:1;min-width:0}.notice{padding:13px 15px;border-left:4px solid var(--gold);background:#29251f;border-radius:0 12px 12px 0;margin:13px 0}.notice.warn{border-color:var(--red);background:#2b2023}.notice.good{border-color:var(--green);background:#1d2925}
+details{border:1px solid var(--line);border-radius:13px;background:#1a1e28;padding:13px 15px;margin:10px 0}summary{cursor:pointer;color:#f0d8a8;font-weight:800}details[open]{border-color:#9c8052}.inside{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.inside h3{margin-top:13px;color:#f1d49a}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.stat{background:#141821;border:1px solid var(--line);padding:10px;border-radius:11px}.stat b{display:block;color:#f0d8a8}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse;min-width:620px;font-size:.9rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#292a32;color:#f1d49a}tr:last-child td{border-bottom:0}
+select,input[type=number]{background:#11151d;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px}.levelbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.levelbox select{min-width:160px}.levelnum{font-size:2rem;color:var(--gold);font-weight:900}.leveltask{background:#202531;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}.checklist label{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #303441}.checklist input{width:19px;height:19px;accent-color:#c49b58;margin-top:3px}
+.bar{height:9px;background:#343947;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#6da6d8,#d4b16c);width:0}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:.84rem;margin-top:25px}
+@media(max-width:600px){header{padding:22px 14px}main{padding:13px 13px 40px}.toolbar{top:65px}.navinner{padding:8px}.tab{padding:10px 12px}.card{padding:14px}.skillart{width:64px;height:64px}table{font-size:.82rem}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">Wraeclast field manual · wersja 4</div>
+<h1>PATH OF EXILE 2<br><span style="color:#e4c27e">CZARODZIEJKA</span></h1>
+<p class="lead">Pełne kompendium dla początkującego. Wybierz żywioł, otwórz szczegóły każdej umiejętności, sprawdź sprzęt i przechodź leveling poziom po poziomie. Oryginalne angielskie nazwy zostają obok polskich objaśnień, żeby łatwo odnaleźć je w grze.</p>
+<div class="pills"><span class="pill gold">Aktualizacja danych: PoE2 1.0 / 1.0.1</span><span class="pill">Sorceress → Stormweaver</span><span class="pill">Twój start: poziom 5</span><span class="pill">Mobile first</span></div>
+</div></header>
+<nav><div class="navinner" id="nav">
+<button class="tab active" data-page="home">Start</button><button class="tab" data-page="build">Buildy</button><button class="tab" data-page="tier">Tier lista</button><button class="tab" data-page="planner">Planer</button><button class="tab" data-page="leveling">Leveling</button><button class="tab" data-page="skills">Umiejętności</button><button class="tab" data-page="tree">Drzewko</button><button class="tab" data-page="gear">Ekwipunek</button><button class="tab" data-page="gems">Klejnoty</button><button class="tab" data-page="loot">Łupy i crafting</button><button class="tab" data-page="bosses">Bossowie</button><button class="tab" data-page="check">Mój postęp</button><button class="tab" data-page="sources">Źródła</button>
+</div></nav>
+<div class="toolbar"><button id="back">← Wstecz</button><div class="crumb" id="crumb">Start · Czarodziejka</div><button id="btnHome">⌂ Start</button></div>
+<main>
+<section id="home" class="active">
+<div class="eyebrow">01 · Start</div><h2>Najpierw wybierz swój sposób gry</h2>
+<div class="notice good"><b>Moja rekomendacja dla Ciebie:</b> wybierz Błyskawice / Stormweaver. To najlepiej udokumentowana ścieżka startowa: Spark na początku, potem Ember Fusillade + Orb of Storms w kampanii, a później powrót do Spark i opcjonalna Comet. Nie musisz kupować unikatów, żeby przejść kampanię.</div>
+<div class="grid">
+<div class="card"><img class="art" style="height:150px;object-fit:cover" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressspark.webp" alt="Ikona umiejętności Spark"><h3>Błyskawice — polecany start</h3><p>Szybkie pociski, Orb of Storms, Infuzje i późniejsza Comet.</p><button class="primary" data-go="build" data-route="lightning">Wybieram błyskawice</button></div>
+<div class="card"><img class="art" style="height:150px;object-fit:cover" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresscomet.webp" alt="Ikona Comet"><h3>Lód — kontrola i zamrażanie</h3><p>Frost Bomb, zimne zaklęcia i późniejsza Comet. Częściowo wspólna ścieżka z buildem Stormweaver.</p><button data-go="build" data-route="cold">Wybieram lód</button></div>
+<div class="card"><img class="art" style="height:150px;object-fit:cover" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchfirestorm.webp" alt="Ikona Firestorm"><h3>Ogień — eksplozje i podpalenie</h3><p>Flame Wall, Ember Fusillade i Firestorm. Alternatywny kierunek; wymaga osobnego dostrojenia pasywów.</p><button data-go="build" data-route="fire">Wybieram ogień</button></div>
+</div>
+<div class="notice warn"><b>Ważne:</b> gra nie daje osobnego, sztywnego „builda lodu/ognia” z automatycznym drzewkiem. Trasy ognia i lodu w tym poradniku są wariantami tematycznymi. Pełna, zweryfikowana trasa poziomowa i drzewko jest przygotowane dla hybrydowego Spark/Comet Stormweaver. Nie będę zmyślać dokładnych nazw węzłów dla niezweryfikowanego wariantu.</div>
+<h3>Co znajdziesz w środku?</h3><div class="statgrid"><div class="stat"><b>Poziomy 5–90</b>Plan czynności dla każdego poziomu</div><div class="stat"><b>Skill gems</b>Ikony i supporty</div><div class="stat"><b>Pasywy</b>Kolejność notable i punkty</div><div class="stat"><b>Ekwipunek</b>Slot po slocie, statystyki</div><div class="stat"><b>Łupy</b>Co podnosić i zachować</div><div class="stat"><b>Bossowie</b>Rotacja umiejętności</div></div>
+</section>
+
+<section id="build">
+<div class="eyebrow">02 · Wybór klasy i kierunku</div><h2>Wybierz żywioł i zobacz plan</h2>
+<div class="grid">
+<div class="card"><div class="skillrow"><img class="skillart" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressspark.webp"><div><h3>Błyskawice + Stormweaver</h3><span class="tag green">Najlepiej udokumentowany</span></div></div><p>Start Spark → kampania Ember Fusillade + Orb of Storms → endgame Spark → opcjonalnie Cast on Elemental Ailment + Comet.</p><button class="primary" data-route="lightning">Ustaw jako mój build</button></div>
+<div class="card"><div class="skillrow"><img class="skillart" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresscomet.webp"><div><h3>Lód / Comet</h3><span class="tag">Wariant kontroli</span></div></div><p>Wykorzystuje część tej samej bazy: Frost Bomb, Cold Infusions, zamrażanie i Comet. Nie zmieniaj w ciemno całego drzewka.</p><button data-route="cold">Ustaw jako mój build</button></div>
+<div class="card"><div class="skillrow"><img class="skillart" src="https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchfirestorm.webp"><div><h3>Ogień / Firestorm</h3><span class="tag">Wariant eksperymentalny</span></div></div><p>Ember Fusillade + Flame Wall + Firestorm. Wykorzystuje poziomy zaklęć i obrażenia ognia, ale wymaga odrębnej optymalizacji końcowego drzewa.</p><button data-route="fire">Ustaw jako mój build</button></div>
+</div>
+<div id="routeSummary" class="card"><h3>Aktualnie wybrany kierunek: Błyskawice / Stormweaver</h3><p>Wybór wpływa na ekran Leveling, podpowiedzi ekwipunku i priorytety umiejętności.</p></div>
+</section>
+
+<section id="tier">
+<div class="eyebrow">03 · Ocena konfiguracji</div><h2>Tier lista — Czarodziejka</h2>
+<div class="notice warn"><b>Uwaga:</b> to ranking rekomendacji tego kompendium dla kampanii i początku endgame, a nie oficjalna tier lista mety. Ocena opiera się na kompletności opisanej trasy i łatwości rozpoczęcia; nie zastępuje testów DPS ani danych z aktualnego patcha.</div>
+<div class="grid">
+<div class="card"><span class="tag green">S · rekomendowany</span><h3>Błyskawice / Stormweaver</h3><p>Spark → Ember Fusillade + Orb of Storms → Spark / Comet. Najpełniej rozpisana progresja, dobry wybór na pierwszy przebieg.</p><button class="primary" data-pick="lightning">Wybierz build</button></div>
+<div class="card"><span class="tag gold">A · wariant</span><h3>Lód / Comet</h3><p>Kontrola, zamrażanie, Frost Bomb i Comet. Częściowo wspólna baza z Stormweaver; pełna osobna trasa pasywów wymaga weryfikacji.</p><button data-pick="cold">Wybierz build</button></div>
+<div class="card"><span class="tag">B · eksperymentalny</span><h3>Ogień / Firestorm</h3><p>Flame Wall, Ember Fusillade i Firestorm. Wariant do eksperymentów; nie ma tu potwierdzonego, kompletnego drzewa ognia.</p><button data-pick="fire">Wybierz build</button></div>
+</div>
+<h3>Jak czytać ocenę?</h3><p class="muted">S = najbardziej kompletna i polecana ścieżka w tym poradniku. A = sensowny wariant z częściowo wspólną bazą. B = wariant eksperymentalny wymagający dalszej optymalizacji.</p>
+</section>
+<section id="planner">
+<div class="eyebrow">04 · Planer postaci</div><h2>Zaplanuj swoją Czarodziejkę</h2>
+<p class="muted">Wybierz kierunek i poziom docelowy. Planer pokaże skrót umiejętności, priorytetów i kolejny krok. Konfiguracja zapisuje się lokalnie w tej przeglądarce.</p>
+<div class="card">
+<div class="levelbox"><label for="plannerRoute"><b>Kierunek builda</b></label><select id="plannerRoute"><option value="lightning">Błyskawice / Stormweaver</option><option value="cold">Lód / Comet</option><option value="fire">Ogień / Firestorm</option></select></div>
+<div class="levelbox" style="margin-top:12px"><label for="plannerLevel"><b>Poziom docelowy</b></label><select id="plannerLevel"><option>5</option><option>14</option><option>30</option><option>40</option><option>60</option><option>76</option><option>90</option></select></div>
+<div class="actions"><button class="primary" id="savePlanner">Zapisz konfigurację</button><button id="openPlannerLevel">Otwórz instrukcję poziomu</button></div>
+<div id="plannerSummary" class="notice good" aria-live="polite">Wybierz kierunek i poziom, aby zobaczyć podsumowanie.</div>
+<p class="small" id="plannerSaved">Konfiguracja nie została jeszcze zapisana.</p>
+</div>
+<h3>Planer zewnętrzny drzewa pasywnego</h3><p>Do precyzyjnego zaznaczania węzłów użyj interaktywnego planera PoE2. Nasz planer prowadzi progresję i zapisuje wybory lokalnie, ale nie zastępuje pełnego edytora mapy drzewa.</p>
+<div class="actions"><a class="btn primary" href="https://poe2planner.app/" target="_blank" rel="noopener">Otwórz PoE2 Planner ↗</a><a class="btn" href="https://burn1n9m4n.github.io/poe2-tree-viewer/" target="_blank" rel="noopener">Otwórz Tree Viewer ↗</a></div>
+</section>
+<section id="leveling">
+<div class="eyebrow">03 · Najważniejsza część poradnika</div><h2>Leveling — instrukcja na każdy poziom</h2>
+<p class="muted">Wybierz poziom postaci. Każdy poziom od 5 do 90 ma osobną kartę działania. Umiejętności i klejnoty odblokowują się progami poziomu klejnotu, a nie co jeden poziom postaci. Pasywy wydawaj według liczby dostępnych punktów (w tym nagród z zadań), nie według samego numeru poziomu.</p>
+<div class="card levelbox"><label for="levelSelect"><b>Twój poziom postaci</b></label><select id="levelSelect"></select><div class="levelnum" id="levelNumber">5</div><span class="tag gold" id="levelAct">Akt 1 · start</span></div>
+<div id="levelDetail" class="leveltask"></div>
+<h3>Kamienie milowe kampanii</h3>
+<div class="grid">
+<div class="card"><span class="tag gold">Poziom 5–13 · Akt 1</span><h3>Spark + wsparcie</h3><p>Spark, Frost Bomb, Flame Wall. Dodaj Contagion jeśli potrzebujesz czyszczenia grup. Utrzymuj Frost Bomb na aktualnym poziomie, by Exposure nie odstawało od poziomu strefy.</p><img class="art" src="https://arpgdb.com/images/path-of-exile-2/guides/builds/spark-comet-stormweaver-act-1.webp" alt="Układ klejnotów Stormweaver akt 1"></div>
+<div class="card"><span class="tag gold">Poziom 14–29 · Akt 2</span><h3>Orb of Storms + Ember Fusillade</h3><p>Gem tier 5 wymaga poziomu postaci 14. Orb of Storms z Unleash/Overabundance, Ember Fusillade do głównego obrażenia, Elemental Weakness na bossy. Mana Tempest opcjonalnie.</p><img class="art" src="https://arpgdb.com/images/path-of-exile-2/guides/builds/spark-comet-stormweaver-act-2.webp" alt="Układ klejnotów Stormweaver akt 2"></div>
+<div class="card"><span class="tag gold">Poziom 30–40 · Akty 3–4</span><h3>Więcej kul i obrona</h3><p>Wzmocnij Orb of Storms, użyj drugiego zestawu broni z Chiming Staff dla Sigil of Power. Dodaj Arctic Armour, jeśli Spirit pozwala.</p><img class="art" src="https://arpgdb.com/images/path-of-exile-2/guides/builds/spark-comet-stormweaver-act-4.webp" alt="Układ klejnotów Stormweaver akty 3 i 4"></div>
+<div class="card"><span class="tag gold">Poziom 41–60 · Akty 5–6</span><h3>Firestorm + Siphon Elements</h3><p>Firestorm daje dodatkowe obrażenia w czasie, Siphon Elements wspiera generowanie Infuzji. Wzmacniaj główną broń i obronę.</p><img class="art" src="https://arpgdb.com/images/path-of-exile-2/guides/builds/spark-comet-stormweaver-act-6.webp" alt="Układ klejnotów Stormweaver akty 5 i 6"></div>
+</div>
+<div class="notice">Od poziomu 77 z kompletem 24 punktów z zadań można osiągnąć 100-punktową wersję drzewa z przewodnika. Każdy brakujący punkt z questa przesuwa ten próg o jeden poziom. To liczba punktów pasywnych, nie wymóg osiągnięcia dokładnie poziomu 77.</div>
+</section>
+
+<section id="skills">
+<div class="eyebrow">04 · Aktywne umiejętności</div><h2>Umiejętności — kliknij „Więcej informacji”</h2>
+<p class="muted">Ikony są oryginalnymi ikonami umiejętności z bazy PoE2DB. Supporty dobieraj po sprawdzeniu zgodności w Gemcutting → All Valid.</p>
+<div class="grid" id="skillCards"></div>
+</section>
+
+<section id="tree">
+<div class="eyebrow">05 · Pasywy i specjalizacja</div><h2>Drzewko pasywne Sorceress / Stormweaver</h2>
+<div class="notice warn"><b>Nie klikaj przypadkowych węzłów.</b> Kolejność poniżej pochodzi z aktualnego przewodnika Spark/Comet 1.0.1. Małe pasywy i atrybuty po drodze są wliczone w liczbę punktów. Weapon Set I i II mogą mieć inne przydziały. Otwórz oryginalny planer, by zobaczyć prawdziwą mapę i zaznaczyć trasę.</div>
+<div class="actions"><a class="btn primary" href="https://poe2planner.app/" target="_blank" rel="noopener">Otwórz planer aktualnego drzewa</a><a class="btn" href="https://burn1n9m4n.github.io/poe2-tree-viewer/" target="_blank" rel="noopener">Otwórz Tree Viewer</a></div>
+<div class="grid">
+<div class="card"><h3>Akt 1 · 15 punktów</h3><ol><li>Raw Power</li><li>Practiced Signs</li><li>Elemental Force</li><li>Potent Incantation</li><li>Stripped Defences</li></ol></div>
+<div class="card"><h3>Akt 2 · 30 punktów</h3><ol><li>Open Mind</li><li>Secrets of the Orb</li><li>Empowering Infusions</li><li>Overexposure</li></ol></div>
+<div class="card"><h3>Akty 3–4 · 53 punkty</h3><p>Pure Energy → Anticipation → Sacrificial Blood → All Natural → Stormcharged → Breaking Point → Stormbreaker → Chronomancy → Roil.</p></div>
+<div class="card"><h3>Akty 5–6 · 62 punkty</h3><p>Dampening Shield → Elemental Equilibrium → Echoing Frost → Echoing Thunder → Alternating Current → Echoing Flames → Master of Hexes → Lingering Horror.</p></div>
+<div class="card"><h3>Przejście na Spark · 73 punkty</h3><p>Melding → Insightfulness → Branching Bolts → Illuminated Crown.</p></div>
+<div class="card"><h3>Wariant Comet · 90 punktów</h3><p>Climate Change → Endless Blizzard → Inescapable Cold → Chilled to the Bone → Glaciation → Chaos Inoculation → Turn the Clock Forward → Preservation → Ether Flow → Enhanced Barrier → Heavy Frost → Thin Ice → Lingering Whispers.</p></div>
+</div>
+<h3>Najważniejsze węzły — co robią?</h3>
+<div class="tablewrap"><table><thead><tr><th>Węzeł</th><th>Efekt / sens wyboru</th><th>Kiedy</th></tr></thead><tbody>
+<tr><td>Raw Power</td><td>Obrażenia zaklęć + Inteligencja</td><td>Start</td></tr><tr><td>Practiced Signs</td><td>Szybkość rzucania</td><td>Start</td></tr><tr><td>Elemental Force</td><td>Obrażenia żywiołów + odporności</td><td>Start</td></tr><tr><td>Open Mind</td><td>Regeneracja many</td><td>Akt 2</td></tr><tr><td>Secrets of the Orb</td><td>+1 limit umiejętności typu Orb</td><td>Akt 2</td></tr><tr><td>Empowering Infusions</td><td>Premia do Spell Damage po zużyciu Infuzji</td><td>Akt 2</td></tr><tr><td>Stormcharged</td><td>Penetracja odporności żywiołów przeciwnika</td><td>Akty 3–4</td></tr><tr><td>Stormbreaker</td><td>Więcej obrażeń za różne dolegliwości żywiołów na wrogu</td><td>Akty 3–4</td></tr><tr><td>Elemental Equilibrium</td><td>Zmienia rodzaj generowanych Infusion Remnants</td><td>Akty 5–6</td></tr><tr><td>Branching Bolts</td><td>Dodatkowe łańcuchy dla Lightning Skills</td><td>Spark</td></tr></tbody></table></div>
+<p class="small">Wariant Comet przechodzi w Chaos Inoculation dopiero po zdobyciu odpowiednio dużej i stabilnej Energy Shield. Nie przechodź na CI tylko dlatego, że widzisz tę nazwę w końcowym drzewku.</p>
+</section>
+
+<section id="gear">
+<div class="eyebrow">06 · Ekwipunek</div><h2>Każdy slot — co wybierać?</h2>
+<p>W kampanii liczy się przede wszystkim broń. Rare (żółty) nie zawsze jest lepszy niż Magic (niebieski): patrz na konkretne modyfikatory.</p>
+<div class="grid">
+<div class="card"><h3>Broń główna — kostur</h3><img class="art" src="https://staticg.sportskeeda.com/editor/2024/12/f1b95-17339304218829-1920.jpg?w=1000" alt="Rzeczywisty ekran ekwipunku PoE2"><ol><li>+ Level of all Spell Skills</li><li>+ Level of Lightning/Fire Spell Skills</li><li>Spell Damage / Elemental Damage</li><li>Cast Speed</li><li>Gain Damage as Extra Elemental Damage</li><li>Mana Regeneration</li></ol><p class="small">W kampanii wymieniaj kostur, gdy obrażenia wyraźnie spadają. To najważniejszy slot ofensywny.</p></div>
+<div class="card"><h3>Druga broń — Chiming Staff</h3><p>W późniejszej kampanii możesz trzymać tani Chiming Staff w zestawie broni II, aby korzystać z Sigil of Power i utility. Nie inwestuj w niego tyle co w broń główną.</p></div>
+<div class="card"><h3>Hełm</h3><p>Energy Shield, życie (przed CI), odporności żywiołów, wymagane atrybuty. W endgame ważna baza z dużą ES.</p></div>
+<div class="card"><h3>Napierśnik</h3><p>Wysoka Energy Shield, Spirit, odporności, życie przed CI. Jeden z głównych slotów defensywnych.</p></div>
+<div class="card"><h3>Rękawice</h3><p>Energy Shield, życie, odporności, atrybuty. Cast Speed jako dodatkowy bonus, nie kosztem kluczowej obrony.</p></div>
+<div class="card"><h3>Buty</h3><p><b>Movement Speed</b> — priorytet. Następnie ES/życie i odporności. Nie wymieniaj butów z ruchem na parę bez ruchu dla małego bonusu.</p></div>
+<div class="card"><h3>Amulet</h3><p>Poziomy zaklęć, Cast Speed, Spell Damage, Spirit, Energy Shield, życie przed CI, regeneracja many, atrybuty/odporności.</p></div>
+<div class="card"><h3>Pierścienie</h3><p>Odporności, Cast Speed, Cold/Lightning Damage zgodnie z konfiguracją, regeneracja many, maksymalna mana, atrybuty i życie.</p></div>
+<div class="card"><h3>Pas</h3><p>Życie, odporności i użyteczne modyfikatory mikstur. Uzupełnia braki w defensywie.</p></div>
+<div class="card"><h3>Fokus / off-hand</h3><p>Jeśli grasz różdżką, dobieraj fokus pod poziomy zaklęć, ES, manę i odporności. Porównuj całość z kosturem.</p></div>
+</div>
+<h3>Przykładowe cele sprzętowe z poradnika</h3>
+<div class="tablewrap"><table><thead><tr><th>Etap</th><th>Broń / pancerz</th><th>Runy i dodatki</th><th>Najważniejszy cel</th></tr></thead><tbody>
+<tr><td>Około 15</td><td>Rare Druidic Staff, Wicker Tiara, Hexer's Robe</td><td>Lesser Iron / Desert / Glacial / Storm Rune</td><td>Poziomy zaklęć, Spell Damage, ruch na butach</td></tr>
+<tr><td>Około 30</td><td>Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff w zestawie II</td><td>Iron Rune, Desert Rune, Glacial Rune</td><td>Broń + defensywa i utility na drugim zestawie</td></tr>
+<tr><td>Około 52</td><td>Rare Roaring Staff, Desert Circlet, Luxurious Robe</td><td>Greater Iron/Desert/Glacial/Storm Rune</td><td>Utrzymaj odporności i wysoką bazę ES</td></tr>
+<tr><td>Około 65</td><td>Rare Ravenous Staff, Skycrown Tiara, Vile Robe</td><td>Greater runy, lepsze flaszki i charmy</td><td>Przygotowanie do końca kampanii</td></tr>
+<tr><td>Około 75–85</td><td>Rare Permafrost Staff, Kamasan/Ancestral Tiara, Sacramental/Feathered Raiment</td><td>Perfect Iron/Desert/Glacial/Storm Rune</td><td>Duża ES przed ewentualnym CI</td></tr>
+</tbody></table></div>
+<div class="notice">To nazwy baz/przykładowych rare items z konkretnego przewodnika, nie obowiązkowe unikatowe przedmioty. Dobrze zrolowany Rare o lepszych statystykach jest ważniejszy niż sama nazwa bazy.</div>
+</section>
+
+<section id="gems">
+<div class="eyebrow">07 · Klejnoty</div><h2>Uncut Gems i Support Gems</h2>
+<div class="grid">
+<div class="card"><h3>Uncut Skill Gem</h3><p>Otwórz, wybierz aktywną umiejętność i poziom klejnotu. Poziom klejnotu jest ograniczony poziomem postaci i wymaganiami atrybutów.</p></div>
+<div class="card"><h3>Uncut Support Gem</h3><p>Wybierz konkretną umiejętność, potem Support z listy All Valid. Wsparcie działa tylko na skill, do którego zostało włożone.</p></div>
+<div class="card"><h3>Jeweller's Orb</h3><p>Dodaje kolejne gniazda wsparcia. Priorytetowo rozwijaj główny skill i Orb of Storms, jeśli to one robią największą część obrażeń.</p></div>
+</div>
+<h3>Przykładowe wsparcia według umiejętności</h3>
+<div class="tablewrap"><table><thead><tr><th>Umiejętność</th><th>Wczesne wsparcia</th><th>Rozwinięcie</th><th>Uwaga</th></tr></thead><tbody>
+<tr><td>Spark</td><td>Projectile Acceleration, Efficiency I, Arcane Surge</td><td>Considered Casting, Living Lightning I, Elemental Penetration; później Pierce / Lightning Mastery</td><td>Nie zakładaj wszystkich naraz; wybierz dostępne i zgodne</td></tr>
+<tr><td>Orb of Storms</td><td>Unleash, Overabundance I</td><td>Considered Casting, Overabundance II, Efficiency II</td><td>Ważne źródło obrażeń i Lightning Infusions</td></tr>
+<tr><td>Frost Bomb</td><td>Rapid Casting I</td><td>Potent Exposure, Spell Cascade</td><td>Używaj głównie na bossach i utrzymuj odpowiedni poziom</td></tr>
+<tr><td>Flame Wall</td><td>Prolonged Duration I, Rapid Casting I</td><td>Prolonged Duration II, Rapid Casting II</td><td>Wzmacnia pociski przechodzące przez ścianę</td></tr>
+<tr><td>Ember Fusillade</td><td>Compressed Duration I, Swift Affliction I</td><td>Compressed Duration II, Swift Affliction II, Rapid Casting I</td><td>Zużywa Lightning Infusion, by embers tworzyły łańcuchy błyskawic</td></tr>
+<tr><td>Firestorm</td><td>Rising Tempest, Controlled Destruction</td><td>Considered Casting, Deliberation</td><td>Dodatkowy damage na bossie</td></tr>
+<tr><td>Comet / Cast on Elemental Ailment</td><td>Wariant końcowy, nie na start</td><td>Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II</td><td>Przejdź dopiero po spełnieniu wymagań Spirit, sprzętu i ascendancy</td></tr>
+</tbody></table></div>
+<div class="notice warn"><b>Cold Attunement:</b> nie wkładaj go automatycznie do Frost Bomb. Zgodność i działanie sprawdź dla konkretnego skilla. Zawsze ufaj liście All Valid i opisowi klejnotu w swojej wersji gry.</div>
+</section>
+
+<section id="loot">
+<div class="eyebrow">08 · Łupy i crafting</div><h2>Co podnosić i co zostawiać?</h2>
+<div class="grid">
+<div class="card"><h3><span class="tag green">Zbieraj</span></h3><ul><li>Uncut Skill Gems i Uncut Support Gems.</li><li>Kostury z +poziomami zaklęć / Spell Damage.</li><li>Buty z Movement Speed.</li><li>Rare przedmioty z życiem, ES i odpornościami.</li><li>Runy, kule walutowe, charmy i przedmioty questowe.</li><li>Biżuterię z maną, regeneracją i atrybutami.</li></ul></div>
+<div class="card"><h3><span class="tag gold">Porównaj / zachowaj</span></h3><ul><li>Magic item z jednym bardzo dobrym modem do kosturu.</li><li>Rare z wysokimi odpornościami.</li><li>Buty z ruchem, nawet gdy mają mniej obrażeń.</li><li>Rzadkie bazy Energy Shield do dalszego craftingu.</li><li>Chiming Staff do drugiego zestawu broni.</li></ul></div>
+<div class="card"><h3><span class="tag" style="background:#4a292b;color:#ffc1bd">Nie marnuj</span></h3><ul><li>Nie używaj rzadkich kul na przedmiocie, który zaraz wymienisz.</li><li>Nie zakładaj przedmiotu tylko dlatego, że jest Rare.</li><li>Nie wkładaj runy do słabej bazy.</li><li>Nie przechodź na Chaos Inoculation bez wysokiej ES.</li></ul></div>
+</div>
+<h3>Waluty — zastosowanie</h3><div class="tablewrap"><table><thead><tr><th>Waluta</th><th>Znaczenie</th><th>Prosta rada</th></tr></thead><tbody>
+<tr><td>Orb of Transmutation</td><td>Normalny → Magiczny</td><td>Użyj na dobrej bazie broni, gdy potrzebujesz pierwszego mocnego moda.</td></tr><tr><td>Orb of Augmentation</td><td>Dodaje mod do Magicznego, jeśli jest miejsce</td><td>Dodaj drugi mod do dobrego magicznego kosturu.</td></tr><tr><td>Regal Orb</td><td>Magiczny → Rare</td><td>Nie wydawaj na bazę ze słabym modem.</td></tr><tr><td>Exalted Orb</td><td>Dodaje mod do Rare, jeśli może</td><td>Zachowaj na wartościowy przedmiot.</td></tr><tr><td>Runy</td><td>Dodają bonus do kompatybilnego gniazda</td><td>Dobieraj do celu builda i typu przedmiotu.</td></tr><tr><td>Lesser Jeweller's Orb</td><td>Dodatkowe gniazdo Support</td><td>Priorytet Orb of Storms / główne źródło obrażeń.</td></tr></tbody></table></div>
+</section>
+
+<section id="bosses">
+<div class="eyebrow">09 · Walka</div><h2>Jak walczyć z bossem?</h2>
+<div class="card"><h3>Rotacja kampanijna Ember Fusillade</h3><ol><li>Jeśli masz Sigil of Power, postaw go w miejscu walki.</li><li>Rzuć Orb of Storms.</li><li>Nałóż Frost Bomb, aby obniżyć odporności i uzyskać Cold Infusion.</li><li>Nałóż Elemental Weakness na mocnego bossa.</li><li>Rzuć Ember Fusillade w zasięgu Orb of Storms; Lightning Infusion wzmacnia embers łańcuchami błyskawic.</li><li>Firestorm dodaj na trudniejszych bossach od aktu 5, jeśli jest dostępny.</li><li>Odsuwaj się od telegraphed attacks; nie stój w Mana Tempest dłużej niż trzeba.</li></ol></div>
+<div class="card"><h3>Czyszczenie zwykłych grup</h3><p>Nie wciskaj wszystkich przycisków przy każdym potworze. Wystarczy Orb of Storms + główna umiejętność. Flame Wall jest dodatkiem, a Frost Bomb i klątwa są głównie do rzadkich potworów i bossów.</p></div>
+</section>
+
+<section id="check">
+<div class="eyebrow">10 · Dziennik postaci</div><h2>Twój postęp</h2><div class="card checklist"><div><b id="progressText">0 / 12 wykonane</b><div class="bar"><i id="progressBar"></i></div></div><div id="checklist">
+<label><input type="checkbox"> Wybrałem kierunek rozwoju.</label><label><input type="checkbox"> Mam Spark na głównym przycisku.</label><label><input type="checkbox"> Mam Frost Bomb do bossów.</label><label><input type="checkbox"> Mam Flame Wall do pocisków.</label><label><input type="checkbox"> Znalazłem lepszy kostur.</label><label><input type="checkbox"> Sprawdziłem sprzedawcę pod kątem kosturu i butów.</label><label><input type="checkbox"> Mam buty z szybkością ruchu.</label><label><input type="checkbox"> Znalazłem Uncut Support Gem.</label><label><input type="checkbox"> Wybrałem Support z All Valid.</label><label><input type="checkbox"> Sprawdziłem pasywy i nagrody questowe.</label><label><input type="checkbox"> Mam życie / ES i odporności.</label><label><input type="checkbox"> Sprawdziłem plan na następny poziom.</label></div><button id="clearChecks">Wyczyść checklistę</button></div>
+</section>
+
+<section id="sources">
+<div class="eyebrow">11 · Źródła i wiarygodność</div><h2>Materiały wykorzystane do poradnika</h2>
+<ul>
+<li><a href="https://arpgdb.com/path-of-exile-2/guides/spark-comet-stormweaver-build/" target="_blank" rel="noopener">ARPGDB — Spark Comet Stormweaver 1.0 / 1.0.1</a>: progresja umiejętności aktami, kolejność notable, gear etapami, boss rotation. Aktualizacja 24.12.2026.</li>
+<li><a href="https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter" target="_blank" rel="noopener">Mobalytics — AnimePrincess Spark/Comet Stormweaver</a>: 8 etapów builda, sprzęt i priorytety statystyk. Aktualizacja 23.12.2026.</li>
+<li><a href="https://poe2db.tw/us/Skill_Gems" target="_blank" rel="noopener">PoE2DB — Skill Gems</a>: poziomy klejnotów, wymagania, tagi i kompatybilne supporty.</li>
+<li><a href="https://poe2db.tw/us/Spark" target="_blank" rel="noopener">PoE2DB — Spark</a>: opis, poziomy i rekomendowane supporty.</li>
+<li><a href="https://d4guides.gg/pl/" target="_blank" rel="noopener">D4Guides.gg</a>: inspiracja strukturą katalogu buildów, tier listy, poradników i planera. Nie jest źródłem danych o Path of Exile 2.</li>
+<li><a href="https://burn1n9m4n.github.io/poe2-tree-viewer/" target="_blank" rel="noopener">Burn1n9m4n — PoE2 Tree Viewer</a>: interaktywne oryginalne drzewko pasywne.</li>
+</ul>
+<div class="notice warn">Nieoficjalny poradnik fanowski. Grafiki ikon i zrzuty ekranów pochodzą z publicznych baz/poradników społecznościowych i należą do ich właścicieli / Grinding Gear Games. Strona wymaga internetu do pobierania grafik i otwierania zewnętrznego planera. Dla lodu i ognia nie ma tu zmyślonej, osobnej pełnej trasy węzeł-po-węźle — pełna kolejność pasywów jest dla zweryfikowanego Spark/Comet Stormweaver.</div>
+</section>
+<footer>Path of Exile 2 — nieoficjalne kompendium PL V5. Checklist zapisuje się lokalnie w przeglądarce. Nawigacja przełącza ekrany zamiast przewijać długi dokument.</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const pages=['home','build','tier','planner','leveling','skills','tree','gear','gems','loot','bosses','check','sources'];
+const names={home:'Start',build:'Buildy',tier:'Tier lista',planner:'Planer',leveling:'Leveling',skills:'Umiejętności',tree:'Drzewko pasywne',gear:'Ekwipunek',gems:'Klejnoty',loot:'Łupy i crafting',bosses:'Bossowie',check:'Mój postęp',sources:'Źródła'};
+let current='home',historyStack=['home'],route='lightning';
+const nav=[...document.querySelectorAll('.tab')],crumb=document.getElementById('crumb');
+function show(id,push=true){if(!pages.includes(id))return;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));current=id;nav.forEach(b=>b.classList.toggle('active',b.dataset.page===id));crumb.textContent=(names[id]||id)+' · Sorceress';if(push&&historyStack[historyStack.length-1]!==id)historyStack.push(id);if(push&&location.hash!=='#'+id)history.pushState({page:id},'', '#'+id);window.scrollTo({top:0,behavior:'instant'});}
+nav.forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
+document.getElementById('back').addEventListener('click',()=>{if(historyStack.length>1){historyStack.pop();show(historyStack[historyStack.length-1],false)}else show('home',false)});
+document.getElementById('btnHome').addEventListener('click',()=>{historyStack=['home'];show('home',false)});
+window.addEventListener('popstate',()=>{const p=location.hash.slice(1);if(pages.includes(p)){show(p,false);if(historyStack.length>1&&historyStack[historyStack.length-2]===p)historyStack.pop();else if(historyStack[historyStack.length-1]!==p)historyStack.push(p);}});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.route)setRoute(b.dataset.route);show(b.dataset.go)}));
+function setRoute(r){route=r;const labels={lightning:'Błyskawice / Stormweaver',cold:'Lód / Comet',fire:'Ogień / Firestorm'};document.getElementById('routeSummary').innerHTML='<h3>Wybrany kierunek: '+labels[r]+'</h3><p>'+ (r==='lightning'?'Polecana, zweryfikowana ścieżka Spark → Ember Fusillade + Orb of Storms → Spark/Comet.':r==='cold'?'Wariant zimna: wykorzystuj Frost Bomb, Cold Infusions, freeze i Comet; główną trasę pasywów traktuj jako hybrydową bazę, nie czysty cold tree.':'Wariant ognia: Flame Wall, Ember Fusillade i Firestorm; dobieraj obrażenia ognia i podpalenie, ale nie kopiuj węzłów Spark bez sprawdzenia. ')+'</p>';document.getElementById('levelDetail').dataset.route=r;renderLevel(+document.getElementById('levelSelect').value)}
+document.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>setRoute(b.dataset.route)));
+const skills=[
+['Spark','Iskra','lightning','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressspark.webp','Główny atak pociskami. W kampanii startuje jako podstawowy skill; później wraca jako główny skill endgame.','Projectile Acceleration, Efficiency I, Arcane Surge; później Considered Casting / Living Lightning / Elemental Penetration.','Kostur: +poziomy zaklęć, Spell Damage, Lightning Damage, Cast Speed. Pasywy: Raw Power, Practiced Signs, Elemental Force; dalej Stormcharged i Branching Bolts.'],
+['Frost Bomb','Lodowa bomba','cold','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressfrostbomb.webp','Narzędzie do bossów: Exposure i Cold Infusion. Utrzymuj poziom klejnotu, by nie stracić skuteczności Exposure.','Rapid Casting I; później Potent Exposure / Spell Cascade.','Broń z +poziomami Spell Skills; biżuteria z maną/odpornościami. Pasywy: Overexposure / Master of Hexes w wariancie Stormweaver.'],
+['Orb of Storms','Kula burzy','lightning','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressorbofstorms.webp','Kluczowa strefa: wyzwala łańcuchy błyskawic przy rzucaniu zaklęć w zasięgu i zostawia Lightning Infusions.','Unleash + Overabundance I; później Considered Casting i Overabundance II.','Kostur z Spell Damage i +poziomami. Pasyw Secrets of the Orb (+1 limit Orb Skills), Empowering Infusions.'],
+['Ember Fusillade','Salwa żarów','fire','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressemb erfusillade.webp','Główny skill kampanii od ok. poziomu 14 (Uncut Skill Gem tier 5). Lightning Infusion zmienia salwę w łańcuchy błyskawic.','Compressed Duration I + Swift Affliction I; następnie Rapid Casting i wyższe tiery.','Kostur: +all Spell Skills, Cast Speed, Spell/Elemental Damage, extra elemental damage. Pasywy: Raw Power, Potent Incantation, Empowering Infusions.'],
+['Flame Wall','Ściana ognia','fire','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressflamewall.webp','Stawiaj ścianę na torze pocisków. Pociski przechodzące przez ścianę zyskują dodatkowe obrażenia ognia.','Prolonged Duration I + Rapid Casting I; później wyższe tiery.','Broń z +poziomami zaklęć i Spell Damage. Pasywy: ogólne obrażenia zaklęć/żywiołów, nie inwestuj w ignite bez źródła podpalenia.'],
+['Firestorm','Burza ognia','fire','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchfirestorm.webp','Dodatkowe obrażenia na bossie; od Aktu 5–6. Rzuć na bossa i kontynuuj główną rotację.','Rising Tempest, Controlled Destruction, Considered Casting, Deliberation — zgodnie z odblokowaniem.','Spell/Fire/Elemental Damage, Cast Speed. Pasywy żywiołów i penetracji odporności, jeśli to wariant ognia.'],
+['Comet','Kometa','cold','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresscomet.webp','Mocne zaklęcie zimna do późnego endgame, często wyzwalane przez Cast on Elemental Ailment. Nie jest umiejętnością startową.','Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II w konfiguracji końcowej.','Wysoka ES, +Spell Levels, Cold/Elemental Damage. Call of the Brotherhood i Shaper of Storms wymagane dla konkretnego CoEA setupu.'],
+['Mana Tempest','Burza many','lightning','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressmanatempest.webp','Opcjonalny burst. Ma duży koszt many — wejdź w strefę, skorzystaj z buffa i wyjdź.','Efficiency II + Mobility według etapowego zestawu.','Mana regeneration i cost efficiency. Pasywy Open Mind i zasoby many.'],
+['Elemental Weakness','Klątwa żywiołów','cold','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceresselementalweakness.webp','Klątwa na bossy i rzadkich przeciwników, by obniżyć odporności.','Focused Curse + Expanse według zestawu aktu 2.','Weapon Set II: Exposure effect / curse magnitude. Pasywy Overexposure, Master of Hexes.'],
+['Mana Remnants','Pozostałości many','lightning','https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sorceressmanaremnants.webp','Persistent skill za Spirit; pomaga utrzymać manę w walce. Zdobądź Spirit z nagrody questa.','Harmonic Remnants I/II, potem Remnant Potency według dostępnych supportów.','Spirit na pancerzu, mana regeneration. Nie rezerwuj Spirit ponad dostępny budżet.']
+];
+const skillRoot=document.getElementById('skillCards');
+skills.forEach((s,i)=>{const d=document.createElement('details');d.className='card';d.innerHTML='<summary><div class="skillrow"><img class="skillart" src="'+s[3]+'" alt="Ikona '+s[0]+'" onerror="this.style.display=\'none\'"><div><h3>'+s[0]+' — '+s[1]+'</h3><span class="tag">'+s[2]+'</span><p class="muted">Kliknij, aby rozwinąć pełny opis.</p></div></div></summary><div class="inside"><p>'+s[4]+'</p><h3>Support Gems — dodatki</h3><p>'+s[5]+'</p><h3>Przedmioty i pasywy</h3><p>'+s[6]+'</p><div class="actions"><a class="btn" href="https://poe2db.tw/us/'+encodeURIComponent(s[0].replaceAll(' ','_'))+'" target="_blank" rel="noopener">Baza umiejętności ↗</a></div></div>';skillRoot.appendChild(d)});
+const select=document.getElementById('levelSelect');for(let n=5;n<=90;n++){const o=document.createElement('option');o.value=n;o.textContent='Poziom '+n;select.appendChild(o)}
+const notableStages=[
+{p:5,n:'Raw Power',why:'Pierwszy cel ofensywny: obrażenia zaklęć i Inteligencja.'},
+{p:7,n:'Practiced Signs',why:'Szybkość rzucania; poprawia płynność Spark.'},
+{p:10,n:'Elemental Force',why:'Obrażenia żywiołów i odporności.'},
+{p:18,n:'Potent Incantation',why:'Silne obrażenia zaklęć; koszt many pod kontrolą przy niskiej manie.'},
+{p:20,n:'Open Mind',why:'Regeneracja many.'},
+{p:30,n:'Secrets of the Orb',why:'+1 limit Orb Skills; duża synergia z Orb of Storms.'},
+{p:34,n:'Empowering Infusions',why:'Spell Damage po zużyciu Infuzji.'},
+{p:53,n:'All Natural',why:'Obrażenia żywiołów i odporności.'},
+{p:57,n:'Stormcharged',why:'Penetracja odporności żywiołów.'},
+{p:63,n:'Stormbreaker',why:'Więcej obrażeń za typy dolegliwości żywiołów.'},
+{p:70,n:'Elemental Equilibrium',why:'Rotacja typów Infusion Remnants.'},
+{p:90,n:'Insightfulness',why:'Dalsze skalowanie Energy Shield i many.'}
+];
+function stageFor(l){if(l<=13)return {act:'Akt 1',skill:'Spark + Frost Bomb + Flame Wall',support:'Spark: Unleash / Controlled Destruction / Rapid Casting I; Frost Bomb: Rapid Casting I; Flame Wall: Prolonged Duration I + Rapid Casting I.',gear:'Kostur: Spell Damage / +poziomy zaklęć. Buty: Movement Speed. Pancerz: życie, ES i odporności.',task:'Zbieraj Uncut Gems. Sprawdzaj sprzedawcę po każdym powrocie do miasta. Utrzymuj Frost Bomb na odpowiednim poziomie.',tree:'Raw Power → Practiced Signs → Elemental Force → Potent Incantation → Stripped Defences (cel etapu: ok. 15 punktów pasywnych).'};if(l<=29)return {act:'Akt 2',skill:'Ember Fusillade + Orb of Storms; Spark do czyszczenia, Frost Bomb i Elemental Weakness na bossy.',support:'Ember Fusillade: Compressed Duration I + Swift Affliction I, potem Rapid Casting I. Orb: Overabundance I + Unleash + Considered Casting. Frost Bomb: Rapid Casting I + Potent Exposure.',gear:'Około poziomu 15: Rare Druidic Staff, Wicker Tiara, Hexer’s Robe; buty z ruchem. Około 30: Rare Pyrophyte Staff, Chain Tiara, Keth Raiment. Odporności i mana.',task:'Poziom 14: odblokowuje się Tier 5 Uncut Skill Gem — wybierz Orb of Storms / Ember Fusillade zgodnie z zestawem. Pierwszy Lesser Jeweller’s Orb kieruj do Orb of Storms. Mana Tempest opcjonalna.',tree:'Dokończ etap Akt 1. Następnie Open Mind → Secrets of the Orb → Empowering Infusions → Overexposure (cel: ok. 30 punktów).'};if(l<=40)return {act:'Akty 3–4',skill:'Ember Fusillade pozostaje głównym atakiem; Orb of Storms wspiera go Infuzją. Frost Bomb + Elemental Weakness do bossów.',support:'Orb: Overabundance II + Unleash + Considered Casting. Flame Wall/Frost Bomb przejdź na wyższe tiery. Arctic Armour, jeśli masz wolny Spirit.',gear:'Około poziomu 30: Roaring Staff, Desert Circlet, Luxurious Robe; tani Chiming Staff w weapon set II dla Sigil of Power. Runes do odporności/defensywy.',task:'Ustaw Weapon Set II: Chiming Staff + Sigil of Power + Frost Bomb + Elemental Weakness. Po pierwszej próbie wybierz Constant Gale. W nagrodzie Venom Draught: 25% Mana Regeneration Rate (standardowy wariant).',tree:'Pure Energy → Anticipation → Sacrificial Blood → All Natural → Stormcharged → Breaking Point → Stormbreaker → Chronomancy → Roil. Cel: ok. 53 punkty.'};if(l<=60)return {act:'Akty 5–6',skill:'Ember Fusillade + Orb of Storms; dodaj Firestorm i Siphon Elements.',support:'Firestorm: Rising Tempest + Controlled Destruction + Considered Casting + Deliberation, jeśli odblokowane. Orb: Overabundance II + Unleash + Considered Casting + Efficiency II.',gear:'Około poziomu 52: Ravenous Staff, Skycrown Tiara, Vile Robe; Chiming Staff w zestawie II. Life/ES, odporności, mana, movement speed.',task:'Siphon Elements generuje więcej Infusion Remnants z dolegliwości. Sprawdź Spirit, manę i odporności przed kolejnym bossem. Zbieraj runy lepszych tierów.',tree:'Dampening Shield → Elemental Equilibrium → Echoing Frost → Echoing Thunder → Alternating Current → Echoing Flames → Master of Hexes → Lingering Horror. Cel: ok. 62 punkty.'};if(l<=76)return {act:'Koniec kampanii / początek endgame',skill:'Przygotuj przejście Ember Fusillade → Spark. Zachowaj Orb of Storms, utility i boss setup.',support:'Spark: Lightning Mastery / Efficiency II i wsparcia zgodne z nowym wariantem. Orb of Storms nadal jest ważny. Nie usuwaj wsparć, dopóki nie przetestujesz DPS.',gear:'Około poziomu 65: Permafrost Staff, Kamasan Tiara, Sacramental Robe. Szukaj wysokiej ES, Spirit, odporności i +Spell Levels.',task:'Przejdź na Spark, gdy masz broń i pasywy wspierające Spark. Zdobądź wszystkie dostępne punkty questowe. Nie przechodź jeszcze na CI bez dużej, stabilnej ES.',tree:'Melding → Insightfulness → Branching Bolts → Illuminated Crown (cel: ok. 73 punkty).'};return {act:'Endgame / wariant Comet',skill:'Spark + Cast on Elemental Ailment + Comet tylko po spełnieniu warunków sprzętowych i Spirit.',support:'Cast on Elemental Ailment + Comet: Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II — końcowy wariant, nie leveling.',gear:'Około 75–85: Permafrost Staff, Ancestral Tiara, Feathered Raiment; wysokie ES, odporności i Spirit. Call of the Brotherhood dla konkretnego Comet setupu; Yoke of Suffering opcjonalny.',task:'Warunki przejścia: Call of the Brotherhood, Shaper of Storms, wystarczający Spirit, źródło extra Fire Damage i komfortowa mana. Dopiero przy dużej ES rozważ Chaos Inoculation.',tree:'Climate Change → Endless Blizzard → Inescapable Cold → Chilled to the Bone → Glaciation → Chaos Inoculation → dalsze węzły defensywne/ES. Cel: ok. 90 punktów.'};}
+function renderLevel(l){const d=stageFor(l),r=route;let extra=r==='cold'?'Wariant lodowy: Frost Bomb i cold-infused Spark mają priorytet; rozwijaj freeze buildup i Cold/Spell Damage, ale zachowaj wspólne węzły Stormweaver, dopóki nie masz potwierdzonego cold-only planera.':r==='fire'?'Wariant ognia: Flame Wall + Ember Fusillade + Firestorm; priorytet Fire/Spell Damage, cast speed i ignite tylko wtedy, gdy główna umiejętność faktycznie zadaje ignite. Drzewko Spark/Comet nie jest automatycznie optymalne.':'Wariant polecany: Spark/Ember Fusillade Stormweaver.';let next=notableStages.find(x=>x.p>=Math.min(90,Math.max(5,Math.round(l*1.1))))||notableStages[notableStages.length-1];document.getElementById('levelNumber').textContent=l;document.getElementById('levelAct').textContent=d.act;document.getElementById('levelDetail').innerHTML='<div class="eyebrow">Poziom postaci '+l+'</div><h3>'+d.act+' — co zrobić teraz</h3><p><b>Umiejętności:</b> '+d.skill+'</p><p><b>Klejnoty wsparcia:</b> '+d.support+'</p><p><b>Przedmioty:</b> '+d.gear+'</p><p><b>Akcja na tym poziomie:</b> '+d.task+'</p><p><b>Drzewko:</b> '+d.tree+'</p><div class="notice">'+extra+'</div><p class="small"><b>Każdy poziom:</b> wydaj dostępny punkt pasywny na najbliższy węzeł/połączenie z trasy; sprawdź wymagania atrybutów nowych gemów; porównaj kostur u sprzedawcy; sprawdź czy życie/ES i odporności nie odstają od strefy.</p><p class="small">Następny cel pasywny w rozpisce: <b>'+next.n+'</b> — '+next.why+'</p>'}
+select.addEventListener('change',()=>renderLevel(+select.value));renderLevel(5);
+
+const plannerRoute=document.getElementById('plannerRoute'),plannerLevel=document.getElementById('plannerLevel'),plannerSummary=document.getElementById('plannerSummary'),plannerSaved=document.getElementById('plannerSaved');
+function updatePlanner(){const r=plannerRoute.value,l=+plannerLevel.value;const labels={lightning:'Błyskawice / Stormweaver',cold:'Lód / Comet',fire:'Ogień / Firestorm'};const advice={lightning:'Priorytet: Spark, Orb of Storms, Ember Fusillade; rozwijaj obrażenia zaklęć/błyskawic, szybkość rzucania i manę.',cold:'Priorytet: Frost Bomb, cold-infused Spark i Comet na późniejszym etapie; rozwijaj freeze oraz obrażenia zimna. Traktuj drzewko jako wariant hybrydowy.',fire:'Priorytet: Flame Wall, Ember Fusillade i Firestorm; rozwijaj obrażenia ognia/zaklęć i cast speed. Węzły ognia wymagają osobnej weryfikacji.'};plannerSummary.innerHTML='<b>'+labels[r]+' · poziom '+l+'</b><p>'+advice[r]+'</p><p><b>Następny krok:</b> otwórz Leveling i wykonaj instrukcję dla poziomu '+l+'.</p>';}
+plannerRoute.addEventListener('change',updatePlanner);plannerLevel.addEventListener('change',updatePlanner);document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{setRoute(b.dataset.pick);plannerRoute.value=b.dataset.pick;updatePlanner();show('planner')}));
+document.getElementById('savePlanner').addEventListener('click',()=>{const cfg={route:plannerRoute.value,level:plannerLevel.value};try{localStorage.setItem('poe2v5-planner',JSON.stringify(cfg));plannerSaved.textContent='Zapisano lokalnie: '+plannerRoute.options[plannerRoute.selectedIndex].text+' · poziom '+cfg.level+'.';}catch(e){plannerSaved.textContent='Przeglądarka zablokowała zapis lokalny. Możesz nadal korzystać z planera w tej sesji.';}});
+document.getElementById('openPlannerLevel').addEventListener('click',()=>{setRoute(plannerRoute.value);select.value=plannerLevel.value;renderLevel(+select.value);show('leveling')});
+try{const cfg=JSON.parse(localStorage.getItem('poe2v5-planner')||'null');if(cfg){plannerRoute.value=cfg.route||'lightning';plannerLevel.value=cfg.level||'5';plannerSaved.textContent='Wczytano poprzednią konfigurację z tej przeglądarki.';}}catch(e){}updatePlanner();
+const checks=[...document.querySelectorAll('#checklist input')],key='poe2v4-checks';try{const saved=JSON.parse(localStorage.getItem(key)||'[]');checks.forEach((c,i)=>c.checked=!!saved[i])}catch(e){}function updateChecks(){let n=checks.filter(c=>c.checked).length;document.getElementById('progressText').textContent=n+' / '+checks.length+' wykonane';document.getElementById('progressBar').style.width=(n/checks.length*100)+'%';try{localStorage.setItem(key,JSON.stringify(checks.map(c=>c.checked)))}catch(e){}}checks.forEach(c=>c.addEventListener('change',updateChecks));document.getElementById('clearChecks').addEventListener('click',()=>{checks.forEach(c=>c.checked=false);updateChecks()});updateChecks();
+})();
+</script>
+</body></html>

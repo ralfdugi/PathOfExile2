@@ -1,0 +1,167 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRoute(r) {
+      return r is string && r in ['lightning', 'cold', 'fire'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedBuild(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'route', 'level', 'skillId', 'estimatedDps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'route', 'level', 'skillId', 'notes',
+          'spellLevels', 'spellDamagePct', 'castSpeedPct', 'critChancePct', 'penetrationPct',
+          'estimatedDps', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidRoute(data.route)
+        && data.level is int && data.level >= 1 && data.level <= 100
+        && data.skillId is string && data.skillId.size() >= 1 && data.skillId.size() <= 48 && data.skillId.matches('^[a-z0-9\\-]+$')
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 600))
+        && (!('spellLevels' in data) || (data.spellLevels is int && data.spellLevels >= 0 && data.spellLevels <= 20))
+        && (!('spellDamagePct' in data) || (data.spellDamagePct is number && data.spellDamagePct >= 0 && data.spellDamagePct <= 2000))
+        && (!('castSpeedPct' in data) || (data.castSpeedPct is number && data.castSpeedPct >= 0 && data.castSpeedPct <= 500))
+        && (!('critChancePct' in data) || (data.critChancePct is number && data.critChancePct >= 0 && data.critChancePct <= 100))
+        && (!('penetrationPct' in data) || (data.penetrationPct is number && data.penetrationPct >= 0 && data.penetrationPct <= 150))
+        && data.estimatedDps is number && data.estimatedDps >= 0 && data.estimatedDps <= 50000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll(['ownerId', 'activeRoute', 'currentLevel', 'checkedIds', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'activeRoute', 'currentLevel', 'checkedIds', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isValidRoute(data.activeRoute)
+        && data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 100
+        && data.checkedIds is list && data.checkedIds.size() <= 24
+        && (data.checkedIds.size() == 0 || (data.checkedIds[0] is string && data.checkedIds[0].size() <= 64))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDpsBenchmark(data, userId) {
+      return data.keys().hasAll(['ownerId', 'label', 'route', 'skillName', 'dps', 'avgHit', 'castsPerSec', 'effectiveCrit', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'label', 'route', 'skillName', 'dps', 'avgHit', 'castsPerSec', 'effectiveCrit', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && isValidRoute(data.route)
+        && data.skillName is string && data.skillName.size() >= 1 && data.skillName.size() <= 48
+        && data.dps is number && data.dps >= 0 && data.dps <= 50000000
+        && data.avgHit is number && data.avgHit >= 0 && data.avgHit <= 20000000
+        && data.castsPerSec is number && data.castsPerSec >= 0 && data.castsPerSec <= 50
+        && data.effectiveCrit is number && data.effectiveCrit >= 0 && data.effectiveCrit <= 100
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /builds/{buildId} {
+        allow get: if isValidId(userId) && isValidId(buildId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(buildId)
+          && isVerifiedOwner(userId)
+          && isValidSavedBuild(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(buildId)
+          && isVerifiedOwner(userId)
+          && isValidSavedBuild(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'route', 'level', 'skillId', 'notes',
+            'spellLevels', 'spellDamagePct', 'castSpeedPct', 'critChancePct', 'penetrationPct',
+            'estimatedDps', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(buildId) && isVerifiedOwner(userId);
+      }
+
+      match /progress/{progressId} {
+        allow get: if isValidId(userId) && isValidId(progressId) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(progressId)
+          && isVerifiedOwner(userId)
+          && isValidUserProgress(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(progressId)
+          && isVerifiedOwner(userId)
+          && isValidUserProgress(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['activeRoute', 'currentLevel', 'checkedIds', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(progressId) && isVerifiedOwner(userId);
+      }
+
+      match /dpsLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isVerifiedOwner(userId)
+          && isValidDpsBenchmark(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}
