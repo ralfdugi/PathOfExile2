@@ -46,7 +46,17 @@ export type PoE2IconKind =
   | 'movement-speed'
   | 'mana'
   | 'resistance'
-  | 'penetration';
+  | 'penetration'
+  | 'support-gem'
+  | 'meta-skill'
+  | 'infusion-cold'
+  | 'infusion-lightning'
+  | 'infusion-fire'
+  | 'ailment'
+  | 'uncut-gem'
+  | 'flask'
+  | 'wand'
+  | 'gem-level';
 
 interface IconProps {
   kind: PoE2IconKind;
@@ -405,6 +415,79 @@ export const PoE2EntityIcon: React.FC<IconProps> = ({
           <circle cx="12" cy="12" r="8.5" fill="#181f2e" stroke={kind === 'penetration' ? '#ee8450' : '#7ec296'} strokeWidth="1.2" />
           <circle cx="12" cy="12" r="4" fill="none" stroke={kind === 'penetration' ? '#f7b089' : '#a8e6be'} strokeWidth="1.2" />
           <circle cx="12" cy="12" r="1.5" fill={kind === 'penetration' ? '#ee8450' : '#7ec296'} />
+        </svg>
+      );
+
+    case 'support-gem':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" fill="#141e33" stroke="#7ad4ea" strokeWidth="1.2" />
+          <polygon points="12,5 17.5,12 12,19 6.5,12" fill="#2c6fa8" stroke="#c7ebff" strokeWidth="0.9" className={anim('poe-glint')} />
+          <circle cx="12" cy="12" r="2" fill="#eef9ff" />
+        </svg>
+      );
+
+    case 'meta-skill':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" fill="#1b142c" stroke="#c78ef5" strokeWidth="1.3" />
+          <circle cx="12" cy="12" r="5" fill="none" stroke="#6ec4f2" strokeWidth="1.2" strokeDasharray="3 2" className={anim('poe-spin-slow')} />
+          <path d="M12.5 6.5L8.5 13h3.2L11 17.5l4.5-6.5h-3z" fill="#e8d474" className={anim('poe-pulse')} />
+        </svg>
+      );
+
+    case 'infusion-cold':
+    case 'infusion-lightning':
+    case 'infusion-fire': {
+      const iCol = kind === 'infusion-cold' ? '#7ad4ea' : kind === 'infusion-fire' ? '#ee8450' : '#e8d474';
+      const iBg = kind === 'infusion-cold' ? '#0f2030' : kind === 'infusion-fire' ? '#28140d' : '#24200e';
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" fill={iBg} stroke={iCol} strokeWidth="1.2" />
+          <path d="M12 5c2.8 3.2 4.6 5.8 4.6 8.6a4.6 4.6 0 01-9.2 0c0-2.8 1.8-5.4 4.6-8.6z" fill={iCol} opacity="0.88" className={anim('poe-pulse')} />
+          <circle cx="12" cy="13.5" r="2" fill="#ffffff" opacity="0.85" />
+        </svg>
+      );
+    }
+
+    case 'ailment':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" fill="#1d1528" stroke="#e87979" strokeWidth="1.2" />
+          <path d="M12 4.5l1.8 4.4 4.7.3-3.6 3 1.1 4.6L12 14.3 8 16.8l1.1-4.6-3.6-3 4.7-.3z" fill="#f0a870" stroke="#ffe0a8" strokeWidth="0.6" className={anim('poe-flicker')} />
+        </svg>
+      );
+
+    case 'uncut-gem':
+      return (
+        <svg {...common}>
+          <polygon points="12,3 18.5,7.5 17,17 12,21 7,17 5.5,7.5" fill="#1f2536" stroke="#e8d474" strokeWidth="1.2" />
+          <polygon points="12,5.5 15.5,9 14,15.5 12,18 10,15.5 8.5,9" fill="#9ec8ff" opacity="0.7" className={anim('poe-glint')} />
+        </svg>
+      );
+
+    case 'flask':
+      return (
+        <svg {...common}>
+          <path d="M10 4h4v3.5l4.2 7.2A3 3 0 0115.6 19H8.4a3 3 0 01-2.6-4.3L10 7.5z" fill="#1c273b" stroke="#d9b468" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M7.8 14.5h8.4l-.8 3a1.5 1.5 0 01-1.4 1h-4a1.5 1.5 0 01-1.4-1z" fill="#6ec4f2" className={anim('poe-pulse')} />
+          <rect x="9" y="2.8" width="6" height="1.8" rx="0.8" fill="#d9b468" />
+        </svg>
+      );
+
+    case 'wand':
+      return (
+        <svg {...common}>
+          <path d="M5.5 19L15 9.5" stroke="#c8b99c" strokeWidth="2.1" strokeLinecap="round" />
+          <polygon points="16.5,4.5 18,7 20.5,8.5 18,10 16.5,12.5 15,10 12.5,8.5 15,7" fill="#7ad4ea" className={anim('poe-glint')} />
+        </svg>
+      );
+
+    case 'gem-level':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" fill="#231f10" stroke="#e8d474" strokeWidth="1.2" />
+          <path d="M12 6.5v11M6.5 12h11" stroke="#f7e78b" strokeWidth="2.1" strokeLinecap="round" className={anim('poe-pulse')} />
         </svg>
       );
 

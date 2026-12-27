@@ -12,6 +12,7 @@ import {
 import type { BuildRoute, DpsResult, GearAndPassiveState } from '../lib/poe2Math';
 import { SEARCH_CORPUS, type SearchCorpusDoc } from '../data/poe2Data';
 import { PoE2EntityIcon } from './PoE2Icons';
+import { RichPoEText } from './EntityInspector';
 
 interface Props {
   route: BuildRoute;
@@ -293,10 +294,10 @@ export const AILabSection: React.FC<Props> = ({
   ];
 
   const slotNames: Record<string, string> = {
-    staff_weapon: 'Kostur główny (+poziomy zaklęć i Spell Damage)',
-    chest_helmet_es: 'Napierśnik / Hełm (wyższa baza Energy Shield)',
-    rings_belt_res: 'Pierścienie / Pas (uzupełnij odporności do 75%)',
-    boots_movement: 'Buty (Movement Speed i obrona)',
+    staff_weapon: 'Staff (+Level of all Spell Skills & Spell Damage)',
+    chest_helmet_es: 'Body Armour / Helmet (Energy Shield)',
+    rings_belt_res: 'Rings / Belt (Resistances to 75%)',
+    boots_movement: 'Boots (Movement Speed & Energy Shield)',
   };
 
   return (
@@ -484,8 +485,8 @@ export const AILabSection: React.FC<Props> = ({
                       </>
                     )}
                   </div>
-                  <div className="font-medium text-[#eef2f9]">{r.title}</div>
-                  <p className="text-xs text-[#90a1c4] max-w-2xl">{r.text}</p>
+                  <div className="font-medium text-[#eef2f9]"><RichPoEText text={r.title} /></div>
+                  <p className="text-xs text-[#90a1c4] max-w-2xl"><RichPoEText text={r.text} /></p>
                 </div>
                 <button
                   type="button"
@@ -612,7 +613,7 @@ export const AILabSection: React.FC<Props> = ({
               <div className="bg-[#141d31] border border-[#1f2c45] rounded-xl p-4 space-y-2">
                 <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
                   <PoE2EntityIcon kind="chaos-inoculation" size={16} />
-                  <span>Gotowość pod Chaos Inoculation</span>
+                  <RichPoEText text="Gotowość pod Chaos Inoculation" />
                 </div>
                 <div className="font-mono-num text-2xl font-semibold text-[#eef2f9]">
                   {decisionData.ci_ready ? `${Math.round(decisionData.ci_ready.noul * 100)}%` : '—'}
@@ -628,7 +629,7 @@ export const AILabSection: React.FC<Props> = ({
                 </div>
                 <div className="text-sm font-semibold text-[#6ec4f2]">
                   {decisionData.priority_slot
-                    ? slotNames[decisionData.priority_slot.choice] || decisionData.priority_slot.choice
+                    ? <RichPoEText text={slotNames[decisionData.priority_slot.choice] || decisionData.priority_slot.choice} />
                     : '—'}
                 </div>
                 <div className="text-xs text-[#90a1c4]">

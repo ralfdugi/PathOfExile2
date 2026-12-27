@@ -1,5 +1,6 @@
 import { ASSET_IMAGES } from './poe2Data.ts';
 import type { PoE2IconKind } from '../components/PoE2Icons';
+import { EXTRA_ENCYCLOPEDIA_ENTRIES } from './poe2ExtraEntries.ts';
 
 export interface EntityStat {
   label: string;
@@ -23,7 +24,7 @@ export interface EncyclopediaEntry {
   arenaSkillId?: string;
 }
 
-export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
+const CORE_ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   // ---- SKILLS (PoE2DB-grounded summaries) ----
   {
     id: 'frost-bomb',
@@ -374,9 +375,16 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'runy',
-    name: 'Runy',
+    name: 'Runes',
     plName: 'Runy żywiołów i żelaza',
-    aliases: ['Greater runy', 'Runy', 'Lesser Iron', 'Desert', 'Glacial', 'Storm Rune', 'Iron Rune'],
+    aliases: [
+      'Greater Runes', 'Greater runy', 'Runes', 'Runy', 'runy',
+      'Lesser Iron / Desert / Glacial / Storm Rune',
+      'Greater Iron / Desert / Glacial / Storm Rune',
+      'Perfect Iron / Desert / Glacial / Storm Rune',
+      'Lesser Iron', 'Greater Iron', 'Perfect Iron',
+      'Desert Rune', 'Glacial Rune', 'Storm Rune', 'Iron Rune',
+    ],
     category: 'currency',
     categoryLabel: 'Gniazda sprzętu · Runy',
     iconKind: 'rune',
@@ -412,9 +420,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   // ---- EQUIPMENT SLOTS & KEY BASES ----
   {
     id: 'kostur',
-    name: 'Kostur (Staff)',
-    plName: 'Broń główna dwuręczna',
-    aliases: ['Druidic Staff', 'Pyrophyte Staff', 'Roaring Staff', 'Ravenous Staff', 'Permafrost Staff'],
+    name: 'Staff',
+    plName: 'Kostur (Broń główna dwuręczna)',
+    aliases: ['Broń główna (Kostur)', 'Kostur', 'kosturu', 'kosturem', 'Druidic Staff', 'Pyrophyte Staff', 'Roaring Staff', 'Ravenous Staff', 'Permafrost Staff', 'Staff'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Broń główna',
     iconKind: 'staff',
@@ -431,7 +439,7 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   {
     id: 'chiming-staff',
     name: 'Chiming Staff',
-    plName: 'Kostur Zestawu II (Buff)',
+    plName: 'Dźwięczący kostur (Zestaw II — Buff)',
     aliases: ['Chiming Staff'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Weapon Set II',
@@ -448,9 +456,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'helm-tiara',
-    name: 'Hełm / Tiara',
-    plName: 'Głowa (Energy Shield)',
-    aliases: ['Wicker Tiara', 'Chain Tiara', 'Desert Circlet', 'Skycrown Tiara', 'Kamasan Tiara', 'Ancestral Tiara'],
+    name: 'Helmet / Tiara',
+    plName: 'Hełm / Tiara (Energy Shield)',
+    aliases: ['Hełm', 'Helmet', 'Wicker Tiara', 'Chain Tiara', 'Desert Circlet', 'Skycrown Tiara', 'Kamasan Tiara', 'Ancestral Tiara'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Hełm',
     iconKind: 'helm',
@@ -466,9 +474,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'chest-robe',
-    name: 'Napierśnik / Szata',
-    plName: 'Pancerz główny (ES + Spirit)',
-    aliases: ["Hexer's Robe", 'Hexer’s Robe', 'Keth Raiment', 'Luxurious Robe', 'Vile Robe', 'Sacramental Robe', 'Feathered Raiment'],
+    name: 'Body Armour / Robe',
+    plName: 'Napierśnik / Szata (ES + Spirit)',
+    aliases: ['Napierśnik', 'Body Armour', 'Robe', "Hexer's Robe", 'Hexer’s Robe', 'Keth Raiment', 'Luxurious Robe', 'Vile Robe', 'Sacramental Robe', 'Feathered Raiment'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Napierśnik',
     iconKind: 'chest',
@@ -484,9 +492,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'buty',
-    name: 'Buty',
-    plName: 'Szybkość ruchu i obrona',
-    aliases: ['Movement Speed', 'Buty'],
+    name: 'Boots',
+    plName: 'Buty (Szybkość ruchu i obrona)',
+    aliases: ['Boots', 'Buty', 'butów'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Buty',
     iconKind: 'boots',
@@ -502,9 +510,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'rekawice',
-    name: 'Rękawice',
-    plName: 'Defensywa i Cast Speed',
-    aliases: ['Rękawice'],
+    name: 'Gloves',
+    plName: 'Rękawice (Defensywa i Cast Speed)',
+    aliases: ['Gloves', 'Rękawice'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Rękawice',
     iconKind: 'gloves',
@@ -517,7 +525,7 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   {
     id: 'amulet',
     name: 'Amulet',
-    plName: 'Silny slot skalowania DPS',
+    plName: 'Amulet (Silny slot skalowania DPS)',
     aliases: ['Amulet'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Biżuteria',
@@ -530,9 +538,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'pierscienie',
-    name: 'Pierścienie',
-    plName: 'Łatanie odporności i mana',
-    aliases: ['Pierścienie', 'Call of the Brotherhood'],
+    name: 'Rings',
+    plName: 'Pierścienie (Odporności i mana)',
+    aliases: ['Rings', 'Ring', 'Pierścienie'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Biżuteria',
     iconKind: 'ring',
@@ -544,9 +552,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'pas',
-    name: 'Pas',
-    plName: 'Stabilizacja defensywy',
-    aliases: ['Pas'],
+    name: 'Belt',
+    plName: 'Pas (Stabilizacja defensywy)',
+    aliases: ['Belt', 'Pas'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Pas',
     iconKind: 'belt',
@@ -558,9 +566,9 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
   {
     id: 'fokus',
-    name: 'Fokus / Off-hand',
-    plName: 'Alternatywa do kosturu',
-    aliases: ['Fokus'],
+    name: 'Focus / Off-hand',
+    plName: 'Fokus / Off-hand (Alternatywa do kosturu)',
+    aliases: ['Focus / Off-hand', 'Fokus / Off-hand', 'Focus', 'Fokus'],
     category: 'item',
     categoryLabel: 'Ekwipunek · Off-hand',
     iconKind: 'focus',
@@ -665,7 +673,7 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
     id: 'energy-shield',
     name: 'Energy Shield',
     plName: 'Tarcza energetyczna (ES)',
-    aliases: ['Energy Shield'],
+    aliases: ['Energy Shield', 'ES'],
     category: 'stat',
     categoryLabel: 'Statystyka obronna',
     iconKind: 'energy-shield',
@@ -747,6 +755,11 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   },
 ];
 
+export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
+  ...CORE_ENCYCLOPEDIA_ENTRIES,
+  ...EXTRA_ENCYCLOPEDIA_ENTRIES,
+];
+
 // Fast alias -> entry lookup sorted longest-first to avoid partial matches
 const ALIAS_MAP = new Map<string, EncyclopediaEntry>();
 const ALL_ALIASES: string[] = [];
@@ -772,6 +785,27 @@ export const ENTITY_TOKEN_REGEX = new RegExp(
   `(?<![\\p{L}\\p{N}])(${ALL_ALIASES.map(escapeRegex).join('|')})(?![\\p{L}\\p{N}])`,
   'giu'
 );
+
+export const POLISH_LABEL_TOKENS = new Set([
+  'kostur', 'kosturu', 'kosturem', 'broń główna (kostur)', 'hełm', 'napierśnik',
+  'buty', 'butów', 'rękawice', 'pierścienie', 'pas', 'fokus', 'różdżka', 'różdżką',
+  'runy', 'greater runy', 'życie', 'życia', 'odporności', 'infuzje', 'infuzji',
+  'charmy', 'charmów', 'ruch na butach', '+poziomy zaklęć', '+poziomami spell skills',
+  '+poziomami zaklęć', '+poziomami',
+]);
+
+/** Returns the English display label for any matched token (keeps exact English bases/tiers like "Rapid Casting I" or "Druidic Staff"). */
+export function getEnglishDisplayLabel(matched: string, entry: EncyclopediaEntry): string {
+  const trimmed = matched.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === 'greater runy') return 'Greater Runes';
+  if (lower === 'es') return 'Energy Shield';
+  if (lower === 'coea') return 'Cast on Elemental Ailment';
+  if (lower === 'all res') return 'All Resistances';
+  if (lower === '75% res') return '75% Resistances';
+  if (POLISH_LABEL_TOKENS.has(lower)) return entry.name;
+  return trimmed;
+}
 
 export function findEncyclopediaEntry(query: string): EncyclopediaEntry | undefined {
   return ALIAS_MAP.get(query.trim().toLowerCase());

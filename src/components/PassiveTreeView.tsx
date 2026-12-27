@@ -88,9 +88,10 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
     oy: 0,
   });
 
-  const { openEntry } = useEntityInspector();
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const selected =
     PASSIVE_TREE_NODES.find((n) => n.id === selectedId) ?? PASSIVE_TREE_NODES[0];
+  const selectedEntry = findEncyclopediaEntry(selected.name);
 
   const getColor = (node: PassiveNodeItem) => {
     if (node.id === 'chaos-inoculation') return '#c78ef5';
@@ -302,8 +303,17 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                 const ly = a.labelPos === 'top' ? a.y - r - 12 : a.labelPos === 'bottom' ? a.y + r + 19 : a.y + 4;
                 const anchor = a.labelPos === 'right' ? 'start' : 'middle';
                 const dimmed = isNodeDimmed(a.branch);
+                const anchorEntry = findEncyclopediaEntry(a.name);
                 return (
-                  <g key={a.id} opacity={dimmed ? 0.35 : 1}>
+                  <g
+                    key={a.id}
+                    opacity={dimmed ? 0.35 : 1}
+                    className={anchorEntry ? 'cursor-pointer' : undefined}
+                    onClick={anchorEntry ? () => openEntry(anchorEntry) : undefined}
+                    onMouseEnter={anchorEntry ? (e) => showTooltip(anchorEntry, e.clientX, e.clientY, a.name) : undefined}
+                    onMouseMove={anchorEntry ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+                    onMouseLeave={anchorEntry ? hideTooltip : undefined}
+                  >
                     <circle
                       cx={a.x}
                       cy={a.y}
@@ -359,15 +369,24 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                   lay.labelPos === 'left' ? 'end' : lay.labelPos === 'right' ? 'start' : 'middle';
                 const dimmed = isNodeDimmed(lay.branch);
 
+                const nodeEntry = findEncyclopediaEntry(node.name);
                 return (
                   <g
                     key={node.id}
                     opacity={dimmed ? 0.3 : 1}
                     onClick={() => setSelectedId(node.id)}
+                    onMouseEnter={nodeEntry ? (e) => showTooltip(nodeEntry, e.clientX, e.clientY, node.name) : undefined}
+                    onMouseMove={nodeEntry ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+                    onMouseLeave={nodeEntry ? hideTooltip : undefined}
+                    onFocus={nodeEntry ? (e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      showTooltip(nodeEntry, rect.left + rect.width / 2, rect.top, node.name);
+                    } : undefined}
+                    onBlur={nodeEntry ? hideTooltip : undefined}
                     className="cursor-pointer"
                     role="button"
                     tabIndex={0}
-                    aria-label={`${node.name} — ${node.stage}`}
+                    aria-label={`${node.name}${nodeEntry ? ` (${nodeEntry.plName})` : ''} — ${node.stage}`}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -438,7 +457,16 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-num text-[#6ec4f2]">{selected.points} pkt</span>
                 </div>
-                <h3 className="font-display text-xl text-[#eef2f9] leading-tight">{selected.name}</h3>
+                <h3 className="font-display text-xl text-[#eef2f9] leading-tight">
+                  <span className="text-[10px] font-mono-num uppercase text-[#e8d474] mr-1.5 align-middle">EN</span>
+                  {selected.name}
+                </h3>
+                {selectedEntry && (
+                  <div className="text-xs text-[#9ddbff] mt-0.5">
+                    <span className="text-[10px] font-mono-num uppercase text-[#6ec4f2] mr-1.5">PL</span>
+                    {selectedEntry.plName}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -461,10 +489,10 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
           </div>
 
           <div className="space-y-2.5">
-            {findEncyclopediaEntry(selected.name) && (
+            {selectedEntry && (
               <button
                 type="button"
-                onClick={() => openEntry(selected.name)}
+                onClick={() => openEntry(selectedEntry)}
                 className="w-full px-4 py-2 text-xs font-medium border border-[#2c3f63] text-[#eef2f9] rounded-lg hover:border-[#6ec4f2] transition-colors cursor-pointer"
               >
                 Pokaż pełny opis i statystyki (PoE2DB)
@@ -495,19 +523,32 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             </tr>
           </thead>
           <tbody className="divide-y divide-[#1a253d]">
-            {PASSIVE_TREE_NODES.map((n) => (
+            {PASSIVE_TREE_NODES.map((n) => {
+              const entry = findEncyclopediaEntry(n.name);
+              return (
               <tr
                 key={n.id}
                 onClick={() => setSelectedId(n.id)}
+                onMouseEnter={entry ? (e) => showTooltip(entry, e.clientX, e.clientY, n.name) : undefined}
+                onMouseMove={entry ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+                onMouseLeave={entry ? hideTooltip : undefined}
                 className={`cursor-pointer transition-colors hover:bg-[#141d31] ${
                   selected.id === n.id ? 'bg-[#17223a]' : ''
                 }`}
               >
                 <td className="py-3 px-4 font-medium text-[#eef2f9]">
-                  <span className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (entry) openEntry(entry);
+                      else setSelectedId(n.id);
+                    }}
+                    className="inline-flex items-center gap-2 text-left hover:text-[#9ddbff] cursor-pointer"
+                  >
                     <PoE2EntityIcon kind={getNodeIcon(n)} size={18} />
-                    {n.name}
-                  </span>
+                    <span className="underline decoration-[#6ec4f2]/45 underline-offset-2">{n.name}</span>
+                  </button>
                 </td>
                 <td className="py-3 px-4 text-[#90a1c4]">{n.stage}</td>
                 <td className="py-3 px-4 text-right font-mono-num text-[#e8d474]">{n.points}</td>
@@ -515,7 +556,8 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                   <RichPoEText text={n.effect} />
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

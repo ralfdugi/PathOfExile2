@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Arena3DCanvas, type Arena3DHandle } from './Arena3DCanvas';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { ASSET_IMAGES } from '../data/poe2Data';
 import {
   calculatePoE2Dps,
@@ -51,6 +52,7 @@ export const Arena3DSection: React.FC<Props> = ({
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [benchLabel, setBenchLabel] = useState('');
 
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const result = useMemo(() => calculatePoE2Dps(skillId, gearState), [skillId, gearState]);
   const activeSkill = SIM_SKILLS.find((s) => s.id === skillId) ?? SIM_SKILLS[0];
   const deltaPct = baselineDps !== null ? computeStatDeltaPct(baselineDps, result.totalDps) : null;
@@ -240,6 +242,11 @@ export const Arena3DSection: React.FC<Props> = ({
                     key={sk.id}
                     type="button"
                     onClick={() => onChangeSkill(sk.id)}
+                    onMouseEnter={(e) => showTooltip(sk.name, e.clientX, e.clientY, sk.name)}
+                    onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                    onMouseLeave={hideTooltip}
+                    onDoubleClick={() => openEntry(sk.name)}
+                    aria-label={`${sk.name} (${sk.plName})`}
                     className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                       sk.id === skillId
                         ? 'bg-[#6ec4f2] text-[#090d16]'
@@ -328,10 +335,15 @@ export const Arena3DSection: React.FC<Props> = ({
             Śr. hit {result.avgHitAfterCrit.toLocaleString('pl-PL')}
           </div>
         </div>
-        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+        <div
+          className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4"
+          onMouseEnter={(e) => showTooltip('Orb of Storms', e.clientX, e.clientY)}
+          onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+          onMouseLeave={hideTooltip}
+        >
           <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="orb-of-storms" size={15} />
-            <span>Bonus Orb of Storms</span>
+            <RichPoEText text="Bonus Orb of Storms" />
           </div>
           <div className="font-mono-num text-xl font-semibold text-[#99ccff] mt-1">
             +{result.orbBonusDps.toLocaleString('pl-PL')}
@@ -349,19 +361,24 @@ export const Arena3DSection: React.FC<Props> = ({
             {result.manaPerSec}
           </div>
           <div className="text-xs text-[#7c8eb3] mt-1">
-            {result.manaSustainWarning ? 'Wysokie zużycie — rozważ Open Mind' : 'Stabilne utrzymanie many'}
+            {result.manaSustainWarning ? <RichPoEText text="Wysokie zużycie — rozważ Open Mind" /> : 'Stabilne utrzymanie many'}
           </div>
         </div>
-        <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4">
+        <div
+          className="bg-[#101727] border border-[#1f2c45] rounded-xl p-4"
+          onMouseEnter={(e) => showTooltip(result.ciReady ? 'Chaos Inoculation' : 'Energy Shield', e.clientX, e.clientY)}
+          onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+          onMouseLeave={hideTooltip}
+        >
           <div className="text-xs text-[#90a1c4] flex items-center gap-1.5">
             <PoE2EntityIcon kind="energy-shield" size={15} />
-            <span>Pula przeżywalności (Life + ES)</span>
+            <RichPoEText text="Pula przeżywalności (Life + ES)" />
           </div>
           <div className="font-mono-num text-xl font-semibold text-[#eef2f9] mt-1">
             {result.effectiveHpPool.toLocaleString('pl-PL')}
           </div>
           <div className={`text-xs mt-1 ${result.ciReady ? 'text-[#7ec296]' : 'text-[#90a1c4]'}`}>
-            {result.ciReady ? 'Gotowe pod Chaos Inoculation' : `Brak do 75% Res: ${result.resCapMissing}%`}
+            {result.ciReady ? <RichPoEText text="Gotowe pod Chaos Inoculation" /> : `Brak do 75% Res: ${result.resCapMissing}%`}
           </div>
         </div>
       </div>
@@ -453,18 +470,21 @@ export const Arena3DSection: React.FC<Props> = ({
             <div className="text-xs font-medium text-[#6ec4f2]">Aktywne efekty i synergie w walce</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               {[
-                { key: 'hasFlameWall', label: 'Flame Wall (dodaje obrażenia ognia)', icon: 'flame-wall' as PoE2IconKind },
-                { key: 'hasOrbOfStorms', label: 'Orb of Storms (dodatkowe pioruny)', icon: 'orb-of-storms' as PoE2IconKind },
-                { key: 'hasFrostBombExposure', label: 'Frost Bomb Exposure (-20% Res)', icon: 'frost-bomb' as PoE2IconKind },
-                { key: 'hasElementalWeakness', label: 'Elemental Weakness (-24% Res)', icon: 'elemental-weakness' as PoE2IconKind },
-                { key: 'hasEmpoweringInfusion', label: 'Empowering Infusions (+35% / More)', icon: 'passive-fire' as PoE2IconKind },
-                { key: 'hasSigilOfPower', label: 'Sigil of Power (Set II, +40%)', icon: 'sigil-of-power' as PoE2IconKind },
-                { key: 'hasStormbreaker', label: 'Stormbreaker (+24% More)', icon: 'passive-lightning' as PoE2IconKind },
+                { key: 'hasFlameWall', entity: 'Flame Wall', label: 'Flame Wall (dodaje obrażenia ognia)', icon: 'flame-wall' as PoE2IconKind },
+                { key: 'hasOrbOfStorms', entity: 'Orb of Storms', label: 'Orb of Storms (dodatkowe pioruny)', icon: 'orb-of-storms' as PoE2IconKind },
+                { key: 'hasFrostBombExposure', entity: 'Frost Bomb', label: 'Frost Bomb Exposure (-20% Res)', icon: 'frost-bomb' as PoE2IconKind },
+                { key: 'hasElementalWeakness', entity: 'Elemental Weakness', label: 'Elemental Weakness (-24% Res)', icon: 'elemental-weakness' as PoE2IconKind },
+                { key: 'hasEmpoweringInfusion', entity: 'Empowering Infusions', label: 'Empowering Infusions (+35% / More)', icon: 'passive-fire' as PoE2IconKind },
+                { key: 'hasSigilOfPower', entity: 'Sigil of Power', label: 'Sigil of Power (Set II, +40%)', icon: 'sigil-of-power' as PoE2IconKind },
+                { key: 'hasStormbreaker', entity: 'Stormbreaker', label: 'Stormbreaker (+24% More)', icon: 'passive-lightning' as PoE2IconKind },
               ].map((item) => {
                 const k = item.key as keyof GearAndPassiveState;
                 return (
                   <label
                     key={item.key}
+                    onMouseEnter={(e) => showTooltip(item.entity, e.clientX, e.clientY)}
+                    onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                    onMouseLeave={hideTooltip}
                     className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg bg-[#141d31] border border-[#1f2c45] cursor-pointer hover:border-[#2c3f63]"
                   >
                     <input
@@ -473,7 +493,18 @@ export const Arena3DSection: React.FC<Props> = ({
                       onChange={(e) => updateField(k, e.target.checked as never)}
                       className="w-4 h-4 accent-[#6ec4f2] shrink-0"
                     />
-                    <PoE2EntityIcon kind={item.icon} size={18} />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openEntry(item.entity);
+                      }}
+                      title={`Pokaż opis: ${item.entity}`}
+                      className="shrink-0 cursor-pointer"
+                    >
+                      <PoE2EntityIcon kind={item.icon} size={18} />
+                    </button>
                     <span className="text-xs text-[#e6edf8]">{item.label}</span>
                   </label>
                 );

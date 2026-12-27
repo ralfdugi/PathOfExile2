@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ASSET_IMAGES } from '../data/poe2Data';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+import { findEncyclopediaEntry } from '../data/poe2Encyclopedia';
+import { useEntityInspector } from './EntityInspector';
 
 interface RadialNode {
   id: string;
@@ -93,7 +95,9 @@ export const RadialPoE2TreePreview: React.FC<{
   onSelectNode?: (name: string) => void;
 }> = ({ accentHex = '#d9b468', compact = false, onSelectNode }) => {
   const [selectedId, setSelectedId] = useState<string>('secrets-orb');
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const active = RADIAL_NODES.find((n) => n.id === selectedId) ?? RADIAL_NODES[0];
+  const activeEntry = findEncyclopediaEntry(active.name);
 
   const getCoords = (id: string) => RADIAL_NODES.find((n) => n.id === id)!;
 
@@ -214,6 +218,7 @@ export const RadialPoE2TreePreview: React.FC<{
                   ? 'start'
                   : 'middle';
 
+            const nodeEntry = findEncyclopediaEntry(node.name);
             return (
               <g
                 key={node.id}
@@ -222,6 +227,9 @@ export const RadialPoE2TreePreview: React.FC<{
                   setSelectedId(node.id);
                   if (onSelectNode) onSelectNode(node.name);
                 }}
+                onMouseEnter={nodeEntry ? (e) => showTooltip(nodeEntry, e.clientX, e.clientY, node.name) : undefined}
+                onMouseMove={nodeEntry ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+                onMouseLeave={nodeEntry ? hideTooltip : undefined}
               >
                 {isSel && (
                   <circle cx={node.x} cy={node.y} r={r + 8} fill="none" stroke={accentHex} strokeWidth="2" strokeOpacity="0.65" />
@@ -284,7 +292,19 @@ export const RadialPoE2TreePreview: React.FC<{
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-[#eef2f9] truncate">
-              {active.name}{' '}
+              <button
+                type="button"
+                onClick={() => activeEntry && openEntry(activeEntry)}
+                onMouseEnter={activeEntry ? (e) => showTooltip(activeEntry, e.clientX, e.clientY, active.name) : undefined}
+                onMouseMove={activeEntry ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+                onMouseLeave={activeEntry ? hideTooltip : undefined}
+                className={activeEntry ? 'hover:text-[#9ddbff] underline decoration-[#6ec4f2]/45 underline-offset-2 cursor-pointer' : ''}
+              >
+                {active.name}
+              </button>{' '}
+              {activeEntry && (
+                <span className="text-xs font-normal text-[#9ddbff]">({activeEntry.plName})</span>
+              )}{' '}
               {active.pts > 0 && (
                 <span className="text-xs font-mono-num font-normal" style={{ color: accentHex }}>
                   · {active.pts} pkt

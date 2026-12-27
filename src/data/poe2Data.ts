@@ -332,23 +332,23 @@ export function getLevelingStageForLevel(level: number): LevelingStage {
 }
 
 export const GEAR_SLOTS = [
-  { slot: 'Broń główna (Kostur)', priority: '+Level of all Spell Skills · +Lightning/Fire Levels · Spell Damage · Cast Speed · Extra Elemental · Mana Regen', note: 'Najważniejszy slot ofensywny w kampanii. Niebieski (Magic) z +poziomami bije słabego Rare.' },
+  { slot: 'Staff', priority: '+Level of all Spell Skills · +Lightning/Fire Levels · Spell Damage · Cast Speed · Extra Elemental · Mana Regen', note: 'Najważniejszy slot ofensywny w kampanii. Niebieski (Magic) z +poziomami bije słabego Rare.' },
   { slot: 'Weapon Set II (Chiming Staff)', priority: 'Sigil of Power · Exposure Effect · Curse Magnitude', note: 'Tani drugi kostur tylko pod buffy i klątwy na bossów.' },
-  { slot: 'Hełm', priority: 'Energy Shield · Life (przed CI) · Odporności · Atrybuty', note: 'Kluczowa baza ES w późnym endgame.' },
-  { slot: 'Napierśnik', priority: 'Wysoka Energy Shield · Spirit · Odporności · Life', note: 'Główny slot defensywny i źródło Spirit pod persistent skille.' },
-  { slot: 'Rękawice', priority: 'Energy Shield · Odporności · Life · Cast Speed', note: 'Cast Speed traktuj jako bonus, nie kosztem odporności.' },
-  { slot: 'Buty', priority: 'Movement Speed · Energy Shield · Odporności', note: 'Szybkość ruchu to bezwzględny priorytet podczas levelingu.' },
+  { slot: 'Helmet / Tiara', priority: 'Energy Shield · Life (przed CI) · Odporności · Atrybuty', note: 'Kluczowa baza ES w późnym endgame.' },
+  { slot: 'Body Armour / Robe', priority: 'Wysoka Energy Shield · Spirit · Odporności · Life', note: 'Główny slot defensywny i źródło Spirit pod persistent skille.' },
+  { slot: 'Gloves', priority: 'Energy Shield · Odporności · Life · Cast Speed', note: 'Cast Speed traktuj jako bonus, nie kosztem odporności.' },
+  { slot: 'Boots', priority: 'Movement Speed · Energy Shield · Odporności', note: 'Szybkość ruchu to bezwzględny priorytet podczas levelingu.' },
   { slot: 'Amulet', priority: '+Spell Levels · Cast Speed · Spirit · ES · Mana Regen', note: 'Jeden z najsilniejszych slotów skalujących DPS.' },
-  { slot: 'Pierścienie', priority: 'Odporności · Cast Speed · Lightning/Cold Damage · Mana', note: 'Uzupełniaj nimi braki do 75% odporności.' },
-  { slot: 'Pas', priority: 'Life · Odporności · Modyfikatory mikstur', note: 'Prosta stabilizacja defensywy.' },
-  { slot: 'Fokus / Off-hand', priority: '+Spell Levels · ES · Mana · Odporności', note: 'Stosuj w parze z różdżką i porównuj łączny wynik z kosturem.' },
+  { slot: 'Rings', priority: 'Odporności · Cast Speed · Lightning/Cold Damage · Mana', note: 'Uzupełniaj nimi braki do 75% odporności.' },
+  { slot: 'Belt', priority: 'Life · Odporności · Modyfikatory mikstur', note: 'Prosta stabilizacja defensywy.' },
+  { slot: 'Focus / Off-hand', priority: '+Spell Levels · ES · Mana · Odporności', note: 'Stosuj w parze z różdżką i porównuj łączny wynik z kosturem.' },
 ];
 
 export const GEAR_MILESTONES = [
   { stage: 'Poz. ~15', items: 'Rare Druidic Staff, Wicker Tiara, Hexer’s Robe', runes: 'Lesser Iron / Desert / Glacial / Storm Rune', goal: 'Poziomy zaklęć, Spell Damage, ruch na butach' },
-  { stage: 'Poz. ~30', items: 'Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff (Set II)', runes: 'Iron, Desert, Glacial Rune', goal: 'Skok DPS + utility na drugim zestawie' },
+  { stage: 'Poz. ~30', items: 'Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff (Set II)', runes: 'Iron Rune, Desert Rune, Glacial Rune', goal: 'Skok DPS + utility na drugim zestawie' },
   { stage: 'Poz. ~52', items: 'Rare Roaring Staff, Desert Circlet, Luxurious Robe', runes: 'Greater Iron / Desert / Glacial / Storm Rune', goal: 'Utrzymaj odporności i wysoką bazę ES' },
-  { stage: 'Poz. ~65', items: 'Rare Ravenous Staff, Skycrown Tiara, Vile Robe', runes: 'Greater runy, lepsze flaszki i charmy', goal: 'Przygotowanie do końca kampanii' },
+  { stage: 'Poz. ~65', items: 'Rare Ravenous Staff, Skycrown Tiara, Vile Robe', runes: 'Greater Runes, lepsze flaszki i charmy', goal: 'Przygotowanie do końca kampanii' },
   { stage: 'Poz. ~75–85', items: 'Rare Permafrost Staff, Ancestral Tiara, Feathered Raiment', runes: 'Perfect Iron / Desert / Glacial / Storm Rune', goal: 'Wysoka ES przed ewentualnym przejściem na CI' },
 ];
 
@@ -357,7 +357,7 @@ export const CURRENCIES = [
   { name: 'Orb of Augmentation', use: 'Dodaje mod do Magicznego', tip: 'Dobierz drugi mod do udanego magicznego kosturu.' },
   { name: 'Regal Orb', use: 'Magiczny → Rare', tip: 'Nie wydawaj na bazę ze słabym startowym modem.' },
   { name: 'Exalted Orb', use: 'Dodaje mod do Rare', tip: 'Zachowaj na wartościowy przedmiot endgame.' },
-  { name: 'Runy', use: 'Bonus w gnieździe sprzętu', tip: 'Dobieraj pod braki odporności lub obrażenia broni.' },
+  { name: 'Runes', use: 'Bonus w gnieździe sprzętu', tip: 'Dobieraj pod braki odporności lub obrażenia broni.' },
   { name: 'Lesser Jeweller’s Orb', use: 'Dodatkowe gniazdo Support', tip: 'Priorytet: Orb of Storms i główny skill.' },
 ];
 

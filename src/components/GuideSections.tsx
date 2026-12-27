@@ -21,29 +21,29 @@ import { RadialPoE2TreePreview } from './RadialPoE2TreePreview';
 import { SkillAnimationCanvas } from './SkillAnimationCanvas';
 
 const SLOT_ICON_MAP: Record<string, PoE2IconKind> = {
-  'Broń główna (Kostur)': 'staff',
+  Staff: 'staff',
   'Weapon Set II (Chiming Staff)': 'chiming-staff',
-  Hełm: 'helm',
-  Napierśnik: 'chest',
-  Rękawice: 'gloves',
-  Buty: 'boots',
+  'Helmet / Tiara': 'helm',
+  'Body Armour / Robe': 'chest',
+  Gloves: 'gloves',
+  Boots: 'boots',
   Amulet: 'amulet',
-  Pierścienie: 'ring',
-  Pas: 'belt',
-  'Fokus / Off-hand': 'focus',
+  Rings: 'ring',
+  Belt: 'belt',
+  'Focus / Off-hand': 'focus',
 };
 
 const SLOT_ENTITY_MAP: Record<string, string> = {
-  'Broń główna (Kostur)': 'Druidic Staff',
+  Staff: 'Staff',
   'Weapon Set II (Chiming Staff)': 'Chiming Staff',
-  Hełm: 'Ancestral Tiara',
-  Napierśnik: 'Feathered Raiment',
-  Rękawice: 'Rękawice',
-  Buty: 'Buty',
+  'Helmet / Tiara': 'Helmet / Tiara',
+  'Body Armour / Robe': 'Body Armour / Robe',
+  Gloves: 'Gloves',
+  Boots: 'Boots',
   Amulet: 'Amulet',
-  Pierścienie: 'Pierścienie',
-  Pas: 'Pas',
-  'Fokus / Off-hand': 'Fokus',
+  Rings: 'Rings',
+  Belt: 'Belt',
+  'Focus / Off-hand': 'Focus / Off-hand',
 };
 
 const CURRENCY_ICON_MAP: Record<string, PoE2IconKind> = {
@@ -51,7 +51,7 @@ const CURRENCY_ICON_MAP: Record<string, PoE2IconKind> = {
   'Orb of Augmentation': 'orb-augmentation',
   'Regal Orb': 'regal-orb',
   'Exalted Orb': 'exalted-orb',
-  Runy: 'rune',
+  Runes: 'rune',
   'Lesser Jeweller’s Orb': 'jewellers-orb',
 };
 
@@ -82,7 +82,7 @@ export const HomeSection: React.FC<{
   dpsResult?: DpsResult;
   gearState?: GearAndPassiveState;
 }> = ({ activeRoute, onSelectRoute, onGo, dpsResult, gearState }) => {
-  const { openEntry } = useEntityInspector();
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const liveDps = dpsResult ? dpsResult.totalDps.toLocaleString('pl-PL') : '1 536';
   const liveLevel = gearState ? gearState.characterLevel : 14;
   const esGoal = gearState && gearState.energyShield >= 3200 ? gearState.energyShield.toLocaleString('pl-PL') : '≥ 3 200';
@@ -123,7 +123,15 @@ export const HomeSection: React.FC<{
                   key={s.kind}
                   type="button"
                   onClick={() => openEntry(s.name)}
-                  title={`Podejrzyj animację i staty: ${s.name}`}
+                  onMouseEnter={(e) => showTooltip(s.name, e.clientX, e.clientY)}
+                  onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                  onMouseLeave={hideTooltip}
+                  onFocus={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    showTooltip(s.name, r.left + r.width / 2, r.top);
+                  }}
+                  onBlur={hideTooltip}
+                  aria-label={s.name}
                   className="p-1.5 rounded-lg bg-[#0d1424]/90 border border-[#2c3f63] hover:border-[#6ec4f2] transition-colors cursor-pointer"
                 >
                   <PoE2EntityIcon kind={s.kind} size={22} />
@@ -142,15 +150,18 @@ export const HomeSection: React.FC<{
 
         <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
           {[
-            { label: 'Szacowany DPS', value: liveDps, sub: `Poziom ${liveLevel} · na żywo`, icon: 'spell-damage' as PoE2IconKind, col: '#e8d474', action: () => onGo('arena') },
-            { label: 'Czas Frost Bomb', value: '0.80 s', sub: 'Exposure 30→50%', icon: 'frost-bomb' as PoE2IconKind, col: '#6ec4f2', action: () => openEntry('Frost Bomb') },
-            { label: 'Ember Fusillade', value: '0.40 s', sub: 'Szybki trigger Orb', icon: 'ember-fusillade' as PoE2IconKind, col: '#ee8450', action: () => openEntry('Ember Fusillade') },
-            { label: 'Cel pod CI', value: esGoal, sub: 'Energy Shield + 75 Res', icon: 'chaos-inoculation' as PoE2IconKind, col: '#c78ef5', action: () => onGo('tree') },
+            { label: 'Szacowany DPS', value: liveDps, sub: `Poziom ${liveLevel} · na żywo`, icon: 'spell-damage' as PoE2IconKind, col: '#e8d474', entity: undefined, action: () => onGo('arena') },
+            { label: 'Czas Frost Bomb', value: '0.80 s', sub: 'Exposure 30→50%', icon: 'frost-bomb' as PoE2IconKind, col: '#6ec4f2', entity: 'Frost Bomb', action: () => openEntry('Frost Bomb') },
+            { label: 'Ember Fusillade', value: '0.40 s', sub: 'Szybki trigger Orb', icon: 'ember-fusillade' as PoE2IconKind, col: '#ee8450', entity: 'Ember Fusillade', action: () => openEntry('Ember Fusillade') },
+            { label: 'Cel pod CI', value: esGoal, sub: 'Energy Shield + 75 Res', icon: 'chaos-inoculation' as PoE2IconKind, col: '#c78ef5', entity: 'Chaos Inoculation', action: () => onGo('tree') },
           ].map((k) => (
             <button
               key={k.label}
               type="button"
               onClick={k.action}
+              onMouseEnter={k.entity ? (e) => showTooltip(k.entity!, e.clientX, e.clientY) : undefined}
+              onMouseMove={k.entity ? (e) => moveTooltip(e.clientX, e.clientY) : undefined}
+              onMouseLeave={k.entity ? hideTooltip : undefined}
               className="text-left bg-[#101727] border border-[#1f2c45] hover:border-[#2c3f63] rounded-2xl p-4 flex flex-col justify-between transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
@@ -210,6 +221,14 @@ export const HomeSection: React.FC<{
                 key={c.name}
                 type="button"
                 onClick={() => openEntry(c.name)}
+                onMouseEnter={(e) => showTooltip(c.name, e.clientX, e.clientY)}
+                onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                onMouseLeave={hideTooltip}
+                onFocus={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  showTooltip(c.name, r.left + r.width / 2, r.top);
+                }}
+                onBlur={hideTooltip}
                 className="text-left bg-[#101727] border border-[#1f2c45] hover:border-[#6ec4f2] rounded-xl p-3 flex items-center gap-2.5 transition-colors cursor-pointer"
               >
                 <PoE2EntityIcon kind={CURRENCY_ICON_MAP[c.name] || 'regal-orb'} size={24} />
@@ -259,7 +278,9 @@ export const HomeSection: React.FC<{
                     <div className="text-[11px]" style={{ color: scene.accent }}>
                       {isActive ? 'Aktywna ścieżka' : 'Wariant żywiołu'}
                     </div>
-                    <div className="text-sm font-semibold text-[#eef2f9] truncate">{scene.title}</div>
+                    <div className="text-sm font-semibold text-[#eef2f9] truncate">
+                      <RichPoEText text={scene.title} />
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -389,7 +410,7 @@ export const LevelingPlannerSection: React.FC<{
   onSaveBuild: (name: string, notes: string) => Promise<void>;
 }> = ({ activeRoute, onSelectRoute, level, onChangeLevel, dpsResult, onSaveBuild }) => {
   const stage = getLevelingStageForLevel(level);
-  const { openEntry } = useEntityInspector();
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const [buildName, setBuildName] = useState('');
   const [notes, setNotes] = useState('');
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
@@ -516,23 +537,40 @@ export const LevelingPlannerSection: React.FC<{
           </div>
         </div>
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {BOSS_ROTATION.map((r) => (
-            <button
-              key={r.step}
-              type="button"
-              onClick={() => openEntry(BOSS_ENTITY_MAP[r.step] || 'Frost Bomb')}
-              className="text-left bg-[#141d31] border border-[#1f2c45] hover:border-[#6ec4f2] rounded-xl p-4 space-y-2 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="p-1.5 rounded-lg bg-[#090d16] border border-[#2c3f63]">
-                  <PoE2EntityIcon kind={BOSS_ICON_MAP[r.step] || 'spark'} size={24} />
+          {BOSS_ROTATION.map((r) => {
+            const bossEntity = BOSS_ENTITY_MAP[r.step] || 'Frost Bomb';
+            return (
+              <div
+                key={r.step}
+                role="button"
+                tabIndex={0}
+                onClick={() => openEntry(bossEntity)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEntry(bossEntity);
+                  }
+                }}
+                onMouseEnter={(e) => showTooltip(bossEntity, e.clientX, e.clientY)}
+                onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                onMouseLeave={hideTooltip}
+                className="text-left bg-[#141d31] border border-[#1f2c45] hover:border-[#6ec4f2] rounded-xl p-4 space-y-2 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="p-1.5 rounded-lg bg-[#090d16] border border-[#2c3f63]">
+                    <PoE2EntityIcon kind={BOSS_ICON_MAP[r.step] || 'spark'} size={24} />
+                  </div>
+                  <span className="font-mono-num text-xs text-[#6ec4f2]">Krok {r.step}</span>
                 </div>
-                <span className="font-mono-num text-xs text-[#6ec4f2]">Krok {r.step}</span>
+                <div className="font-medium text-sm text-[#eef2f9]">
+                  <RichPoEText text={r.title} />
+                </div>
+                <p className="text-xs text-[#90a1c4] leading-relaxed">
+                  <RichPoEText text={r.detail} />
+                </p>
               </div>
-              <div className="font-medium text-sm text-[#eef2f9]">{r.title}</div>
-              <p className="text-xs text-[#90a1c4] leading-relaxed">{r.detail}</p>
-            </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -573,7 +611,7 @@ export const LevelingPlannerSection: React.FC<{
 export const SkillsGearSection: React.FC = () => {
   const [elemFilter, setElemFilter] = useState<'all' | BuildRoute>('all');
   const [expanded, setExpanded] = useState<string>('frost-bomb');
-  const { openEntry } = useEntityInspector();
+  const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
 
   const filtered =
     elemFilter === 'all'
@@ -626,6 +664,9 @@ export const SkillsGearSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? '' : sk.id)}
+                  onMouseEnter={(e) => showTooltip(sk.name, e.clientX, e.clientY)}
+                  onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                  onMouseLeave={hideTooltip}
                   className="w-full p-4 flex items-center gap-4 text-left cursor-pointer hover:bg-[#141d31] transition-colors"
                 >
                   <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#1f2c45] shrink-0">
@@ -648,7 +689,7 @@ export const SkillsGearSection: React.FC = () => {
                       <span className="truncate">{sk.role}</span>
                     </div>
                     <h3 className="font-display text-lg text-[#eef2f9] truncate">
-                      {sk.name} — {sk.plName}
+                      {sk.name}
                     </h3>
                   </div>
                 </button>
@@ -718,7 +759,10 @@ export const SkillsGearSection: React.FC = () => {
               <div key={g.slot} className="py-3.5 flex items-start gap-3.5">
                 <button
                   type="button"
-                  onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Kostur (Staff)')}
+                  onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Staff')}
+                  onMouseEnter={(e) => showTooltip(SLOT_ENTITY_MAP[g.slot] || 'Staff', e.clientX, e.clientY)}
+                  onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                  onMouseLeave={hideTooltip}
                   aria-label={`Pokaż szczegóły: ${g.slot}`}
                   className="p-2 rounded-xl bg-[#141d31] border border-[#2c3f63] hover:border-[#6ec4f2] transition-colors shrink-0 cursor-pointer"
                 >
@@ -727,7 +771,10 @@ export const SkillsGearSection: React.FC = () => {
                 <div className="space-y-1 min-w-0 flex-1">
                   <button
                     type="button"
-                    onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Kostur (Staff)')}
+                    onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Staff')}
+                    onMouseEnter={(e) => showTooltip(SLOT_ENTITY_MAP[g.slot] || 'Staff', e.clientX, e.clientY)}
+                    onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+                    onMouseLeave={hideTooltip}
                     className="font-medium text-sm text-[#6ec4f2] hover:underline cursor-pointer text-left"
                   >
                     {g.slot}
@@ -825,10 +872,20 @@ export const SkillsGearSection: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {CURRENCIES.map((c) => (
-            <button
+            <div
               key={c.name}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => openEntry(c.name)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openEntry(c.name);
+                }
+              }}
+              onMouseEnter={(e) => showTooltip(c.name, e.clientX, e.clientY)}
+              onMouseMove={(e) => moveTooltip(e.clientX, e.clientY)}
+              onMouseLeave={hideTooltip}
               className="text-left bg-[#101727] border border-[#1f2c45] hover:border-[#6ec4f2] rounded-xl p-4 flex items-start gap-4 transition-colors cursor-pointer"
             >
               <div className="p-2.5 rounded-xl bg-[#141d31] border border-[#2c3f63] shrink-0">
@@ -837,9 +894,11 @@ export const SkillsGearSection: React.FC = () => {
               <div className="space-y-1 min-w-0">
                 <div className="text-xs text-[#90a1c4]">{c.use}</div>
                 <div className="font-display text-base text-[#eef2f9]">{c.name}</div>
-                <p className="text-xs text-[#cfd8eb] leading-relaxed">{c.tip}</p>
+                <p className="text-xs text-[#cfd8eb] leading-relaxed">
+                  <RichPoEText text={c.tip} />
+                </p>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>

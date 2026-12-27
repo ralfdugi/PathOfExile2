@@ -10,7 +10,13 @@ import {
   PASSIVE_TREE_NODES,
   SOURCES_LIST,
 } from '../data/poe2Data.ts';
-import { ENCYCLOPEDIA_ENTRIES } from '../data/poe2Encyclopedia.ts';
+import {
+  ENCYCLOPEDIA_ENTRIES,
+  ENTITY_TOKEN_REGEX,
+  POLISH_LABEL_TOKENS,
+  findEncyclopediaEntry,
+  getEnglishDisplayLabel,
+} from '../data/poe2Encyclopedia.ts';
 import { DEFAULT_GEAR_BY_STAGE, SIM_SKILLS, type BuildRoute } from './poe2Math.ts';
 
 export interface HtmlExportOptions {
@@ -30,16 +36,16 @@ const ROUTE_PL: Record<BuildRoute, string> = {
 };
 
 const SLOT_ICON_MAP: Record<string, { icon: string; entity: string }> = {
-  'Broń główna (Kostur)': { icon: 'staff', entity: 'Druidic Staff' },
+  Staff: { icon: 'staff', entity: 'Staff' },
   'Weapon Set II (Chiming Staff)': { icon: 'chiming-staff', entity: 'Chiming Staff' },
-  Hełm: { icon: 'helm', entity: 'Ancestral Tiara' },
-  Napierśnik: { icon: 'chest', entity: 'Feathered Raiment' },
-  Rękawice: { icon: 'gloves', entity: 'Rękawice' },
-  Buty: { icon: 'boots', entity: 'Buty' },
+  'Helmet / Tiara': { icon: 'helm', entity: 'Helmet / Tiara' },
+  'Body Armour / Robe': { icon: 'chest', entity: 'Body Armour / Robe' },
+  Gloves: { icon: 'gloves', entity: 'Gloves' },
+  Boots: { icon: 'boots', entity: 'Boots' },
   Amulet: { icon: 'amulet', entity: 'Amulet' },
-  Pierścienie: { icon: 'ring', entity: 'Pierścienie' },
-  Pas: { icon: 'belt', entity: 'Pas' },
-  'Fokus / Off-hand': { icon: 'focus', entity: 'Fokus' },
+  Rings: { icon: 'ring', entity: 'Rings' },
+  Belt: { icon: 'belt', entity: 'Belt' },
+  'Focus / Off-hand': { icon: 'focus', entity: 'Focus / Off-hand' },
 };
 
 const CURRENCY_ICON_MAP: Record<string, string> = {
@@ -47,7 +53,7 @@ const CURRENCY_ICON_MAP: Record<string, string> = {
   'Orb of Augmentation': 'orb-augmentation',
   'Regal Orb': 'regal-orb',
   'Exalted Orb': 'exalted-orb',
-  Runy: 'rune',
+  Runes: 'rune',
   'Lesser Jeweller’s Orb': 'jewellers-orb',
 };
 
@@ -100,6 +106,20 @@ const ICON_SVG_INNER: Record<string, string> = {
   'passive-fire': '<polygon points="12,3 20,12 12,21 4,12" fill="#101727" stroke="#ee8450" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#ee8450"/>',
   'passive-lightning': '<polygon points="12,3 20,12 12,21 4,12" fill="#101727" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/>',
   'passive-utility': '<polygon points="12,3 20,12 12,21 4,12" fill="#101727" stroke="#6ec4f2" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#c78ef5"/>',
+  life: '<circle cx="12" cy="12" r="8.5" fill="#2a1316" stroke="#e17c7c" stroke-width="1.3"/><path d="M12 16.5s-4.5-2.6-4.5-5.6A2.5 2.5 0 0112 9.4a2.5 2.5 0 014.5 1.5c0 3-4.5 5.6-4.5 5.6z" fill="#e86f6f" class="poe-pulse"/>',
+  'movement-speed': '<path d="M4 15l5-4 4 2 7-6" fill="none" stroke="#7ec296" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="#7ec296" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  resistance: '<circle cx="12" cy="12" r="8.5" fill="#181f2e" stroke="#7ec296" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#a8e6be" stroke-width="1.2"/><circle cx="12" cy="12" r="1.5" fill="#7ec296"/>',
+  penetration: '<circle cx="12" cy="12" r="8.5" fill="#181f2e" stroke="#ee8450" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#f7b089" stroke-width="1.2"/><circle cx="12" cy="12" r="1.5" fill="#ee8450"/>',
+  'support-gem': '<circle cx="12" cy="12" r="8.5" fill="#141e33" stroke="#7ad4ea" stroke-width="1.2"/><polygon points="12,5 17.5,12 12,19 6.5,12" fill="#2c6fa8" stroke="#c7ebff" stroke-width="0.9" class="poe-glint"/><circle cx="12" cy="12" r="2" fill="#eef9ff"/>',
+  'meta-skill': '<circle cx="12" cy="12" r="9" fill="#1b142c" stroke="#c78ef5" stroke-width="1.3"/><circle cx="12" cy="12" r="5" fill="none" stroke="#6ec4f2" stroke-width="1.2" stroke-dasharray="3 2" class="poe-spin"/><path d="M12.5 6.5L8.5 13h3.2L11 17.5l4.5-6.5h-3z" fill="#e8d474" class="poe-pulse"/>',
+  'infusion-cold': '<circle cx="12" cy="12" r="8.5" fill="#0f2030" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 5c2.8 3.2 4.6 5.8 4.6 8.6a4.6 4.6 0 01-9.2 0c0-2.8 1.8-5.4 4.6-8.6z" fill="#7ad4ea" opacity="0.88" class="poe-pulse"/><circle cx="12" cy="13.5" r="2" fill="#fff" opacity="0.85"/>',
+  'infusion-lightning': '<circle cx="12" cy="12" r="8.5" fill="#24200e" stroke="#e8d474" stroke-width="1.2"/><path d="M12 5c2.8 3.2 4.6 5.8 4.6 8.6a4.6 4.6 0 01-9.2 0c0-2.8 1.8-5.4 4.6-8.6z" fill="#e8d474" opacity="0.88" class="poe-pulse"/><circle cx="12" cy="13.5" r="2" fill="#fff" opacity="0.85"/>',
+  'infusion-fire': '<circle cx="12" cy="12" r="8.5" fill="#28140d" stroke="#ee8450" stroke-width="1.2"/><path d="M12 5c2.8 3.2 4.6 5.8 4.6 8.6a4.6 4.6 0 01-9.2 0c0-2.8 1.8-5.4 4.6-8.6z" fill="#ee8450" opacity="0.88" class="poe-pulse"/><circle cx="12" cy="13.5" r="2" fill="#fff" opacity="0.85"/>',
+  ailment: '<circle cx="12" cy="12" r="8.5" fill="#1d1528" stroke="#e87979" stroke-width="1.2"/><path d="M12 4.5l1.8 4.4 4.7.3-3.6 3 1.1 4.6L12 14.3 8 16.8l1.1-4.6-3.6-3 4.7-.3z" fill="#f0a870" stroke="#ffe0a8" stroke-width="0.6" class="poe-glint"/>',
+  'uncut-gem': '<polygon points="12,3 18.5,7.5 17,17 12,21 7,17 5.5,7.5" fill="#1f2536" stroke="#e8d474" stroke-width="1.2"/><polygon points="12,5.5 15.5,9 14,15.5 12,18 10,15.5 8.5,9" fill="#9ec8ff" opacity="0.7" class="poe-glint"/>',
+  flask: '<path d="M10 4h4v3.5l4.2 7.2A3 3 0 0115.6 19H8.4a3 3 0 01-2.6-4.3L10 7.5z" fill="#1c273b" stroke="#d9b468" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.8 14.5h8.4l-.8 3a1.5 1.5 0 01-1.4 1h-4a1.5 1.5 0 01-1.4-1z" fill="#6ec4f2" class="poe-pulse"/><rect x="9" y="2.8" width="6" height="1.8" rx="0.8" fill="#d9b468"/>',
+  wand: '<path d="M5.5 19L15 9.5" stroke="#c8b99c" stroke-width="2.1" stroke-linecap="round"/><polygon points="16.5,4.5 18,7 20.5,8.5 18,10 16.5,12.5 15,10 12.5,8.5 15,7" fill="#7ad4ea" class="poe-glint"/>',
+  'gem-level': '<circle cx="12" cy="12" r="8.5" fill="#231f10" stroke="#e8d474" stroke-width="1.2"/><path d="M12 6.5v11M6.5 12h11" stroke="#f7e78b" stroke-width="2.1" stroke-linecap="round" class="poe-pulse"/>',
 };
 
 const RADIAL_LAYOUT: Array<{
@@ -172,6 +192,20 @@ export function escapeHtml(input: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function enrichHtml(text: string): string {
+  if (!text) return '';
+  return String(text)
+    .split(ENTITY_TOKEN_REGEX)
+    .map((part) => {
+      if (!part) return '';
+      const entry = findEncyclopediaEntry(part);
+      if (!entry) return escapeHtml(part);
+      const enLabel = getEnglishDisplayLabel(part, entry);
+      return `<button type="button" class="poe-ent" data-open-entity="${escapeHtml(entry.name)}" data-label="${escapeHtml(enLabel)}" aria-label="${escapeHtml(enLabel)} — ${escapeHtml(entry.plName)}">${renderIconSvg(entry.iconKind, 14)}<span>${escapeHtml(enLabel)}</span></button>`;
+    })
+    .join('');
+}
+
 function safeJsonForScript(data: unknown): string {
   return JSON.stringify(data)
     .replace(/</g, '\\u003c')
@@ -203,11 +237,11 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       <div class="card${b.id === activeRoute ? ' card-active' : ''}" style="padding:0;overflow:hidden">
         ${imgs[artKey] ? `<div class="route-art">${imgTag(artKey, b.title, 'cover-img')}<div class="art-fade"></div><div class="route-badge">${renderIconSvg(icon, 22)}</div></div>` : ''}
         <div style="padding:16px">
-          <div class="meta"><span style="color:${escapeHtml(b.accentColor)};font-weight:700">Tier ${escapeHtml(b.tier)}</span> · ${escapeHtml(b.subtitle)}</div>
-          <h3>${escapeHtml(b.title)}</h3>
-          <p class="small">${escapeHtml(b.summary)}</p>
-          <p class="mono muted small">${escapeHtml(b.progression)}</p>
-          <p class="small muted" style="margin:0">${escapeHtml(b.advice)}</p>
+          <div class="meta"><span style="color:${escapeHtml(b.accentColor)};font-weight:700">Tier ${escapeHtml(b.tier)}</span> · ${enrichHtml(b.subtitle)}</div>
+          <h3>${enrichHtml(b.title)}</h3>
+          <p class="small">${enrichHtml(b.summary)}</p>
+          <p class="mono muted small">${enrichHtml(b.progression)}</p>
+          <p class="small muted" style="margin:0">${enrichHtml(b.advice)}</p>
         </div>
       </div>`;
   }).join('\n');
@@ -237,7 +271,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
             <div class="ico-box" style="padding:8px">${renderIconSvg(sk.id, 30)}</div>
             <div style="min-width:0;flex:1">
               <span class="meta">${escapeHtml(elPl)} · ${escapeHtml(sk.role)}</span>
-              <strong style="display:block;font-size:15px">${escapeHtml(sk.name)} — ${escapeHtml(sk.plName)}</strong>
+              <strong style="display:block;font-size:15px">${escapeHtml(sk.name)}</strong>
             </div>
             <span class="chev">▾</span>
           </div>
@@ -248,10 +282,10 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
             <canvas class="vfx-canvas" width="480" height="160"></canvas>
             <button type="button" class="vfx-toggle" aria-label="Wstrzymaj lub wznów animację">⏸</button>
           </div>
-          <p style="margin-top:12px">${escapeHtml(sk.description)}</p>
-          <p><span class="cyan">Wczesne wsparcia:</span> ${escapeHtml(sk.supportsEarly)}</p>
-          <p><span class="cyan">Wsparcia rozwinięte / endgame:</span> ${escapeHtml(sk.supportsLate)}</p>
-          <p class="muted"><span class="cyan">Przedmioty i pasywy:</span> ${escapeHtml(sk.gearAndPassives)}</p>
+          <p style="margin-top:12px">${enrichHtml(sk.description)}</p>
+          <p><span class="cyan">Wczesne wsparcia:</span> ${enrichHtml(sk.supportsEarly)}</p>
+          <p><span class="cyan">Wsparcia rozwinięte / endgame:</span> ${enrichHtml(sk.supportsLate)}</p>
+          <p class="muted"><span class="cyan">Przedmioty i pasywy:</span> ${enrichHtml(sk.gearAndPassives)}</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
             <button type="button" class="btn-cyan" data-open-entity="${escapeHtml(sk.name)}">Podsumowanie i statystyki (PoE2DB)</button>
           </div>
@@ -272,54 +306,54 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
 
   const passiveRowsHtml = PASSIVE_TREE_NODES.map((n) => {
     const icon = n.id === 'chaos-inoculation' ? 'chaos-inoculation' : n.element === 'cold' ? 'passive-cold' : n.element === 'fire' ? 'passive-fire' : 'passive-lightning';
-    return `<tr data-node-row="${escapeHtml(n.id)}"><td><span class="inline-ico">${renderIconSvg(icon, 18)}<strong>${escapeHtml(n.name)}</strong></span></td><td class="muted">${escapeHtml(n.stage)}</td><td class="mono gold">${n.points}</td><td>${escapeHtml(n.effect)} <span class="muted">(${escapeHtml(n.statBoost)})</span></td></tr>`;
+    return `<tr data-node-row="${escapeHtml(n.id)}"><td><button type="button" class="poe-ent" data-open-entity="${escapeHtml(n.name)}" style="font-size:13px;font-weight:600">${renderIconSvg(icon, 18)}<span>${escapeHtml(n.name)}</span></button></td><td class="muted">${escapeHtml(n.stage)}</td><td class="mono gold">${n.points}</td><td>${enrichHtml(n.effect)} <span class="muted">(${enrichHtml(n.statBoost)})</span></td></tr>`;
   }).join('\n');
 
   const gearSlotsHtml = GEAR_SLOTS.map((g) => {
-    const meta = SLOT_ICON_MAP[g.slot] ?? { icon: 'staff', entity: 'Kostur (Staff)' };
+    const meta = SLOT_ICON_MAP[g.slot] ?? { icon: 'staff', entity: 'Staff' };
     return `
-      <button type="button" class="card card-btn" data-open-entity="${escapeHtml(meta.entity)}">
+      <div role="button" tabindex="0" class="card card-btn" data-open-entity="${escapeHtml(meta.entity)}">
         <div class="row-ico">
           <div class="ico-box">${renderIconSvg(meta.icon, 28)}</div>
           <div style="min-width:0">
             <div class="gold" style="font-weight:600;font-size:14px">${escapeHtml(g.slot)}</div>
-            <div class="mono small" style="margin-top:2px;color:#eef2f9">${escapeHtml(g.priority)}</div>
-            <div class="small muted" style="margin-top:3px">${escapeHtml(g.note)}</div>
+            <div class="mono small" style="margin-top:2px;color:#eef2f9">${enrichHtml(g.priority)}</div>
+            <div class="small muted" style="margin-top:3px">${enrichHtml(g.note)}</div>
           </div>
         </div>
-      </button>`;
+      </div>`;
   }).join('\n');
 
   const milestonesHtml = GEAR_MILESTONES.map(
-    (m) => `<tr><td data-label="Etap" class="mono gold">${escapeHtml(m.stage)}</td><td data-label="Przykładowe bazy"><span class="inline-ico">${renderIconSvg('staff', 15)}<span>${escapeHtml(m.items)}</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico">${renderIconSvg('rune', 15)}<span>${escapeHtml(m.runes)}</span></span></td><td data-label="Cel">${escapeHtml(m.goal)}</td></tr>`
+    (m) => `<tr><td data-label="Etap" class="mono gold">${escapeHtml(m.stage)}</td><td data-label="Przykładowe bazy">${enrichHtml(m.items)}</td><td data-label="Runy" class="muted">${enrichHtml(m.runes)}</td><td data-label="Cel">${enrichHtml(m.goal)}</td></tr>`
   ).join('\n');
 
   const currenciesHtml = CURRENCIES.map((c) => {
     const icon = CURRENCY_ICON_MAP[c.name] ?? 'regal-orb';
     return `
-      <button type="button" class="card card-btn" data-open-entity="${escapeHtml(c.name)}">
+      <div role="button" tabindex="0" class="card card-btn" data-open-entity="${escapeHtml(c.name)}">
         <div class="row-ico">
           <div class="ico-box">${renderIconSvg(icon, 32)}</div>
           <div>
             <div class="meta">${escapeHtml(c.use)}</div>
             <h4>${escapeHtml(c.name)}</h4>
-            <p class="small muted" style="margin:0">${escapeHtml(c.tip)}</p>
+            <p class="small muted" style="margin:0">${enrichHtml(c.tip)}</p>
           </div>
         </div>
-      </button>`;
+      </div>`;
   }).join('\n');
 
   const bossHtml = BOSS_ROTATION.map((r) => {
     const meta = BOSS_MAP[r.step] ?? { icon: 'spark', entity: 'Frost Bomb' };
     return `
-      <button type="button" class="card card-btn" data-open-entity="${escapeHtml(meta.entity)}">
+      <div role="button" tabindex="0" class="card card-btn" data-open-entity="${escapeHtml(meta.entity)}">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <div class="ico-box">${renderIconSvg(meta.icon, 24)}</div>
           <span class="meta cyan mono">Krok ${r.step}</span>
         </div>
-        <h4>${escapeHtml(r.title)}</h4>
-        <p class="small muted" style="margin:0">${escapeHtml(r.detail)}</p>
-      </button>`;
+        <h4>${enrichHtml(r.title)}</h4>
+        <p class="small muted" style="margin:0">${enrichHtml(r.detail)}</p>
+      </div>`;
   }).join('\n');
 
   const sourcesHtml = SOURCES_LIST.map(
@@ -368,6 +402,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     presets: DEFAULT_GEAR_BY_STAGE,
     checklist: CHECKLIST_ITEMS,
     encyclopedia: offlineEncyclopedia,
+    polishTokens: Array.from(POLISH_LABEL_TOKENS),
     icons: ICON_SVG_INNER,
     radialNodes: nodeMapData,
     radialEdges: RADIAL_EDGES,
@@ -541,6 +576,19 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin:12px 0; }
     .stat-box { background:var(--s2); border:1px solid var(--bd); border-radius:8px; padding:8px 10px; }
     .tip-box { background:var(--s2); border:1px solid var(--bd2); border-radius:10px; padding:10px 12px; font-size:12px; margin-top:12px; }
+    .poe-ent { display:inline-flex; align-items:center; gap:4px; background:none; border:none; padding:0; margin:0 1px; font:inherit; color:#eef2f9; text-decoration:underline; text-decoration-color:rgba(110,196,242,.55); text-underline-offset:2px; cursor:pointer; vertical-align:baseline; }
+    .poe-ent:hover, .poe-ent:focus-visible { color:#9ddbff; text-decoration-color:#6ec4f2; outline:none; }
+    .em-badge { font-family:ui-monospace,monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; margin-right:6px; vertical-align:middle; }
+    .em-badge-en { color:var(--gd); }
+    .em-badge-pl { color:var(--cy); }
+    .em-pl { font-size:13px; color:#9ddbff; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #poe-tip { position:fixed; z-index:80; display:none; pointer-events:none; width:276px; max-width:calc(100vw - 20px); background:rgba(12,19,34,.97); border:1px solid rgba(110,196,242,.75); border-radius:12px; padding:10px 12px; box-shadow:0 14px 34px rgba(3,6,14,.82); }
+    #poe-tip.show { display:block; }
+    .pt-row { display:flex; align-items:flex-start; gap:10px; }
+    .pt-ico { padding:6px; border-radius:8px; background:var(--s2); border:1px solid var(--bd2); flex-shrink:0; display:flex; }
+    .pt-cat { font-size:10px; color:var(--mu); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pt-line { font-size:12px; line-height:1.3; margin-top:2px; word-break:break-word; }
+    .pt-hint { font-size:10px; color:#7c8eb3; margin-top:4px; }
     footer { border-top:1px solid var(--bd); padding:16px; font-size:12px; color:#7c8eb3; }
     .foot-in { max-width:1360px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
     @media print { .rail, header, .arena-actions, .vfx-toggle { display:none !important; } section { display:block !important; page-break-inside:avoid; margin-bottom:24px; } }
@@ -631,7 +679,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
               <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-              <strong class="small">Spark + Orb of Storms</strong>
+              <strong class="small">${enrichHtml('Spark + Orb of Storms')}</strong>
               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Spark">Opis</button>
             </div>
           </div>
@@ -642,7 +690,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
               <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-              <strong class="small">Frost Bomb (0.80 s → Exposure)</strong>
+              <strong class="small">${enrichHtml('Frost Bomb (0.80 s → Exposure)')}</strong>
               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Frost Bomb">Opis</button>
             </div>
           </div>
@@ -653,7 +701,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
               <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-              <strong class="small">Flame Wall + Ember Fusillade</strong>
+              <strong class="small">${enrichHtml('Flame Wall + Ember Fusillade')}</strong>
               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Flame Wall">Opis</button>
             </div>
           </div>
@@ -898,6 +946,9 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
   </div>
 </div>
 
+<!-- Floating Bilingual EN + PL Tooltip -->
+<div id="poe-tip" role="tooltip" aria-hidden="true"></div>
+
 <!-- Offline PoE2DB Modal -->
 <div class="modal-bg" id="entity-modal-bg" role="dialog" aria-modal="true" aria-labelledby="em-title">
   <div class="modal" id="entity-modal-box">
@@ -911,6 +962,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         <div style="min-width:0">
           <div class="meta cyan" id="em-cat" style="margin:0"></div>
           <h2 id="em-title" style="margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></h2>
+          <div id="em-pl" class="em-pl"></div>
         </div>
       </div>
     </div>
@@ -1179,6 +1231,9 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       if (interactive) {
         g.addEventListener('click', function () { selectTreeNode(n.id); });
       }
+      g.addEventListener('pointerenter', function (ev) { if (findEntry(n.name)) showTip(n.name, ev.clientX, ev.clientY, n.name); });
+      g.addEventListener('pointermove', function (ev) { moveTip(ev.clientX, ev.clientY); });
+      g.addEventListener('pointerleave', hideTip);
     });
   }
 
@@ -1195,16 +1250,78 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     if (!n) return;
     document.getElementById('ti-ico').innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24">' + ((data.icons && data.icons[n.icon]) || '') + '</svg>';
     document.getElementById('ti-stage').textContent = (n.stage || 'Akt') + (n.pts ? ' · ' + n.pts + ' pkt' : '');
-    document.getElementById('ti-name').textContent = n.name;
-    document.getElementById('ti-effect').textContent = n.effect || '';
-    document.getElementById('ti-stat').textContent = n.statBoost || '';
+    var nEntry = findEntry(n.name);
+    var tiName = document.getElementById('ti-name');
+    tiName.innerHTML = '';
+    var bEn = document.createElement('span'); bEn.className = 'em-badge em-badge-en'; bEn.textContent = 'EN';
+    tiName.appendChild(bEn); tiName.appendChild(document.createTextNode(n.name));
+    if (nEntry) {
+      var plDiv = document.createElement('div'); plDiv.className = 'em-pl';
+      var bPl = document.createElement('span'); bPl.className = 'em-badge em-badge-pl'; bPl.textContent = 'PL';
+      plDiv.appendChild(bPl); plDiv.appendChild(document.createTextNode(nEntry.plName));
+      tiName.appendChild(plDiv);
+    }
+    enrichElement(document.getElementById('ti-effect'), n.effect || '');
+    enrichElement(document.getElementById('ti-stat'), n.statBoost || '');
     var dbBtn = document.getElementById('ti-open-db');
-    var hasEntry = Boolean(findEntry(n.name));
+    var hasEntry = Boolean(nEntry);
     dbBtn.style.display = hasEntry ? 'block' : 'none';
     dbBtn.onclick = function () { openModal(n.name); };
     renderRadialTree('radial-tree-svg', true, curBranch, curNodeId);
     document.querySelectorAll('tr[data-node-row]').forEach(function (tr) {
       tr.style.background = tr.getAttribute('data-node-row') === id ? '#17223a' : '';
+    });
+  }
+  // --- Offline Bilingual Encyclopedia Tooltip, Rich Text Enricher & Modal ---
+  var bg = document.getElementById('entity-modal-bg'), box = document.getElementById('entity-modal-box');
+  var tipEl = document.getElementById('poe-tip');
+  var modalAnim = null;
+  var termMap = {}, termList = [];
+  (data.encyclopedia || []).forEach(function (e) {
+    [e.name].concat(e.aliases || []).forEach(function (t) {
+      var k = String(t || '').trim().toLowerCase();
+      if (k && !termMap[k]) { termMap[k] = e; termList.push(t); }
+    });
+  });
+  termList.sort(function (a, b) { return b.length - a.length; });
+  function escRx(s) { return s.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&'); }
+  var entRx = termList.length ? new RegExp('(?<![A-Za-zÀ-ÿ0-9])(' + termList.map(escRx).join('|') + ')(?![A-Za-zÀ-ÿ0-9])', 'gi') : null;
+  function findEntry(query) {
+    var q = String(query || '').trim().toLowerCase();
+    return termMap[q] || (data.encyclopedia || []).find(function (e) { return e.id.toLowerCase() === q; });
+  }
+  var polishMap = { 'greater runy': 'Greater Runes', 'es': 'Energy Shield', 'coea': 'Cast on Elemental Ailment', 'all res': 'All Resistances', '75% res': '75% Resistances' };
+  (data.polishTokens || []).forEach(function (t) { polishMap[String(t).toLowerCase()] = true; });
+  function getEnLabel(matched, entry) {
+    if (!entry) return matched;
+    var trimmed = String(matched || '').trim();
+    var lower = trimmed.toLowerCase();
+    var mapped = polishMap[lower];
+    if (typeof mapped === 'string') return mapped;
+    if (mapped === true) return entry.name;
+    return trimmed;
+  }
+  function enrichElement(el, text) {
+    if (!el) return;
+    el.innerHTML = '';
+    if (!text) return;
+    if (!entRx) { el.textContent = text; return; }
+    var parts = String(text).split(entRx);
+    parts.forEach(function (part) {
+      if (!part) return;
+      var entry = termMap[part.toLowerCase()];
+      if (!entry) { el.appendChild(document.createTextNode(part)); return; }
+      var enLabel = getEnLabel(part, entry);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'poe-ent';
+      btn.setAttribute('data-open-entity', entry.name);
+      btn.setAttribute('data-label', enLabel);
+      btn.setAttribute('aria-label', enLabel + ' — ' + entry.plName);
+      var inn = (data.icons && data.icons[entry.iconKind]) || '';
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true">' + inn + '</svg>';
+      btn.appendChild(document.createTextNode(enLabel));
+      el.appendChild(btn);
     });
   }
   renderRadialTree('home-mini-tree', false, 'all', '');
@@ -1226,23 +1343,61 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
   tStage.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, ox: treePan.x, oy: treePan.y }; });
   window.addEventListener('pointermove', function (e) { if (!drag) return; treePan.x = Math.max(-220, Math.min(220, drag.ox + e.clientX - drag.x)); treePan.y = Math.max(-150, Math.min(150, drag.oy + e.clientY - drag.y)); updateTreeTransform(); });
   window.addEventListener('pointerup', function () { drag = null; });
-
-  // --- Offline PoE2DB Encyclopedia Modal ---
-  var bg = document.getElementById('entity-modal-bg'), box = document.getElementById('entity-modal-box');
-  var modalAnim = null;
-  function findEntry(query) {
-    var q = String(query || '').trim().toLowerCase();
-    return (data.encyclopedia || []).find(function (e) {
-      if (e.name.toLowerCase() === q || e.id.toLowerCase() === q) return true;
-      return (e.aliases || []).some(function (a) { return a.toLowerCase() === q; });
-    });
+  function positionTip(x, y) {
+    if (!tipEl || !tipEl.classList.contains('show')) return;
+    var w = tipEl.offsetWidth || 276, h = tipEl.offsetHeight || 104;
+    var left = Math.max(10, Math.min(window.innerWidth - w - 10, x - w / 2));
+    var above = y - h - 14;
+    var top = above >= 10 ? above : Math.min(window.innerHeight - h - 10, y + 18);
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
   }
+  function showTip(query, x, y, matchedLabel) {
+    if (!tipEl || bg.classList.contains('open')) return;
+    var e = findEntry(query);
+    if (!e) return;
+    var enText = (matchedLabel && matchedLabel !== e.name) ? matchedLabel + ' (' + e.name + ')' : e.name;
+    var inn = (data.icons && data.icons[e.iconKind]) || '';
+    tipEl.innerHTML = '';
+    var row = document.createElement('div'); row.className = 'pt-row';
+    var ic = document.createElement('div'); ic.className = 'pt-ico';
+    ic.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true">' + inn + '</svg>';
+    var body = document.createElement('div'); body.style.minWidth = '0'; body.style.flex = '1';
+    var cat = document.createElement('div'); cat.className = 'pt-cat'; cat.textContent = e.categoryLabel || '';
+    var lEn = document.createElement('div'); lEn.className = 'pt-line';
+    var sEn = document.createElement('span'); sEn.className = 'em-badge em-badge-en'; sEn.textContent = 'EN';
+    var tEn = document.createElement('strong'); tEn.textContent = enText;
+    lEn.appendChild(sEn); lEn.appendChild(tEn);
+    var lPl = document.createElement('div'); lPl.className = 'pt-line'; lPl.style.color = '#9ddbff';
+    var sPl = document.createElement('span'); sPl.className = 'em-badge em-badge-pl'; sPl.textContent = 'PL';
+    lPl.appendChild(sPl); lPl.appendChild(document.createTextNode(e.plName || ''));
+    var hint = document.createElement('div'); hint.className = 'pt-hint'; hint.textContent = 'Kliknij ikonę po pełny opis i staty';
+    body.appendChild(cat); body.appendChild(lEn); body.appendChild(lPl); body.appendChild(hint);
+    row.appendChild(ic); row.appendChild(body); tipEl.appendChild(row);
+    tipEl.classList.add('show');
+    tipEl.setAttribute('aria-hidden', 'false');
+    positionTip(x, y);
+  }
+  function moveTip(x, y) { positionTip(x, y); }
+  function hideTip() { if (tipEl) { tipEl.classList.remove('show'); tipEl.setAttribute('aria-hidden', 'true'); } }
+  window.addEventListener('scroll', hideTip, { passive: true });
+
   function openModal(query) {
+    hideTip();
     var e = findEntry(query);
     if (!e) return;
     document.getElementById('em-cat').textContent = e.categoryLabel || '';
-    document.getElementById('em-title').textContent = e.name + ' — ' + e.plName;
-    document.getElementById('em-summary').textContent = e.summary || '';
+    var tEl = document.getElementById('em-title');
+    tEl.innerHTML = '';
+    var bEn = document.createElement('span'); bEn.className = 'em-badge em-badge-en'; bEn.textContent = 'EN';
+    tEl.appendChild(bEn); tEl.appendChild(document.createTextNode(e.name));
+    var plEl = document.getElementById('em-pl');
+    if (plEl) {
+      plEl.innerHTML = '';
+      var bPl = document.createElement('span'); bPl.className = 'em-badge em-badge-pl'; bPl.textContent = 'PL';
+      plEl.appendChild(bPl); plEl.appendChild(document.createTextNode(e.plName || ''));
+    }
+    enrichElement(document.getElementById('em-summary'), e.summary || '');
     var svgInner = (data.icons && data.icons[e.iconKind]) || (data.icons && data.icons['passive-lightning']) || '';
     document.getElementById('em-icon').innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24">' + svgInner + '</svg>';
     var mBg = document.getElementById('em-bg');
@@ -1258,10 +1413,11 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       d.appendChild(l); d.appendChild(v); stWrap.appendChild(d);
     });
     var ul = document.getElementById('em-inter'); ul.innerHTML = '';
-    (e.interactions || []).forEach(function (line) { var li = document.createElement('li'); li.textContent = line; ul.appendChild(li); });
+    (e.interactions || []).forEach(function (line) { var li = document.createElement('li'); enrichElement(li, line); ul.appendChild(li); });
     var tip = document.getElementById('em-tip'); tip.innerHTML = '';
     var ts = document.createElement('strong'); ts.className = 'gold'; ts.textContent = 'Wskazówka praktyczna: ';
-    tip.appendChild(ts); tip.appendChild(document.createTextNode(e.tip || ''));
+    var tsp = document.createElement('span'); enrichElement(tsp, e.tip || '');
+    tip.appendChild(ts); tip.appendChild(tsp);
     var tryBtn = document.getElementById('em-try');
     if (e.arenaSkillId) {
       tryBtn.style.display = 'inline-block';
@@ -1276,9 +1432,40 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
   document.getElementById('em-close-2').addEventListener('click', closeModal);
   bg.addEventListener('click', closeModal);
   box.addEventListener('click', function (ev) { ev.stopPropagation(); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeModal(); });
-  document.querySelectorAll('[data-open-entity]').forEach(function (el) {
-    el.addEventListener('click', function (ev) { ev.stopPropagation(); openModal(el.getAttribute('data-open-entity')); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeModal();
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.hasAttribute && ev.target.hasAttribute('data-open-entity') && ev.target.tagName === 'DIV') {
+      ev.preventDefault();
+      openModal(ev.target.getAttribute('data-open-entity'));
+    }
+  });
+  document.addEventListener('click', function (ev) {
+    var tgt = ev.target && ev.target.closest ? ev.target.closest('[data-open-entity]') : null;
+    if (tgt && !tgt.closest('#entity-modal-bg .modal-head')) {
+      ev.stopPropagation();
+      openModal(tgt.getAttribute('data-open-entity'));
+    }
+  });
+  document.addEventListener('pointerover', function (ev) {
+    var tgt = ev.target && ev.target.closest ? ev.target.closest('[data-open-entity]') : null;
+    if (tgt) showTip(tgt.getAttribute('data-open-entity'), ev.clientX, ev.clientY, tgt.getAttribute('data-label'));
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (tipEl && tipEl.classList.contains('show')) moveTip(ev.clientX, ev.clientY);
+  });
+  document.addEventListener('pointerout', function (ev) {
+    var tgt = ev.target && ev.target.closest ? ev.target.closest('[data-open-entity]') : null;
+    if (tgt && (!ev.relatedTarget || !tgt.contains(ev.relatedTarget))) hideTip();
+  });
+  document.addEventListener('focusin', function (ev) {
+    var tgt = ev.target && ev.target.closest ? ev.target.closest('[data-open-entity]') : null;
+    if (tgt) {
+      var r = tgt.getBoundingClientRect();
+      showTip(tgt.getAttribute('data-open-entity'), r.left + r.width / 2, r.top, tgt.getAttribute('data-label'));
+    }
+  });
+  document.addEventListener('focusout', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-open-entity]')) hideTip();
   });
 
   // --- Leveling 5-90 ---
@@ -1295,7 +1482,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     [['Główne umiejętności', stage.skills], ['Klejnoty wsparcia', stage.supports], ['Priorytet ekwipunku', stage.gear], ['Zadanie na etapie', stage.task], ['Drzewko pasywne', stage.tree]].forEach(function (pair) {
       var div = document.createElement('div');
       var t = document.createElement('div'); t.className = 'meta cyan'; t.textContent = pair[0];
-      var p = document.createElement('p'); p.className = 'small'; p.textContent = pair[1];
+      var p = document.createElement('p'); p.className = 'small'; enrichElement(p, pair[1]);
       div.appendChild(t); div.appendChild(p); card.appendChild(div);
     });
   }
@@ -1576,7 +1763,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         try { localStorage.setItem(LS_CHK, JSON.stringify(savedChk)); } catch (e) {}
         renderChecklist();
       });
-      var sp = document.createElement('span'); sp.textContent = item.label;
+      var sp = document.createElement('span'); enrichElement(sp, item.label);
       lab.appendChild(cb); lab.appendChild(sp); grid.appendChild(lab);
     });
     var pct = Math.round((savedChk.length / data.checklist.length) * 100);
