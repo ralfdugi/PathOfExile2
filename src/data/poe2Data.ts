@@ -6,6 +6,12 @@ export const ASSET_IMAGES = {
   cold: '/src/assets/images/build_cold_comet_1798349657833.jpg',
   fire: '/src/assets/images/build_fire_firestorm_1798349657183.jpg',
   staff: '/src/assets/images/gear_arcane_staff_1798349658063.jpg',
+  orbs: '/src/assets/images/crafting_orbs_runes_1798352331283.jpg',
+  armor: '/src/assets/images/sorceress_armor_relics_1798352331052.jpg',
+  frostSigil: '/src/assets/images/frost_sigil_arcane_1798352331125.jpg',
+  cathedral: '/src/assets/images/poe2_sorceress_cathedral_1798353073604.jpg',
+  astrolabe: '/src/assets/images/poe2_astrolabe_tree_bg_1798353075925.jpg',
+  gemsAltar: '/src/assets/images/poe2_skill_gems_altar_1798353074137.jpg',
 } as const;
 
 export interface BuildRouteInfo {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronRight, Download, ExternalLink, LogOut, Trash2 } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronRight, Download, ExternalLink, LogOut, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import {
   ASSET_IMAGES,
@@ -15,6 +15,63 @@ import {
 } from '../data/poe2Data';
 import type { BuildRoute, DpsResult, GearAndPassiveState } from '../lib/poe2Math';
 import type { DpsBenchmarkRecord, SavedBuildRecord } from '../lib/firebase';
+import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+import { RichPoEText, useEntityInspector } from './EntityInspector';
+
+const SLOT_ICON_MAP: Record<string, PoE2IconKind> = {
+  'Broń główna (Kostur)': 'staff',
+  'Weapon Set II (Chiming Staff)': 'chiming-staff',
+  Hełm: 'helm',
+  Napierśnik: 'chest',
+  Rękawice: 'gloves',
+  Buty: 'boots',
+  Amulet: 'amulet',
+  Pierścienie: 'ring',
+  Pas: 'belt',
+  'Fokus / Off-hand': 'focus',
+};
+
+const SLOT_ENTITY_MAP: Record<string, string> = {
+  'Broń główna (Kostur)': 'Druidic Staff',
+  'Weapon Set II (Chiming Staff)': 'Chiming Staff',
+  Hełm: 'Ancestral Tiara',
+  Napierśnik: 'Feathered Raiment',
+  Rękawice: 'Rękawice',
+  Buty: 'Buty',
+  Amulet: 'Amulet',
+  Pierścienie: 'Pierścienie',
+  Pas: 'Pas',
+  'Fokus / Off-hand': 'Fokus',
+};
+
+const CURRENCY_ICON_MAP: Record<string, PoE2IconKind> = {
+  'Orb of Transmutation': 'orb-transmutation',
+  'Orb of Augmentation': 'orb-augmentation',
+  'Regal Orb': 'regal-orb',
+  'Exalted Orb': 'exalted-orb',
+  Runy: 'rune',
+  'Lesser Jeweller’s Orb': 'jewellers-orb',
+};
+
+const BOSS_ICON_MAP: Record<number, PoE2IconKind> = {
+  1: 'sigil-of-power',
+  2: 'orb-of-storms',
+  3: 'frost-bomb',
+  4: 'elemental-weakness',
+  5: 'ember-fusillade',
+  6: 'firestorm',
+  7: 'mana-tempest',
+};
+
+const BOSS_ENTITY_MAP: Record<number, string> = {
+  1: 'Sigil of Power',
+  2: 'Orb of Storms',
+  3: 'Frost Bomb',
+  4: 'Elemental Weakness',
+  5: 'Ember Fusillade',
+  6: 'Firestorm',
+  7: 'Mana Tempest',
+};
 
 export const HomeSection: React.FC<{
   activeRoute: BuildRoute;
@@ -32,21 +89,23 @@ export const HomeSection: React.FC<{
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-[#0d0f14]/65 to-[#0d0f14]/20" />
       <div className="relative z-10 p-7 md:p-12 max-w-3xl space-y-4">
-        <p className="text-xs text-[#d9b468] tracking-wide">
-          Path of Exile 2 · Sorceress → Stormweaver · Dane 1.0 / 1.0.1
+        <p className="text-xs text-[#d9b468] tracking-wide flex items-center gap-1.5">
+          <PoE2EntityIcon kind="spark" size={14} />
+          <span>Path of Exile 2 · Sorceress → Stormweaver · Dane 1.0 / 1.0.1</span>
         </p>
         <h1 className="font-display text-3xl md:text-5xl text-[#f2efe9] leading-[1.08] text-balance">
           Kompendium Czarodziejki i Arena DPS 3D
         </h1>
         <p className="text-sm md:text-base text-[#cfd4df] max-w-xl leading-relaxed">
-          Wybierz żywioł, sprawdzaj dokładną ścieżkę levelingu 5–90, testuj realny wpływ ekwipunku i pasywów na żywej scenie 3D oraz konsultuj postać z narzędziami AI.
+          Wybierz żywioł, klikaj w dowolną ikonę zaklęcia, runy lub ekwipunku po podsumowanie statystyk i testuj realne zmiany na żywej scenie 3D.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <button
             type="button"
             onClick={() => onGo('arena')}
-            className="px-5 py-2.5 text-sm font-semibold bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e6c57f] transition-colors cursor-pointer"
+            className="px-5 py-2.5 text-sm font-semibold bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e6c57f] transition-colors cursor-pointer inline-flex items-center gap-2"
           >
+            <PoE2EntityIcon kind="orb-of-storms" size={18} />
             Uruchom Arenę 3D
           </button>
           <button
@@ -71,6 +130,8 @@ export const HomeSection: React.FC<{
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
         {BUILD_ROUTES.map((b) => {
           const active = b.id === activeRoute;
+          const iconKind: PoE2IconKind =
+            b.id === 'cold' ? 'comet' : b.id === 'fire' ? 'firestorm' : 'spark';
           return (
             <div
               key={b.id}
@@ -87,6 +148,9 @@ export const HomeSection: React.FC<{
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141821] via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-4 p-1.5 rounded-lg bg-[#0d0f14]/90 border border-[#2f384e]">
+                    <PoE2EntityIcon kind={iconKind} size={26} />
+                  </div>
                 </div>
                 <div className="p-5 space-y-2">
                   <div className="text-xs text-[#a6aec0] flex items-center gap-2">
@@ -97,7 +161,9 @@ export const HomeSection: React.FC<{
                     <span>{b.subtitle}</span>
                   </div>
                   <h3 className="font-display text-lg text-[#f2efe9]">{b.title}</h3>
-                  <p className="text-xs text-[#a6aec0] leading-relaxed">{b.summary}</p>
+                  <p className="text-xs text-[#a6aec0] leading-relaxed">
+                    <RichPoEText text={b.summary} />
+                  </p>
                 </div>
               </div>
               <div className="px-5 pb-5">
@@ -122,16 +188,19 @@ export const HomeSection: React.FC<{
       </div>
     </div>
 
-    {/* Compact Feature Index Row */}
+    {/* Compact Feature Index Row with Graphics */}
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-[#2a3142] pt-8">
       {[
-        { title: 'Poziomy 5–90', desc: 'Karta akcji dla każdego poziomu kampanii i endgame.' },
-        { title: '10 umiejętności', desc: 'Opis działania, zgodne supporty i priorytety statystyk.' },
-        { title: 'Arena 3D + DPS', desc: 'Interaktywne testy ekwipunku i nagrywanie krótkich klipów.' },
-        { title: 'Synchronizacja', desc: 'Zapis postępu lokalnie oraz po zalogowaniu Google w chmurze.' },
+        { title: 'Poziomy 5–90', desc: 'Karta akcji dla każdego poziomu kampanii i endgame.', icon: 'spell-damage' as PoE2IconKind },
+        { title: '10 umiejętności', desc: 'Podsumowania statystyk, wsparcia i interaktywne karty.', icon: 'frost-bomb' as PoE2IconKind },
+        { title: 'Arena 3D + DPS', desc: 'Interaktywne testy ekwipunku i nagrywanie krótkich klipów.', icon: 'sigil-of-power' as PoE2IconKind },
+        { title: 'Sprzęt & Runy', desc: 'Ikony każdego slotu, walut craftingu i kamieni milowych.', icon: 'regal-orb' as PoE2IconKind },
       ].map((item) => (
-        <div key={item.title} className="space-y-1">
-          <div className="font-display text-sm text-[#d9b468]">{item.title}</div>
+        <div key={item.title} className="space-y-1.5">
+          <div className="flex items-center gap-2 font-display text-sm text-[#d9b468]">
+            <PoE2EntityIcon kind={item.icon} size={18} />
+            <span>{item.title}</span>
+          </div>
           <p className="text-xs text-[#a6aec0] leading-relaxed">{item.desc}</p>
         </div>
       ))}
@@ -154,51 +223,64 @@ export const BuildsTierSection: React.FC<{
     </div>
 
     <div className="space-y-4">
-      {BUILD_ROUTES.map((b) => (
-        <div
-          key={b.id}
-          className={`bg-[#141821] border rounded-xl p-5 flex flex-col md:flex-row gap-5 items-stretch ${
-            activeRoute === b.id ? 'border-[#d9b468]' : 'border-[#2a3142]'
-          }`}
-        >
-          <div className="md:w-56 h-36 md:h-auto rounded-lg overflow-hidden bg-[#0e121a] shrink-0">
-            <img
-              src={b.image}
-              alt={b.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="flex-1 flex flex-col justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="text-xs flex items-center gap-2">
-                <span className="font-mono-num font-semibold" style={{ color: b.accentColor }}>
-                  Tier {b.tier}
-                </span>
-                <span aria-hidden="true" className="text-[#4a5368]">·</span>
-                <span className="text-[#a6aec0]">{b.verified ? 'Zweryfikowana pełna ścieżka' : 'Wariant tematyczny'}</span>
+      {BUILD_ROUTES.map((b) => {
+        const iconKind: PoE2IconKind =
+          b.id === 'cold' ? 'comet' : b.id === 'fire' ? 'firestorm' : 'spark';
+        return (
+          <div
+            key={b.id}
+            className={`bg-[#141821] border rounded-xl p-5 flex flex-col md:flex-row gap-5 items-stretch ${
+              activeRoute === b.id ? 'border-[#d9b468]' : 'border-[#2a3142]'
+            }`}
+          >
+            <div className="relative md:w-56 h-36 md:h-auto rounded-lg overflow-hidden bg-[#0e121a] shrink-0">
+              <img
+                src={b.image}
+                alt={b.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute bottom-2.5 left-2.5 p-1 rounded-lg bg-[#0d0f14]/90 border border-[#2f384e]">
+                <PoE2EntityIcon kind={iconKind} size={22} />
               </div>
-              <h3 className="font-display text-xl text-[#f2efe9]">{b.title}</h3>
-              <p className="text-sm text-[#cfd4df]">{b.summary}</p>
-              <p className="text-xs text-[#a6aec0] font-mono-num pt-1">{b.progression}</p>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#222838]">
-              <span className="text-xs text-[#a6aec0]">{b.advice}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectRoute(b.id);
-                  onGo('leveling');
-                }}
-                className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e6c57f] flex items-center gap-1 cursor-pointer whitespace-nowrap"
-              >
-                Wybierz i otwórz Plan
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="flex-1 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="text-xs flex items-center gap-2">
+                  <span className="font-mono-num font-semibold" style={{ color: b.accentColor }}>
+                    Tier {b.tier}
+                  </span>
+                  <span aria-hidden="true" className="text-[#4a5368]">·</span>
+                  <span className="text-[#a6aec0]">{b.verified ? 'Zweryfikowana pełna ścieżka' : 'Wariant tematyczny'}</span>
+                </div>
+                <h3 className="font-display text-xl text-[#f2efe9]">{b.title}</h3>
+                <p className="text-sm text-[#cfd4df]">
+                  <RichPoEText text={b.summary} />
+                </p>
+                <p className="text-xs text-[#a6aec0] font-mono-num pt-1 leading-relaxed">
+                  <RichPoEText text={b.progression} />
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#222838]">
+                <span className="text-xs text-[#a6aec0]">
+                  <RichPoEText text={b.advice} />
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectRoute(b.id);
+                    onGo('leveling');
+                  }}
+                  className="px-4 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e6c57f] flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                >
+                  Wybierz i otwórz Plan
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   </div>
 );
@@ -213,6 +295,7 @@ export const LevelingPlannerSection: React.FC<{
   onSaveBuild: (name: string, notes: string) => Promise<void>;
 }> = ({ activeRoute, onSelectRoute, level, onChangeLevel, dpsResult, onSaveBuild }) => {
   const stage = getLevelingStageForLevel(level);
+  const { openEntry } = useEntityInspector();
   const [buildName, setBuildName] = useState('');
   const [notes, setNotes] = useState('');
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
@@ -221,14 +304,14 @@ export const LevelingPlannerSection: React.FC<{
     activeRoute === 'cold'
       ? 'Wariant lodu: priorytet dla Frost Bomb, Cold Infusions i freeze. Traktuj pasywy Stormweaver jako bazę hybrydową.'
       : activeRoute === 'fire'
-        ? 'Wariant ognia: Flame Wall + Ember Fusillade + Firestorm. Dobieraj obrażenia ognia i cast speed; węzły ognia wymagają osobnej weryfikacji.'
+        ? 'Wariant ognia: Flame Wall + Ember Fusillade + Firestorm. Dobieraj obrażenia ognia i Cast Speed.'
         : 'Ścieżka rekomendowana: zweryfikowana progresja Spark → Ember Fusillade + Orb of Storms → Spark / Comet.';
 
   const handleSave = async () => {
     setSaveMsg('Zapisywanie...');
     try {
       await onSaveBuild(
-        buildName.trim() || `Czarodziejka ${activeRoute} poz. ${level}`,
+        buildName.trim() || `Czarodziejka ${activeRoute === 'cold' ? 'Lód' : activeRoute === 'fire' ? 'Ogień' : 'Błyskawice'} poz. ${level}`,
         notes.trim()
       );
       setSaveMsg('Konfiguracja builda została zapisana.');
@@ -284,54 +367,77 @@ export const LevelingPlannerSection: React.FC<{
             <span className="font-mono-num text-4xl font-semibold text-[#d9b468]">{level}</span>
             <div>
               <h3 className="font-display text-xl text-[#f2efe9]">{stage.act}</h3>
-              <p className="text-xs text-[#a6aec0]">Zakres poziomów {stage.minLvl}–{stage.maxLvl}</p>
+              <p className="text-xs text-[#a6aec0]">Zakres poziomów {stage.minLvl}–{stage.maxLvl} · kliknij dowolną ikonę po opis i staty</p>
             </div>
           </div>
-          <div className="text-xs font-mono-num text-[#a6aec0]">
-            Szacowany DPS z Areny: <span className="text-[#f2efe9]">{dpsResult.totalDps.toLocaleString('pl-PL')}</span>
+          <div className="text-xs font-mono-num text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind="spell-damage" size={16} />
+            Szacowany DPS: <span className="text-[#f2efe9]">{dpsResult.totalDps.toLocaleString('pl-PL')}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm leading-relaxed">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div>
-              <div className="text-xs text-[#d9b468] mb-0.5">Główne umiejętności</div>
-              <p className="text-[#f2efe9]">{stage.skills}</p>
+              <div className="text-xs text-[#d9b468] mb-1">Główne umiejętności</div>
+              <p className="text-[#f2efe9]"><RichPoEText text={stage.skills} /></p>
             </div>
             <div>
-              <div className="text-xs text-[#d9b468] mb-0.5">Klejnoty wsparcia (Support Gems)</div>
-              <p className="text-[#cfd4df]">{stage.supports}</p>
+              <div className="text-xs text-[#d9b468] mb-1">Klejnoty wsparcia (Support Gems)</div>
+              <p className="text-[#cfd4df]"><RichPoEText text={stage.supports} /></p>
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div>
-              <div className="text-xs text-[#d9b468] mb-0.5">Priorytet ekwipunku</div>
-              <p className="text-[#cfd4df]">{stage.gear}</p>
+              <div className="text-xs text-[#d9b468] mb-1">Priorytet ekwipunku</div>
+              <p className="text-[#cfd4df]"><RichPoEText text={stage.gear} /></p>
             </div>
             <div>
-              <div className="text-xs text-[#d9b468] mb-0.5">Zadanie na tym etapie</div>
-              <p className="text-[#cfd4df]">{stage.task}</p>
+              <div className="text-xs text-[#d9b468] mb-1">Zadanie na tym etapie</div>
+              <p className="text-[#cfd4df]"><RichPoEText text={stage.task} /></p>
             </div>
           </div>
         </div>
 
         <div className="pt-4 border-t border-[#222838] space-y-2">
           <div className="text-xs text-[#d9b468]">Drzewko pasywne</div>
-          <p className="text-sm text-[#f2efe9]">{stage.tree}</p>
-          <p className="text-xs text-[#a6aec0]">{routeNote}</p>
+          <p className="text-sm text-[#f2efe9]"><RichPoEText text={stage.tree} /></p>
+          <p className="text-xs text-[#a6aec0]"><RichPoEText text={routeNote} /></p>
         </div>
       </div>
 
-      {/* Boss Rotation */}
-      <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-4">
-        <h3 className="font-display text-xl text-[#f2efe9]">Rotacja na bossów</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Boss Rotation with Visual Split Header & Spell Icons */}
+      <div className="bg-[#141821] border border-[#2a3142] rounded-xl overflow-hidden">
+        <div className="relative h-40 overflow-hidden bg-[#0c0f16]">
+          <img
+            src={ASSET_IMAGES.frostSigil}
+            alt="Rotacja Frost Bomb i Sigil of Power na bossa"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141821] via-[#141821]/50 to-transparent" />
+          <div className="absolute bottom-4 left-6">
+            <h3 className="font-display text-xl text-[#f2efe9]">Rotacja na bossów</h3>
+            <p className="text-xs text-[#cfd4df]">Kliknij dowolny krok, aby otworzyć podsumowanie umiejętności i jej statystyki.</p>
+          </div>
+        </div>
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {BOSS_ROTATION.map((r) => (
-            <div key={r.step} className="bg-[#1a1f2b] border border-[#262d3d] rounded-lg p-4 space-y-1.5">
-              <div className="font-mono-num text-xs text-[#d9b468]">Krok {r.step}</div>
+            <button
+              key={r.step}
+              type="button"
+              onClick={() => openEntry(BOSS_ENTITY_MAP[r.step] || 'Frost Bomb')}
+              className="text-left bg-[#1a1f2b] border border-[#262d3d] hover:border-[#d9b468] rounded-xl p-4 space-y-2 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="p-1.5 rounded-lg bg-[#0d0f14] border border-[#2f384e]">
+                  <PoE2EntityIcon kind={BOSS_ICON_MAP[r.step] || 'spark'} size={24} />
+                </div>
+                <span className="font-mono-num text-xs text-[#d9b468]">Krok {r.step}</span>
+              </div>
               <div className="font-medium text-sm text-[#f2efe9]">{r.title}</div>
               <p className="text-xs text-[#a6aec0] leading-relaxed">{r.detail}</p>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -372,7 +478,8 @@ export const LevelingPlannerSection: React.FC<{
 
 export const SkillsGearSection: React.FC = () => {
   const [elemFilter, setElemFilter] = useState<'all' | BuildRoute>('all');
-  const [expanded, setExpanded] = useState<string>('spark');
+  const [expanded, setExpanded] = useState<string>('frost-bomb');
+  const { openEntry } = useEntityInspector();
 
   const filtered =
     elemFilter === 'all'
@@ -380,7 +487,7 @@ export const SkillsGearSection: React.FC = () => {
       : COMPENDIUM_SKILLS.filter((s) => s.element === elemFilter);
 
   return (
-    <div className="space-y-10 animate-panel">
+    <div className="space-y-12 animate-panel">
       {/* Skills */}
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -414,6 +521,7 @@ export const SkillsGearSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {filtered.map((sk) => {
             const isOpen = expanded === sk.id;
+            const iconKind = sk.id as PoE2IconKind;
             return (
               <div
                 key={sk.id}
@@ -426,12 +534,17 @@ export const SkillsGearSection: React.FC = () => {
                   onClick={() => setExpanded(isOpen ? '' : sk.id)}
                   className="w-full p-4 flex items-center gap-4 text-left cursor-pointer hover:bg-[#191f2b] transition-colors"
                 >
-                  <img
-                    src={sk.image}
-                    alt={sk.name}
-                    referrerPolicy="no-referrer"
-                    className="w-16 h-16 rounded-lg object-cover border border-[#2a3142] shrink-0"
-                  />
+                  <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#2a3142] shrink-0">
+                    <img
+                      src={sk.id === 'frost-bomb' || sk.id === 'elemental-weakness' ? ASSET_IMAGES.frostSigil : sk.image}
+                      alt={sk.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-[#0d0f14]/45 flex items-center justify-center">
+                      <PoE2EntityIcon kind={iconKind} size={30} />
+                    </div>
+                  </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-[#a6aec0] flex items-center gap-2">
                       <span>
@@ -447,27 +560,31 @@ export const SkillsGearSection: React.FC = () => {
                 </button>
                 {isOpen && (
                   <div className="px-5 pb-5 pt-2 border-t border-[#222838] space-y-3 text-xs leading-relaxed">
-                    <p className="text-sm text-[#e6e2d8]">{sk.description}</p>
+                    <p className="text-sm text-[#e6e2d8]">
+                      <RichPoEText text={sk.description} />
+                    </p>
                     <div>
                       <div className="text-[#d9b468] font-medium mb-0.5">Wczesne wsparcia</div>
-                      <div className="text-[#cfd4df]">{sk.supportsEarly}</div>
+                      <div className="text-[#cfd4df]"><RichPoEText text={sk.supportsEarly} /></div>
                     </div>
                     <div>
                       <div className="text-[#d9b468] font-medium mb-0.5">Wsparcia rozwinięte / endgame</div>
-                      <div className="text-[#cfd4df]">{sk.supportsLate}</div>
+                      <div className="text-[#cfd4df]"><RichPoEText text={sk.supportsLate} /></div>
                     </div>
                     <div>
                       <div className="text-[#d9b468] font-medium mb-0.5">Przedmioty i pasywy</div>
-                      <div className="text-[#a6aec0]">{sk.gearAndPassives}</div>
+                      <div className="text-[#a6aec0]"><RichPoEText text={sk.gearAndPassives} /></div>
                     </div>
-                    <a
-                      href={sk.poe2dbUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[#8fc4f5] hover:underline pt-1"
-                    >
-                      Zobacz w bazie PoE2DB <ExternalLink className="w-3 h-3" />
-                    </a>
+                    <div className="pt-2 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEntry(sk.name)}
+                        className="px-3.5 py-2 text-xs font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        Podsumowanie i statystyki (PoE2DB)
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -476,62 +593,160 @@ export const SkillsGearSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Gear Feature Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch pt-4 border-t border-[#2a3142]">
-        <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#2a3142] bg-[#0f131b] min-h-[260px]">
-          <img
-            src={ASSET_IMAGES.staff}
-            alt="Rytualny kostur Czarodziejki z kryształem burzy"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+      {/* Gear Feature Split with Armor Relics + Staff Art + Slot Icons */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch pt-6 border-t border-[#2a3142]">
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="rounded-xl overflow-hidden border border-[#2a3142] bg-[#0f131b] h-56 lg:flex-1">
+            <img
+              src={ASSET_IMAGES.staff}
+              alt="Rytualny kostur Czarodziejki z kryształem burzy"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="rounded-xl overflow-hidden border border-[#2a3142] bg-[#0f131b] h-56 lg:flex-1">
+            <img
+              src={ASSET_IMAGES.armor}
+              alt="Ekwipunek Czarodziejki: tiara, szata, amulet, buty, pierścień i fokus"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
         <div className="lg:col-span-7 bg-[#141821] border border-[#2a3142] rounded-xl p-6 space-y-4">
-          <h3 className="font-display text-2xl text-[#f2efe9]">Priorytety ekwipunku slot po slocie</h3>
-          <div className="divide-y divide-[#222838] max-h-[340px] overflow-y-auto scrollbar-thin pr-2">
+          <div>
+            <h3 className="font-display text-2xl text-[#f2efe9]">Priorytety ekwipunku slot po slocie</h3>
+            <p className="text-xs text-[#a6aec0] mt-1">Kliknij slot lub statystykę, aby otworzyć pełny opis i wskazówki.</p>
+          </div>
+          <div className="divide-y divide-[#222838] max-h-[460px] overflow-y-auto scrollbar-thin pr-2">
             {GEAR_SLOTS.map((g) => (
-              <div key={g.slot} className="py-3 space-y-1">
-                <div className="font-medium text-sm text-[#d9b468]">{g.slot}</div>
-                <div className="text-xs font-mono-num text-[#f2efe9]">{g.priority}</div>
-                <div className="text-xs text-[#a6aec0]">{g.note}</div>
+              <div key={g.slot} className="py-3.5 flex items-start gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Kostur (Staff)')}
+                  aria-label={`Pokaż szczegóły: ${g.slot}`}
+                  className="p-2 rounded-xl bg-[#1b2130] border border-[#2f384f] hover:border-[#d9b468] transition-colors shrink-0 cursor-pointer"
+                >
+                  <PoE2EntityIcon kind={SLOT_ICON_MAP[g.slot] || 'staff'} size={28} />
+                </button>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => openEntry(SLOT_ENTITY_MAP[g.slot] || 'Kostur (Staff)')}
+                    className="font-medium text-sm text-[#d9b468] hover:underline cursor-pointer text-left"
+                  >
+                    {g.slot}
+                  </button>
+                  <div className="text-xs font-mono-num text-[#f2efe9] leading-relaxed">
+                    <RichPoEText text={g.priority} />
+                  </div>
+                  <div className="text-xs text-[#a6aec0]">
+                    <RichPoEText text={g.note} />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Gear Milestones Table & Currencies */}
-      <div className="bg-[#141821] border border-[#2a3142] rounded-xl overflow-x-auto">
-        <table className="w-full text-sm text-left min-w-[620px]">
-          <thead className="bg-[#1b202c] text-[#d9b468] text-xs">
-            <tr>
-              <th className="py-3 px-4 font-semibold">Etap</th>
-              <th className="py-3 px-4 font-semibold">Przykładowe bazy</th>
-              <th className="py-3 px-4 font-semibold">Runy</th>
-              <th className="py-3 px-4 font-semibold">Główny cel</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#222838] text-xs">
-            {GEAR_MILESTONES.map((m) => (
-              <tr key={m.stage} className="hover:bg-[#1a1f2b]">
-                <td className="py-3 px-4 font-mono-num text-[#d9b468] whitespace-nowrap">{m.stage}</td>
-                <td className="py-3 px-4 text-[#f2efe9]">{m.items}</td>
-                <td className="py-3 px-4 text-[#a6aec0]">{m.runes}</td>
-                <td className="py-3 px-4 text-[#cfd4df]">{m.goal}</td>
+      {/* Gear Milestones: mobile cards + desktop table */}
+      <div className="space-y-3">
+        <h3 className="font-display text-xl text-[#f2efe9]">Kamienie milowe ekwipunku</h3>
+
+        <div className="md:hidden space-y-3">
+          {GEAR_MILESTONES.map((m) => (
+            <div key={m.stage} className="bg-[#141821] border border-[#2a3142] rounded-xl p-4 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-[#222838] pb-2">
+                <span className="font-mono-num font-semibold text-[#d9b468]">{m.stage}</span>
+                <span className="inline-flex items-center gap-1.5 text-[#a6aec0]">
+                  <PoE2EntityIcon kind="staff" size={15} />
+                  <span>Progresja bazy</span>
+                </span>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#a6aec0] mb-0.5">Przykładowe bazy</div>
+                <div className="text-[#f2efe9] leading-relaxed"><RichPoEText text={m.items} /></div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#a6aec0] mb-0.5">Runy</div>
+                <div className="text-[#cfd4df] leading-relaxed">
+                  <RichPoEText text={m.runes} />
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#a6aec0] mb-0.5">Główny cel</div>
+                <div className="text-[#cfd4df] leading-relaxed"><RichPoEText text={m.goal} /></div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block bg-[#141821] border border-[#2a3142] rounded-xl overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[660px]">
+            <thead className="bg-[#1b202c] text-[#d9b468] text-xs">
+              <tr>
+                <th className="py-3 px-4 font-semibold">Etap</th>
+                <th className="py-3 px-4 font-semibold">Przykładowe bazy</th>
+                <th className="py-3 px-4 font-semibold">Runy</th>
+                <th className="py-3 px-4 font-semibold">Główny cel</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#222838] text-xs">
+              {GEAR_MILESTONES.map((m) => (
+                <tr key={m.stage} className="hover:bg-[#1a1f2b]">
+                  <td className="py-3 px-4 font-mono-num text-[#d9b468] whitespace-nowrap">{m.stage}</td>
+                  <td className="py-3 px-4 text-[#f2efe9] leading-relaxed">
+                    <RichPoEText text={m.items} />
+                  </td>
+                  <td className="py-3 px-4 text-[#a6aec0] leading-relaxed">
+                    <RichPoEText text={m.runes} />
+                  </td>
+                  <td className="py-3 px-4 text-[#cfd4df] leading-relaxed">
+                    <RichPoEText text={m.goal} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {CURRENCIES.map((c) => (
-          <div key={c.name} className="bg-[#141821] border border-[#2a3142] rounded-xl p-4 space-y-1">
-            <div className="text-xs text-[#a6aec0]">{c.use}</div>
-            <div className="font-display text-base text-[#f2efe9]">{c.name}</div>
-            <p className="text-xs text-[#cfd4df] leading-relaxed">{c.tip}</p>
+      {/* Currencies & Crafting with Dedicated Artwork Banner & Animated Orb Icons */}
+      <div className="space-y-5 pt-4 border-t border-[#2a3142]">
+        <div className="relative rounded-2xl overflow-hidden border border-[#2a3142] min-h-[190px] flex items-end">
+          <img
+            src={ASSET_IMAGES.orbs}
+            alt="Kule craftingu i runy z Path of Exile 2"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-[#0d0f14]/55 to-transparent" />
+          <div className="relative z-10 p-6">
+            <h3 className="font-display text-2xl text-[#f2efe9]">Waluty craftingu, orby i runy</h3>
+            <p className="text-xs text-[#cfd4df] mt-1">Kliknij dowolną kulę lub runę, aby zobaczyć zastosowanie, priorytet i wskazówki.</p>
           </div>
-        ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {CURRENCIES.map((c) => (
+            <button
+              key={c.name}
+              type="button"
+              onClick={() => openEntry(c.name)}
+              className="text-left bg-[#141821] border border-[#2a3142] hover:border-[#d9b468] rounded-xl p-4 flex items-start gap-4 transition-colors cursor-pointer"
+            >
+              <div className="p-2.5 rounded-xl bg-[#1a202e] border border-[#2e3850] shrink-0">
+                <PoE2EntityIcon kind={CURRENCY_ICON_MAP[c.name] || 'regal-orb'} size={34} />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <div className="text-xs text-[#a6aec0]">{c.use}</div>
+                <div className="font-display text-base text-[#f2efe9]">{c.name}</div>
+                <p className="text-xs text-[#cfd4df] leading-relaxed">{c.tip}</p>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -664,10 +879,10 @@ export const ProgressSourcesSection: React.FC<{
                   type="checkbox"
                   checked={done}
                   onChange={() => onToggleCheck(item.id)}
-                  className="mt-0.5 w-4 h-4 accent-[#d9b468]"
+                  className="mt-0.5 w-4 h-4 accent-[#d9b468] shrink-0"
                 />
                 <span className={`text-xs leading-relaxed ${done ? 'text-[#7ec296] line-through' : 'text-[#e6e2d8]'}`}>
-                  {item.label}
+                  <RichPoEText text={item.label} />
                 </span>
               </label>
             );

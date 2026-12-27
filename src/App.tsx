@@ -2,9 +2,15 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { EntityInspectorProvider } from './components/EntityInspector';
 import { Arena3DSection } from './components/Arena3DSection';
 import { AILabSection } from './components/AILabSection';
 import { PassiveTreeView } from './components/PassiveTreeView';
+import {
+  DesignOptionsShowcase,
+  renderDesignOption,
+  type DesignOptionId,
+} from './components/DesignOptionsShowcase';
 import {
   BuildsTierSection,
   HomeSection,
@@ -134,12 +140,55 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
-
-  const dpsResult = useMemo(() => calculatePoE2Dps(skillId, gearState), [skillId, gearState]);
+  const [previewOptionParam] = useState<DesignOptionId | null>(() => {
+    try {
+      const p = Number(new URLSearchParams(window.location.search).get('previewOption'));
+      if (p >= 1 && p <= 5) return p as DesignOptionId;
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+  const [showDesignGallery, setShowDesignGallery] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('previewOption')) return false;
+      if (params.get('autostart') === '1' || params.get('full') === '1') return false;
+      const hash = window.location.hash.replace(/^#/, '') as PageId;
+      if (VALID_PAGES.includes(hash)) return false;
+      return true;
+    } catch {
+      return true;
+    }
+  });
+  const [selectedDesignOption, setSelectedDesignOption] = useState<DesignOptionId | null>(() => {
+    try {
+      const v = Number(localStorage.getItem('poe2_chosen_design_option'));
+      if (v >= 1 && v <= 5) return v as DesignOptionId;
+    } catch {
+      // ignore
+    }
+    return null;
+  });
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
   }, []);
+
+  const handleSelectDesignOption = useCallback(
+    (id: DesignOptionId) => {
+      setSelectedDesignOption(id);
+      try {
+        localStorage.setItem('poe2_chosen_design_option', String(id));
+      } catch {
+        // ignore
+      }
+      showToast(`Wybrano Opcję ${id} — potwierdź w czacie, aby zastosować w całej aplikacji.`);
+    },
+    [showToast]
+  );
+
+  const dpsResult = useMemo(() => calculatePoE2Dps(skillId, gearState), [skillId, gearState]);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -434,8 +483,61 @@ export default function App() {
     showToast('Wylogowano z konta Google.');
   }, [showToast]);
 
+  if (previewOptionParam !== null) {
+    return (
+      <ErrorBoundary>
+        <EntityInspectorProvider
+          onTryOnArena={(id) => {
+            setSkillId(id);
+            setShowDesignGallery(false);
+            navigate('arena');
+          }}
+        >
+          {renderDesignOption(previewOptionParam, () => {
+            window.location.href = '/#arena';
+          })}
+        </EntityInspectorProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  if (showDesignGallery) {
+    return (
+      <ErrorBoundary>
+        <EntityInspectorProvider
+          onTryOnArena={(id) => {
+            setSkillId(id);
+            setShowDesignGallery(false);
+            navigate('arena');
+          }}
+        >
+          <DesignOptionsShowcase
+            selectedOption={selectedDesignOption}
+            onSelectOption={handleSelectDesignOption}
+            onEnterCompendium={() => setShowDesignGallery(false)}
+          />
+          {toastMsg && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#181d28] border border-[#d9b468] text-[#f2efe9] text-xs px-4 py-2.5 rounded-lg shadow-xl"
+            >
+              {toastMsg}
+            </div>
+          )}
+        </EntityInspectorProvider>
+      </ErrorBoundary>
+    );
+  }
+
   return (
     <ErrorBoundary>
+      <EntityInspectorProvider
+        onTryOnArena={(id) => {
+          setSkillId(id);
+          navigate('arena');
+        }}
+      >
       <div className="min-h-screen bg-[#0d0f14] text-[#f2efe9] flex flex-col">
         {/* Strict 3-Zone Top Bar (h-16, single-line, gap-8) */}
         <header className="sticky top-0 z-40 h-16 bg-[#0d0f14]/95 border-b border-[#222838] backdrop-blur-sm">
@@ -637,6 +739,13 @@ export default function App() {
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>PoE2 Kompendium Czarodziejki · Nieoficjalny poradnik fanowski Path of Exile 2</span>
             <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setShowDesignGallery(true)}
+                className="text-[#8fc4f5] hover:underline whitespace-nowrap cursor-pointer"
+              >
+                5 opcji wyglądu
+              </button>
               <a
                 href="/poe2-czarodziejka-kompendium.html"
                 download="poe2-czarodziejka-kompendium.html"
@@ -660,6 +769,7 @@ export default function App() {
           </div>
         )}
       </div>
+      </EntityInspectorProvider>
     </ErrorBoundary>
   );
 }

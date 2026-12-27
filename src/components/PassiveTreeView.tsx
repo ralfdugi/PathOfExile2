@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { PASSIVE_TREE_NODES, type PassiveNodeItem } from '../data/poe2Data';
+import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+import { RichPoEText, useEntityInspector } from './EntityInspector';
+import { findEncyclopediaEntry } from '../data/poe2Encyclopedia';
 
 interface Props {
   characterLevel: number;
@@ -8,6 +11,7 @@ interface Props {
 
 export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApplyBonus }) => {
   const [selectedId, setSelectedId] = useState<string>('secrets-orb');
+  const { openEntry } = useEntityInspector();
   const selected =
     PASSIVE_TREE_NODES.find((n) => n.id === selectedId) ?? PASSIVE_TREE_NODES[0];
 
@@ -16,6 +20,16 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
     if (node.element === 'cold') return '#7ad4ea';
     if (node.element === 'fire') return '#ee8450';
     return '#d9b468';
+  };
+
+  const getNodeIcon = (node: PassiveNodeItem): PoE2IconKind => {
+    if (node.id === 'chaos-inoculation') return 'chaos-inoculation';
+    if (node.id === 'secrets-orb') return 'orb-of-storms';
+    if (node.id === 'branching-bolts') return 'spark';
+    if (node.element === 'lightning') return 'passive-lightning';
+    if (node.element === 'cold') return 'passive-cold';
+    if (node.element === 'fire') return 'passive-fire';
+    return 'passive-utility';
   };
 
   return (
@@ -153,16 +167,27 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
         {/* Selected Node Inspector */}
         <div className="lg:col-span-4 bg-[#141821] border border-[#2a3142] rounded-xl p-6 flex flex-col justify-between gap-5">
           <div className="space-y-3">
-            <div className="text-xs text-[#a6aec0] flex items-center gap-2">
-              <span>{selected.stage}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{selected.points} pkt drzewa</span>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-[#1b202d] border border-[#2f384e] shrink-0">
+                <PoE2EntityIcon kind={getNodeIcon(selected)} size={32} />
+              </div>
+              <div>
+                <div className="text-xs text-[#a6aec0] flex items-center gap-2">
+                  <span>{selected.stage}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{selected.points} pkt drzewa</span>
+                </div>
+                <h3 className="font-display text-2xl text-[#d9b468] leading-tight">{selected.name}</h3>
+              </div>
             </div>
-            <h3 className="font-display text-2xl text-[#d9b468]">{selected.name}</h3>
-            <p className="text-sm text-[#e6e2d8] leading-relaxed">{selected.effect}</p>
+            <p className="text-sm text-[#e6e2d8] leading-relaxed">
+              <RichPoEText text={selected.effect} />
+            </p>
             <div className="pt-3 border-t border-[#2a3142]">
               <div className="text-xs text-[#a6aec0] mb-1">Wpływ na statystyki</div>
-              <div className="font-mono-num text-sm text-[#f2efe9]">{selected.statBoost}</div>
+              <div className="font-mono-num text-sm text-[#f2efe9]">
+                <RichPoEText text={selected.statBoost} />
+              </div>
             </div>
             {selected.id === 'chaos-inoculation' && (
               <div className="p-3 bg-[#241b1e] border border-[#5c363e] rounded-lg text-xs text-[#f2c4c4] leading-relaxed">
@@ -171,15 +196,26 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             )}
           </div>
 
-          {onSelectApplyBonus && (
-            <button
-              type="button"
-              onClick={() => onSelectApplyBonus(selected)}
-              className="w-full px-4 py-2.5 text-sm font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] transition-colors cursor-pointer"
-            >
-              Przetestuj wpływ na Arenie 3D
-            </button>
-          )}
+          <div className="space-y-2">
+            {findEncyclopediaEntry(selected.name) && (
+              <button
+                type="button"
+                onClick={() => openEntry(selected.name)}
+                className="w-full px-4 py-2 text-xs font-medium border border-[#3d465c] text-[#f2efe9] rounded-lg hover:border-[#d9b468] transition-colors cursor-pointer"
+              >
+                Pokaż pełny opis i statystyki
+              </button>
+            )}
+            {onSelectApplyBonus && (
+              <button
+                type="button"
+                onClick={() => onSelectApplyBonus(selected)}
+                className="w-full px-4 py-2.5 text-sm font-medium bg-[#d9b468] text-[#0d0f14] rounded-lg hover:bg-[#e7c782] transition-colors cursor-pointer"
+              >
+                Przetestuj wpływ na Arenie 3D
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -203,10 +239,17 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                   selected.id === n.id ? 'bg-[#1e2433]' : ''
                 }`}
               >
-                <td className="py-3 px-4 font-medium text-[#f2efe9]">{n.name}</td>
+                <td className="py-3 px-4 font-medium text-[#f2efe9]">
+                  <span className="inline-flex items-center gap-2">
+                    <PoE2EntityIcon kind={getNodeIcon(n)} size={18} />
+                    {n.name}
+                  </span>
+                </td>
                 <td className="py-3 px-4 text-[#a6aec0]">{n.stage}</td>
                 <td className="py-3 px-4 text-right font-mono-num text-[#d9b468]">{n.points}</td>
-                <td className="py-3 px-4 text-[#cdd3df]">{n.effect}</td>
+                <td className="py-3 px-4 text-[#cdd3df]">
+                  <RichPoEText text={n.effect} />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -30,4 +30,8 @@ test('buildStandaloneCompendiumHtml generates valid offline Polish HTML with esc
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;Build'));
   assert.ok(!html.includes('<img src=x onerror=alert(1)>'));
   assert.ok(html.includes('12'));
+  assert.ok(html.includes('poe-ico'));
+  assert.ok(html.includes('data-open-entity="Frost Bomb"'));
+  assert.ok(html.includes('30% → 50%'));
+  assert.ok(html.includes('0.80 s'));
 });

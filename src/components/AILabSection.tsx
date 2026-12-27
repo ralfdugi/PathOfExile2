@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { BuildRoute, DpsResult, GearAndPassiveState } from '../lib/poe2Math';
 import { SEARCH_CORPUS, type SearchCorpusDoc } from '../data/poe2Data';
+import { PoE2EntityIcon } from './PoE2Icons';
 
 interface Props {
   route: BuildRoute;
@@ -609,7 +610,10 @@ export const AILabSection: React.FC<Props> = ({
           {decisionData && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0]">Gotowość pod Chaos Inoculation</div>
+                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+                  <PoE2EntityIcon kind="chaos-inoculation" size={16} />
+                  <span>Gotowość pod Chaos Inoculation</span>
+                </div>
                 <div className="font-mono-num text-2xl font-semibold text-[#f2efe9]">
                   {decisionData.ci_ready ? `${Math.round(decisionData.ci_ready.noul * 100)}%` : '—'}
                 </div>
@@ -618,7 +622,10 @@ export const AILabSection: React.FC<Props> = ({
                 </div>
               </div>
               <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0]">Priorytet ulepszenia slotu</div>
+                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+                  <PoE2EntityIcon kind="staff" size={16} />
+                  <span>Priorytet ulepszenia slotu</span>
+                </div>
                 <div className="text-sm font-semibold text-[#d9b468]">
                   {decisionData.priority_slot
                     ? slotNames[decisionData.priority_slot.choice] || decisionData.priority_slot.choice
@@ -629,7 +636,10 @@ export const AILabSection: React.FC<Props> = ({
                 </div>
               </div>
               <div className="bg-[#1a1f2b] border border-[#2a3142] rounded-xl p-4 space-y-2">
-                <div className="text-xs text-[#a6aec0]">Ocena gotowości (skala 0–4)</div>
+                <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+                  <PoE2EntityIcon kind="spell-damage" size={16} />
+                  <span>Ocena gotowości (skala 0–4)</span>
+                </div>
                 <div className="font-mono-num text-2xl font-semibold text-[#7ec296]">
                   {decisionData.readiness_score ? decisionData.readiness_score.score.toFixed(2) : '—'}
                 </div>

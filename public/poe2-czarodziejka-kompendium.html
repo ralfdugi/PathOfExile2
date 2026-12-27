@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0f14'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23d9b468' stroke-width='1.5'/%3E%3Cpath d='M17 6l-6 11h5l-1 9 6-11h-5z' fill='%23f5d37f'/%3E%3C/svg%3E" />
   <title>PoE2 Czarodziejka Kompendium (Offline HTML)</title>
-  <meta name="description" content="Samodzielny, działający offline poradnik Path of Exile 2 (Sorceress / Stormweaver) z kalkulatorem DPS, drzewkiem pasywnym, levelingiem 5-90 i checklistą." />
+  <meta name="description" content="Samodzielny, działający offline poradnik Path of Exile 2 (Sorceress / Stormweaver) z grafikami, podsumowaniami PoE2DB, kalkulatorem DPS, drzewkiem pasywnym i levelingiem 5-90." />
   <style>
     :root { --bg:#0d0f14; --s1:#141821; --s2:#1b2130; --bd:#2a3142; --tx:#f2efe9; --mu:#a6aec0; --gd:#d9b468; --ok:#7ec296; --bl:#8fc4f5; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); line-height:1.55; }
     header { position:sticky; top:0; z-index:20; background:rgba(13,15,20,.96); border-bottom:1px solid var(--bd); padding:14px 20px; }
     .head-in { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-    .brand { font-family:Georgia,serif; font-size:20px; letter-spacing:.03em; font-weight:700; }
+    .brand { font-family:Georgia,serif; font-size:20px; letter-spacing:.03em; font-weight:700; display:flex; align-items:center; gap:8px; }
     .brand span { color:var(--gd); }
     nav { display:flex; flex-wrap:wrap; gap:6px; }
     nav button { background:var(--s1); color:var(--mu); border:1px solid var(--bd); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
@@ -20,9 +21,18 @@
     section { display:none; animation:fade .16s ease; }
     section.active { display:block; }
     @keyframes fade { from { opacity:.2; transform:translateY(3px); } to { opacity:1; transform:none; } }
+    @keyframes poePulse { 0%,100% { transform:scale(1); opacity:.92; } 50% { transform:scale(1.07); opacity:1; } }
+    @keyframes poeSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    @keyframes poeGlint { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.28); } }
+    .poe-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
+    .poe-pulse { transform-origin:center; animation:poePulse 2.6s ease-in-out infinite; }
+    .poe-spin { transform-origin:center; animation:poeSpin 14s linear infinite; }
+    .poe-glint { animation:poeGlint 2.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .poe-pulse,.poe-spin,.poe-glint { animation:none !important; } }
     h1,h2,h3,h4 { font-family:Georgia,serif; margin:0 0 8px; }
     h1 { font-size:32px; }
     h2 { font-size:24px; color:var(--tx); margin-bottom:14px; }
+    h3 { margin-top:18px; }
     p { margin:0 0 10px; }
     a { color:var(--bl); text-decoration:none; }
     a:hover { text-decoration:underline; }
@@ -33,17 +43,33 @@
     .meta { font-size:12px; color:var(--mu); margin-bottom:4px; }
     .hero { background:linear-gradient(135deg,#181e2c 0%,#0f131b 100%); border:1px solid var(--bd); border-radius:16px; padding:28px; margin-bottom:20px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
     .card { background:var(--s1); border:1px solid var(--bd); border-radius:12px; padding:16px; }
     .card-active { border-color:var(--gd); }
+    .card-btn { width:100%; text-align:left; color:inherit; font:inherit; cursor:pointer; transition:border-color .15s, background .15s; }
+    .card-btn:hover { border-color:var(--gd); background:#181e2b; }
+    .row-ico { display:flex; align-items:flex-start; gap:12px; }
+    .inline-ico { display:inline-flex; align-items:center; gap:6px; }
+    .ico-box { background:#1a202e; border:1px solid #2e3850; border-radius:10px; padding:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+    .btn-gold { background:var(--gd); color:#0d0f14; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+    .btn-gold:hover { background:#e6c57f; }
+    .btn-ghost { background:transparent; color:var(--mu); border:1px solid #3d465c; border-radius:8px; padding:8px 14px; font-size:12px; cursor:pointer; }
+    .btn-ghost:hover { border-color:var(--gd); color:var(--tx); }
     details.skill-item { cursor:pointer; }
-    details.skill-item summary { list-style:none; display:flex; flex-direction:column; gap:2px; }
+    details.skill-item summary { list-style:none; }
     details.skill-item summary::-webkit-details-marker { display:none; }
     .details-body { margin-top:12px; padding-top:12px; border-top:1px solid #222838; font-size:13px; }
     table { width:100%; border-collapse:collapse; font-size:13px; background:var(--s1); border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
     th,td { padding:10px 12px; border-bottom:1px solid #222838; text-align:left; vertical-align:top; }
     th { background:var(--s2); color:var(--gd); font-weight:600; }
     .table-wrap { overflow-x:auto; margin-bottom:16px; }
+    @media (max-width:680px) {
+      .resp-table thead { display:none; }
+      .resp-table, .resp-table tbody, .resp-table tr, .resp-table td { display:block; width:100%; }
+      .resp-table tr { border-bottom:1px solid var(--bd); padding:10px 12px; }
+      .resp-table td { border:none; padding:4px 0; }
+      .resp-table td::before { content:attr(data-label); display:block; font-size:11px; color:var(--mu); margin-bottom:2px; }
+    }
     .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:16px; }
     label.ctrl { display:block; font-size:12px; color:var(--mu); }
     label.ctrl input[type="range"], label.ctrl select { width:100%; margin-top:6px; accent-color:var(--gd); }
@@ -62,6 +88,12 @@
     .tog input { accent-color:var(--gd); }
     ul.clean { margin:0; padding-left:18px; }
     ul.clean li { margin-bottom:8px; font-size:13px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--s1); border:1px solid #3d465c; border-radius:16px; max-width:620px; width:100%; max-height:88vh; overflow-y:auto; padding:22px; }
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; margin:12px 0; }
+    .stat-box { background:var(--s2); border:1px solid #262d3d; border-radius:8px; padding:8px 10px; }
+    .tip-box { background:#1a202c; border:1px solid #2e384e; border-radius:10px; padding:10px 12px; font-size:12px; margin-top:12px; }
     footer { max-width:1180px; margin:0 auto; padding:18px 20px 36px; border-top:1px solid var(--bd); font-size:12px; color:#7c8599; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
     @media print { header, nav, .no-print { display:none !important; } section { display:block !important; page-break-inside:avoid; margin-bottom:24px; } }
   </style>
@@ -69,7 +101,7 @@
 <body>
   <header>
     <div class="head-in">
-      <div class="brand">PoE2 <span>Kompendium</span> · Offline</div>
+      <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#231f10" stroke="#e8d474" stroke-width="1.2"/><path d="M13 3L7 13h5l-1 8 6-10h-5l1-8z" fill="#f7e78b" class="poe-glint"/></svg><span>PoE2 <span>Kompendium</span> · Offline</span></div>
       <nav aria-label="Sekcje kompendium">
         <button type="button" data-tab="start" class="active">Start &amp; Buildy</button>
         <button type="button" data-tab="leveling">Leveling 5–90</button>
@@ -87,33 +119,48 @@
       <div class="hero">
         <div class="meta gold">Path of Exile 2 · Sorceress → Stormweaver · Dane 1.0 / 1.0.1 · Wygenerowano: 27.12.2026</div>
         <h1>Kompendium Czarodziejki — wersja samodzielna (.html)</h1>
-        <p class="muted">Działa w całości offline bez serwera. Zawiera ścieżki buildów, kartę levelingu 5–90, 10 umiejętności, mapę drzewka pasywnego, priorytety ekwipunku, kalkulator DPS oraz checklistę zapisującą postęp w przeglądarce.</p>
+        <p class="muted">Działa w całości offline bez serwera. Każda umiejętność, waluta craftingu, runa i slot ekwipunku ma własną animowaną ikonę oraz klikalne okno z podsumowaniem statystyk (PoE2DB).</p>
         <p class="small">Aktywny kierunek: <strong class="gold">Błyskawice / Stormweaver</strong> · Poziom startowy: <strong class="mono gold">14</strong> · Checklista: <strong class="mono">0/12</strong></p>
       </div>
       <h2>Katalog buildów i Tier lista</h2>
       <div class="grid">
       <div class="card card-active">
-        <div class="meta"><span style="color:#e8d474;font-weight:600">Tier S</span> · Polecana ścieżka startowa</div>
-        <h3>Błyskawice / Stormweaver</h3>
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#231f10" stroke="#e8d474" stroke-width="1.2"/><path d="M13 3L7 13h5l-1 8 6-10h-5l1-8z" fill="#f7e78b" class="poe-glint"/></svg></div>
+          <div>
+            <div class="meta"><span style="color:#e8d474;font-weight:600">Tier S</span> · Polecana ścieżka startowa</div>
+            <h3>Błyskawice / Stormweaver</h3>
+          </div>
+        </div>
         <p>Spark na starcie, Ember Fusillade + Orb of Storms w kampanii, powrót do Spark i opcjonalna Comet w endgame.</p>
-        <p class="mono muted">Spark → Ember Fusillade + Orb of Storms → Spark → Cast on Elemental Ailment + Comet</p>
-        <p class="small">Najpełniej udokumentowana trasa poziomowa i drzewko pasywne. Nie wymaga unikatów do ukończenia kampanii.</p>
+        <p class="mono muted small">Spark → Ember Fusillade + Orb of Storms → Spark → Cast on Elemental Ailment + Comet</p>
+        <p class="small muted">Najpełniej udokumentowana trasa poziomowa i drzewko pasywne. Nie wymaga unikatów do ukończenia kampanii.</p>
       </div>
 
       <div class="card">
-        <div class="meta"><span style="color:#7ad4ea;font-weight:600">Tier A</span> · Kontrola i zamrażanie</div>
-        <h3>Lód / Comet</h3>
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0d1926" stroke="#7ad4ea" stroke-width="1.2"/><path d="M18 5L10 13" stroke="#93e2ff" stroke-width="2.8" stroke-linecap="round" opacity="0.6"/><polygon points="8.5,11 13,12.5 11.5,17.5 6.8,16.5" fill="#7ad4ea" stroke="#e4f9ff" stroke-width="0.7" class="poe-glint"/></svg></div>
+          <div>
+            <div class="meta"><span style="color:#7ad4ea;font-weight:600">Tier A</span> · Kontrola i zamrażanie</div>
+            <h3>Lód / Comet</h3>
+          </div>
+        </div>
         <p>Frost Bomb, Cold Infusions, kontrola tłumu przez freeze i późniejsza Comet w setupie hybrydowym.</p>
-        <p class="mono muted">Spark/Frost Bomb → Cold Infusions → Hybrydowy Stormweaver → Comet</p>
-        <p class="small">Wspólna baza z drzewkiem Stormweaver. Traktuj pasywy jako wariant hybrydowy przed zdobyciem sprzętu endgame.</p>
+        <p class="mono muted small">Spark/Frost Bomb → Cold Infusions → Hybrydowy Stormweaver → Comet</p>
+        <p class="small muted">Wspólna baza z drzewkiem Stormweaver. Traktuj pasywy jako wariant hybrydowy przed zdobyciem sprzętu endgame.</p>
       </div>
 
       <div class="card">
-        <div class="meta"><span style="color:#ee8450;font-weight:600">Tier B</span> · Eksplozje i podpalenie</div>
-        <h3>Ogień / Firestorm</h3>
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#26120b" stroke="#f07840" stroke-width="1.2"/><ellipse cx="12" cy="7.5" rx="5.5" ry="2.2" fill="#462015" stroke="#ee8450" stroke-width="0.9"/><path d="M8.5 10l-1.5 6M12.5 10l-1 7.5M16 10l-1.2 5.5" stroke="#ffbe66" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div>
+            <div class="meta"><span style="color:#ee8450;font-weight:600">Tier B</span> · Eksplozje i podpalenie</div>
+            <h3>Ogień / Firestorm</h3>
+          </div>
+        </div>
         <p>Flame Wall, Ember Fusillade i Firestorm. Wysoki burst na bossach przy odpowiednim doborze kosturu.</p>
-        <p class="mono muted">Flame Wall + Spark → Ember Fusillade → Firestorm (Akty 5–6)</p>
-        <p class="small">Wymaga osobnego dostrojenia końcowego drzewka. Nie kopiuj bezkrytycznie węzłów czystego Spark.</p>
+        <p class="mono muted small">Flame Wall + Spark → Ember Fusillade → Firestorm (Akty 5–6)</p>
+        <p class="small muted">Wymaga osobnego dostrojenia końcowego drzewka. Nie kopiuj bezkrytycznie węzłów czystego Spark.</p>
       </div></div>
     </section>
 
@@ -128,14 +175,70 @@
         </div>
         <div id="lvl-card" class="grid-2"></div>
       </div>
-      <h3>Rotacja na bossów</h3>
-      <div class="grid"><div class="card"><div class="meta gold">Krok 1</div><h4>Sigil of Power (Set II)</h4><p class="small">Postaw krąg wzmocnienia w miejscu walki, jeśli masz Chiming Staff.</p></div>
-<div class="card"><div class="meta gold">Krok 2</div><h4>Orb of Storms</h4><p class="small">Rzuć kulę w zasięgu bossa — wyzwala łańcuchy błyskawic i generuje Lightning Infusions.</p></div>
-<div class="card"><div class="meta gold">Krok 3</div><h4>Frost Bomb</h4><p class="small">Nałóż Exposure obniżające odporności żywiołów oraz zdobądź Cold Infusion.</p></div>
-<div class="card"><div class="meta gold">Krok 4</div><h4>Elemental Weakness</h4><p class="small">Rzuć klątwę na mocnego bossa, aby jeszcze mocniej obniżyć jego odporności.</p></div>
-<div class="card"><div class="meta gold">Krok 5</div><h4>Ember Fusillade / Spark</h4><p class="small">Główna seria obrażeń przez Flame Wall i w zasięgu Orb of Storms.</p></div>
-<div class="card"><div class="meta gold">Krok 6</div><h4>Firestorm (od Aktu 5)</h4><p class="small">Dodatkowe obrażenia na trudniejszych bossach w fazach bez uników.</p></div>
-<div class="card"><div class="meta gold">Krok 7</div><h4>Pozycjonowanie i Mana Tempest</h4><p class="small">Unikaj telegraphed attacks; z Mana Tempest korzystaj krótko i wychodź z kręgu.</p></div></div>
+      <h3>Rotacja na bossów (kliknij krok po statystyki)</h3>
+      <div class="grid">
+      <button type="button" class="card card-btn" data-open-entity="Sigil of Power">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1d180e" stroke="#d9b468" stroke-width="1.3"/><rect x="7.5" y="7.5" width="9" height="9" fill="none" stroke="#f2d388" stroke-width="1.1" transform="rotate(45 12 12)" class="poe-spin"/><circle cx="12" cy="12" r="2.5" fill="#fff0b8" class="poe-pulse"/></svg></div>
+          <span class="meta gold mono">Krok 1</span>
+        </div>
+        <h4>Sigil of Power (Set II)</h4>
+        <p class="small muted" style="margin:0">Postaw krąg wzmocnienia w miejscu walki, jeśli masz Chiming Staff.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Orb of Storms">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#101a28" stroke="#6db6f5" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="8" ry="3.4" fill="none" stroke="#e8d474" stroke-width="1.2" class="poe-spin"/><circle cx="12" cy="12" r="3.4" fill="#9cd3ff" class="poe-pulse"/></svg></div>
+          <span class="meta gold mono">Krok 2</span>
+        </div>
+        <h4>Orb of Storms</h4>
+        <p class="small muted" style="margin:0">Rzuć kulę w zasięgu bossa — wyzwala łańcuchy błyskawic i generuje Lightning Infusions.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Frost Bomb">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0f1d28" stroke="#7ad4ea" stroke-width="1.2"/><polygon points="12,4 15.5,8.5 20,12 15.5,15.5 12,20 8.5,15.5 4,12 8.5,8.5" fill="#7ad4ea" opacity="0.88" class="poe-pulse"/><polygon points="12,7.5 14.5,12 12,16.5 9.5,12" fill="#e6f9ff"/></svg></div>
+          <span class="meta gold mono">Krok 3</span>
+        </div>
+        <h4>Frost Bomb</h4>
+        <p class="small muted" style="margin:0">Nałóż Exposure obniżające odporności żywiołów oraz zdobądź Cold Infusion.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Elemental Weakness">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1a1426" stroke="#b98cf0" stroke-width="1.2"/><polygon points="12,5 18,16 6,16" fill="none" stroke="#d7b6ff" stroke-width="1.3" class="poe-spin"/><circle cx="12" cy="12.5" r="2.2" fill="#e87979" class="poe-pulse"/></svg></div>
+          <span class="meta gold mono">Krok 4</span>
+        </div>
+        <h4>Elemental Weakness</h4>
+        <p class="small muted" style="margin:0">Rzuć klątwę na mocnego bossa, aby jeszcze mocniej obniżyć jego odporności.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Ember Fusillade">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#24130d" stroke="#ee8450" stroke-width="1.2"/><path d="M5 17l6-10 1 2-5 9z" fill="#ffbe6b"/><path d="M10 18l6-12 1.2 2.2-5.4 10.6z" fill="#ff7f3b"/><circle cx="16.5" cy="7.5" r="2.2" fill="#ffe19e" class="poe-pulse"/></svg></div>
+          <span class="meta gold mono">Krok 5</span>
+        </div>
+        <h4>Ember Fusillade / Spark</h4>
+        <p class="small muted" style="margin:0">Główna seria obrażeń przez Flame Wall i w zasięgu Orb of Storms.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Firestorm">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#26120b" stroke="#f07840" stroke-width="1.2"/><ellipse cx="12" cy="7.5" rx="5.5" ry="2.2" fill="#462015" stroke="#ee8450" stroke-width="0.9"/><path d="M8.5 10l-1.5 6M12.5 10l-1 7.5M16 10l-1.2 5.5" stroke="#ffbe66" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <span class="meta gold mono">Krok 6</span>
+        </div>
+        <h4>Firestorm (od Aktu 5)</h4>
+        <p class="small muted" style="margin:0">Dodatkowe obrażenia na trudniejszych bossach w fazach bez uników.</p>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Mana Tempest">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="ico-box"><svg width="24" height="24" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#10182a" stroke="#72b6ff" stroke-width="1.2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#9bd0ff" stroke-width="1.2" stroke-dasharray="3 2" class="poe-spin"/><path d="M13 6l-3 6h3l-2 6" fill="none" stroke="#f2e28d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="meta gold mono">Krok 7</span>
+        </div>
+        <h4>Pozycjonowanie i Mana Tempest</h4>
+        <p class="small muted" style="margin:0">Unikaj telegraphed attacks; z Mana Tempest korzystaj krótko i wychodź z kręgu.</p>
+      </button></div>
     </section>
 
     <section id="tab-skills">
@@ -143,141 +246,211 @@
       <div class="grid-2">
       <details class="card skill-item">
         <summary>
-          <span class="meta">Błyskawice · Główny atak pociskami</span>
-          <strong>Spark — Iskra</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#231f10" stroke="#e8d474" stroke-width="1.2"/><path d="M13 3L7 13h5l-1 8 6-10h-5l1-8z" fill="#f7e78b" class="poe-glint"/></svg></div>
+            <div>
+              <span class="meta">Błyskawice · Główny atak pociskami</span>
+              <strong>Spark — Iskra</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Startuje jako podstawowe zaklęcie w Akcie 1 i wraca jako główny skill endgame po zdobyciu Branching Bolts i dobrego kosturu.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Projectile Acceleration, Efficiency I, Arcane Surge</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Living Lightning I, Elemental Penetration, Pierce / Lightning Mastery</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur: +poziomy zaklęć, Spell Damage, Lightning Damage, Cast Speed. Pasywy: Raw Power, Practiced Signs, Stormcharged, Branching Bolts.</p>
-          <p><a href="https://poe2db.tw/us/Spark" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Spark">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Błyskawice · Synergia &amp; Infuzje</span>
-          <strong>Orb of Storms — Kula burzy</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#101a28" stroke="#6db6f5" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="8" ry="3.4" fill="none" stroke="#e8d474" stroke-width="1.2" class="poe-spin"/><circle cx="12" cy="12" r="3.4" fill="#9cd3ff" class="poe-pulse"/></svg></div>
+            <div>
+              <span class="meta">Błyskawice · Synergia &amp; Infuzje</span>
+              <strong>Orb of Storms — Kula burzy</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Kluczowa strefa: wyzwala łańcuchy błyskawic przy rzucaniu innych zaklęć w zasięgu i generuje Lightning Infusions.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Unleash, Overabundance I</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Overabundance II, Efficiency II</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur z Spell Damage i +poziomami. Pasywy: Secrets of the Orb (+1 limit Orb Skills), Empowering Infusions.</p>
-          <p><a href="https://poe2db.tw/us/Orb_of_Storms" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Orb of Storms">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Ogień · Główny DPS kampanii (od poz. 14)</span>
-          <strong>Ember Fusillade — Salwa żarów</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#24130d" stroke="#ee8450" stroke-width="1.2"/><path d="M5 17l6-10 1 2-5 9z" fill="#ffbe6b"/><path d="M10 18l6-12 1.2 2.2-5.4 10.6z" fill="#ff7f3b"/><circle cx="16.5" cy="7.5" r="2.2" fill="#ffe19e" class="poe-pulse"/></svg></div>
+            <div>
+              <span class="meta">Ogień · Główny DPS kampanii (od poz. 14)</span>
+              <strong>Ember Fusillade — Salwa żarów</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Odblokowuje się od Uncut Skill Gem tier 5 (poz. 14). Zużywa Lightning Infusion, aby żary tworzyły łańcuchy błyskawic.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Compressed Duration I, Swift Affliction I</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Compressed Duration II, Swift Affliction II, Rapid Casting I</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Kostur: +all Spell Skills, Cast Speed, Spell/Elemental Damage, extra elemental damage. Pasywy: Raw Power, Potent Incantation, Empowering Infusions.</p>
-          <p><a href="https://poe2db.tw/us/Ember_Fusillade" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Ember Fusillade">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
-      <details class="card skill-item">
+      <details class="card skill-item" open>
         <summary>
-          <span class="meta">Lód · Exposure &amp; Cold Infusion</span>
-          <strong>Frost Bomb — Lodowa bomba</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0f1d28" stroke="#7ad4ea" stroke-width="1.2"/><polygon points="12,4 15.5,8.5 20,12 15.5,15.5 12,20 8.5,15.5 4,12 8.5,8.5" fill="#7ad4ea" opacity="0.88" class="poe-pulse"/><polygon points="12,7.5 14.5,12 12,16.5 9.5,12" fill="#e6f9ff"/></svg></div>
+            <div>
+              <span class="meta">Lód · Exposure &amp; Cold Infusion</span>
+              <strong>Frost Bomb — Lodowa bomba</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Narzędzie na bossów: obniża odporności żywiołów (Exposure) i daje Cold Infusion. Utrzymuj aktualny poziom klejnotu.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Rapid Casting I</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Potent Exposure, Spell Cascade</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Broń z +poziomami Spell Skills, biżuteria z maną/odpornościami. Pasywy: Overexposure, Master of Hexes.</p>
-          <p><a href="https://poe2db.tw/us/Frost_Bomb" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Frost Bomb">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Ogień · Wzmocnienie pocisków</span>
-          <strong>Flame Wall — Ściana ognia</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#26120c" stroke="#ee8450" stroke-width="1.1"/><path d="M7 18c-.5-3 1.2-4.8 1-7 1.8 1 2.2 2.5 2.4 4 .5-2.6 1.8-5.6 1.6-8 2.2 1.8 3.2 4.3 2.8 7 1-1.3 1.6-2.8 1.5-4.3 1.7 1.7 2.2 4.8 1 8.3z" fill="#ff984a" class="poe-pulse"/><path d="M10 18c0-2 1-3.5 2-5 1 1.5 2 3 2 5z" fill="#ffe49e"/></svg></div>
+            <div>
+              <span class="meta">Ogień · Wzmocnienie pocisków</span>
+              <strong>Flame Wall — Ściana ognia</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Stawiaj ścianę na torze pocisków. Każda Spark lub Ember Fusillade przechodząca przez ścianę zyskuje dodatkowe obrażenia ognia.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Prolonged Duration I, Rapid Casting I</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Prolonged Duration II, Rapid Casting II</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Ogólne obrażenia zaklęć i żywiołów. Nie inwestuj w ignite bez dedykowanego źródła podpalenia.</p>
-          <p><a href="https://poe2db.tw/us/Flame_Wall" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Flame Wall">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Ogień · Dodatkowy burst na bossa</span>
-          <strong>Firestorm — Burza ognia</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#26120b" stroke="#f07840" stroke-width="1.2"/><ellipse cx="12" cy="7.5" rx="5.5" ry="2.2" fill="#462015" stroke="#ee8450" stroke-width="0.9"/><path d="M8.5 10l-1.5 6M12.5 10l-1 7.5M16 10l-1.2 5.5" stroke="#ffbe66" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div>
+              <span class="meta">Ogień · Dodatkowy burst na bossa</span>
+              <strong>Firestorm — Burza ognia</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Dostępny w Aktach 5–6. Rzuć bezpośrednio na bossa i kontynuuj rotację Ember Fusillade lub Spark.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Rising Tempest, Controlled Destruction</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Considered Casting, Deliberation</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Spell/Fire/Elemental Damage, Cast Speed oraz penetracja odporności.</p>
-          <p><a href="https://poe2db.tw/us/Firestorm" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Firestorm">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Lód · Endgame Burst (CoEA)</span>
-          <strong>Comet — Kometa</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0d1926" stroke="#7ad4ea" stroke-width="1.2"/><path d="M18 5L10 13" stroke="#93e2ff" stroke-width="2.8" stroke-linecap="round" opacity="0.6"/><polygon points="8.5,11 13,12.5 11.5,17.5 6.8,16.5" fill="#7ad4ea" stroke="#e4f9ff" stroke-width="0.7" class="poe-glint"/></svg></div>
+            <div>
+              <span class="meta">Lód · Endgame Burst (CoEA)</span>
+              <strong>Comet — Kometa</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Potężne zaklęcie zimna do późnego endgame, wyzwalane przez Cast on Elemental Ailment. Nie jest umiejętnością startową.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Wariant końcowy — nie używaj w Akcie 1–4</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Wysoka ES, +Spell Levels, Cold/Elemental Damage. Call of the Brotherhood i Shaper of Storms dla konfiguracji CoEA.</p>
-          <p><a href="https://poe2db.tw/us/Comet" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Comet">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Błyskawice · Opcjonalny burst buff</span>
-          <strong>Mana Tempest — Burza many</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#10182a" stroke="#72b6ff" stroke-width="1.2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#9bd0ff" stroke-width="1.2" stroke-dasharray="3 2" class="poe-spin"/><path d="M13 6l-3 6h3l-2 6" fill="none" stroke="#f2e28d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+              <span class="meta">Błyskawice · Opcjonalny burst buff</span>
+              <strong>Mana Tempest — Burza many</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Zwiększa obrażenia zaklęć kosztem ogromnego drenażu many. Wejdź w krąg na serię strzałów i szybko wyjdź.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Efficiency II</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Efficiency II, Mobility</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Regeneracja many, Open Mind, cost efficiency.</p>
-          <p><a href="https://poe2db.tw/us/Mana_Tempest" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Mana Tempest">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Lód · Debuff na bossy</span>
-          <strong>Elemental Weakness — Klątwa żywiołów</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1a1426" stroke="#b98cf0" stroke-width="1.2"/><polygon points="12,5 18,16 6,16" fill="none" stroke="#d7b6ff" stroke-width="1.3" class="poe-spin"/><circle cx="12" cy="12.5" r="2.2" fill="#e87979" class="poe-pulse"/></svg></div>
+            <div>
+              <span class="meta">Lód · Debuff na bossy</span>
+              <strong>Elemental Weakness — Klątwa żywiołów</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Obniża odporności żywiołów silnych przeciwników i bossów. Kluczowy mnożnik obrażeń w trudnych starciach.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Focused Curse</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Focused Curse, Expanse</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Weapon Set II z premią do curse magnitude i Exposure effect. Pasywy: Overexposure, Master of Hexes.</p>
-          <p><a href="https://poe2db.tw/us/Elemental_Weakness" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Elemental Weakness">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details>
 
       <details class="card skill-item">
         <summary>
-          <span class="meta">Błyskawice · Persistent Skill (Spirit)</span>
-          <strong>Mana Remnants — Pozostałości many</strong>
+          <div class="row-ico">
+            <div class="ico-box"><svg width="30" height="30" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0f1829" stroke="#6aa6f7" stroke-width="1.2"/><path d="M12 5c3 4 4.5 6.5 4.5 9a4.5 4.5 0 01-9 0c0-2.5 1.5-5 4.5-9z" fill="#5da6ff" stroke="#cce4ff" stroke-width="0.8"/></svg></div>
+            <div>
+              <span class="meta">Błyskawice · Persistent Skill (Spirit)</span>
+              <strong>Mana Remnants — Pozostałości many</strong>
+            </div>
+          </div>
         </summary>
         <div class="details-body">
           <p>Umiejętność za Spirit wspomagająca utrzymanie many w długich walkach. Wymaga wolnego budżetu Spirit.</p>
           <p><span class="gold">Wczesne wsparcia:</span> Harmonic Remnants I</p>
           <p><span class="gold">Wsparcia rozwinięte / endgame:</span> Harmonic Remnants II, Remnant Potency</p>
           <p class="muted"><span class="gold">Przedmioty i pasywy:</span> Spirit na napierśniku/amulecie oraz regeneracja many. Nie rezerwuj ponad dostępny limit Spirit.</p>
-          <p><a href="https://poe2db.tw/us/Mana_Remnants" target="_blank" rel="noopener noreferrer">Zobacz w PoE2DB ↗</a></p>
+          <p style="margin-top:10px">
+            <button type="button" class="btn-gold" data-open-entity="Mana Remnants">Podsumowanie i statystyki (PoE2DB)</button>
+          </p>
         </div>
       </details></div>
     </section>
@@ -389,57 +562,213 @@
       <div class="table-wrap">
         <table>
           <thead><tr><th>Węzeł</th><th>Etap</th><th>Próg pkt</th><th>Działanie</th></tr></thead>
-          <tbody><tr><td><strong>Raw Power</strong></td><td>Akt 1</td><td class="mono gold">4</td><td>Obrażenia zaklęć + Inteligencja (+20% Spell Damage, +10 INT)</td></tr>
-<tr><td><strong>Practiced Signs</strong></td><td>Akt 1</td><td class="mono gold">7</td><td>Szybkość rzucania zaklęć (+12% Cast Speed)</td></tr>
-<tr><td><strong>Elemental Force</strong></td><td>Akt 1</td><td class="mono gold">11</td><td>Obrażenia żywiołów + odporności (+18% Elemental Damage, +8% All Res)</td></tr>
-<tr><td><strong>Potent Incantation</strong></td><td>Akt 1</td><td class="mono gold">15</td><td>Silny skok Spell Damage (wyższy koszt many) (+30% Spell Damage)</td></tr>
-<tr><td><strong>Open Mind</strong></td><td>Akt 2</td><td class="mono gold">21</td><td>Regeneracja many do utrzymania rotacji (+25% Mana Regen)</td></tr>
-<tr><td><strong>Secrets of the Orb</strong></td><td>Akt 2</td><td class="mono gold">26</td><td>+1 limit umiejętności typu Orb (+1 Orb Limit, +20% Orb Duration)</td></tr>
-<tr><td><strong>Empowering Infusions</strong></td><td>Akt 2</td><td class="mono gold">30</td><td>Premia do Spell Damage po zużyciu Infuzji (+35% Spell Damage (on Infusion))</td></tr>
-<tr><td><strong>Stormcharged</strong></td><td>Akty 3–4</td><td class="mono gold">44</td><td>Penetracja odporności żywiołów przeciwnika (+18% Elem Penetration, +25% Crit)</td></tr>
-<tr><td><strong>Stormbreaker</strong></td><td>Akty 3–4</td><td class="mono gold">53</td><td>Więcej obrażeń za różne dolegliwości żywiołów (+24% More Damage (3 ailments))</td></tr>
-<tr><td><strong>Elemental Equilibrium</strong></td><td>Akty 5–6</td><td class="mono gold">62</td><td>Zmienia rodzaj generowanych Infusion Remnants (Rotacja Infuzji Cold/Fire/Lightning)</td></tr>
-<tr><td><strong>Branching Bolts</strong></td><td>Spark (73 pkt)</td><td class="mono gold">73</td><td>Dodatkowe łańcuchy dla Lightning Skills (+2 Chain / Spark bounce boost)</td></tr>
-<tr><td><strong>Chaos Inoculation</strong></td><td>Comet (90 pkt)</td><td class="mono gold">90</td><td>Pełna odporność na Chaos, Life = 1 (tylko przy dużej ES!) (Wymaga ES &gt;= 3200 &amp; capped Res)</td></tr></tbody>
+          <tbody><tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Raw Power</strong></span></td><td>Akt 1</td><td class="mono gold">4</td><td>Obrażenia zaklęć + Inteligencja (+20% Spell Damage, +10 INT)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Practiced Signs</strong></span></td><td>Akt 1</td><td class="mono gold">7</td><td>Szybkość rzucania zaklęć (+12% Cast Speed)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Elemental Force</strong></span></td><td>Akt 1</td><td class="mono gold">11</td><td>Obrażenia żywiołów + odporności (+18% Elemental Damage, +8% All Res)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Potent Incantation</strong></span></td><td>Akt 1</td><td class="mono gold">15</td><td>Silny skok Spell Damage (wyższy koszt many) (+30% Spell Damage)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Open Mind</strong></span></td><td>Akt 2</td><td class="mono gold">21</td><td>Regeneracja many do utrzymania rotacji (+25% Mana Regen)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Secrets of the Orb</strong></span></td><td>Akt 2</td><td class="mono gold">26</td><td>+1 limit umiejętności typu Orb (+1 Orb Limit, +20% Orb Duration)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#ee8450" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#ee8450"/></svg><strong>Empowering Infusions</strong></span></td><td>Akt 2</td><td class="mono gold">30</td><td>Premia do Spell Damage po zużyciu Infuzji (+35% Spell Damage (on Infusion))</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Stormcharged</strong></span></td><td>Akty 3–4</td><td class="mono gold">44</td><td>Penetracja odporności żywiołów przeciwnika (+18% Elem Penetration, +25% Crit)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Stormbreaker</strong></span></td><td>Akty 3–4</td><td class="mono gold">53</td><td>Więcej obrażeń za różne dolegliwości żywiołów (+24% More Damage (3 ailments))</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Elemental Equilibrium</strong></span></td><td>Akty 5–6</td><td class="mono gold">62</td><td>Zmienia rodzaj generowanych Infusion Remnants (Rotacja Infuzji Cold/Fire/Lightning)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg><strong>Branching Bolts</strong></span></td><td>Spark (73 pkt)</td><td class="mono gold">73</td><td>Dodatkowe łańcuchy dla Lightning Skills (+2 Chain / Spark bounce boost)</td></tr>
+<tr><td><span class="inline-ico"><svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#181224" stroke="#c78ef5" stroke-width="1.3"/><path d="M12 5l6 4v5c0 3.2-2.6 5.2-6 6.2-3.4-1-6-3-6-6.2V9z" fill="#2c1d40" stroke="#d9b468" stroke-width="1"/><circle cx="12" cy="12" r="2.2" fill="#e8c8ff"/></svg><strong>Chaos Inoculation</strong></span></td><td>Comet (90 pkt)</td><td class="mono gold">90</td><td>Pełna odporność na Chaos, Life = 1 (tylko przy dużej ES!) (Wymaga ES &gt;= 3200 &amp; capped Res)</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section id="tab-gear">
       <h2>Priorytety ekwipunku i crafting</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Slot</th><th>Priorytet statystyk</th><th>Wskazówka</th></tr></thead>
-          <tbody><tr><td><strong class="gold">Broń główna (Kostur)</strong></td><td class="mono small">+Level of all Spell Skills · +Lightning/Fire Levels · Spell Damage · Cast Speed · Extra Elemental · Mana Regen</td><td class="small muted">Najważniejszy slot ofensywny w kampanii. Niebieski (Magic) z +poziomami bije słabego Rare.</td></tr>
-<tr><td><strong class="gold">Weapon Set II (Chiming Staff)</strong></td><td class="mono small">Sigil of Power · Exposure Effect · Curse Magnitude</td><td class="small muted">Tani drugi kostur tylko pod buffy i klątwy na bossów.</td></tr>
-<tr><td><strong class="gold">Hełm</strong></td><td class="mono small">Energy Shield · Life (przed CI) · Odporności · Atrybuty</td><td class="small muted">Kluczowa baza ES w późnym endgame.</td></tr>
-<tr><td><strong class="gold">Napierśnik</strong></td><td class="mono small">Wysoka Energy Shield · Spirit · Odporności · Life</td><td class="small muted">Główny slot defensywny i źródło Spirit pod persistent skille.</td></tr>
-<tr><td><strong class="gold">Rękawice</strong></td><td class="mono small">Energy Shield · Odporności · Life · Cast Speed</td><td class="small muted">Cast Speed traktuj jako bonus, nie kosztem odporności.</td></tr>
-<tr><td><strong class="gold">Buty</strong></td><td class="mono small">Movement Speed · Energy Shield · Odporności</td><td class="small muted">Szybkość ruchu to bezwzględny priorytet podczas levelingu.</td></tr>
-<tr><td><strong class="gold">Amulet</strong></td><td class="mono small">+Spell Levels · Cast Speed · Spirit · ES · Mana Regen</td><td class="small muted">Jeden z najsilniejszych slotów skalujących DPS.</td></tr>
-<tr><td><strong class="gold">Pierścienie</strong></td><td class="mono small">Odporności · Cast Speed · Lightning/Cold Damage · Mana</td><td class="small muted">Uzupełniaj nimi braki do 75% odporności.</td></tr>
-<tr><td><strong class="gold">Pas</strong></td><td class="mono small">Life · Odporności · Modyfikatory mikstur</td><td class="small muted">Prosta stabilizacja defensywy.</td></tr>
-<tr><td><strong class="gold">Fokus / Off-hand</strong></td><td class="mono small">+Spell Levels · ES · Mana · Odporności</td><td class="small muted">Stosuj w parze z różdżką i porównuj łączny wynik z kosturem.</td></tr></tbody>
-        </table>
-      </div>
+      <p class="small muted" style="margin-bottom:12px">Kliknij dowolny slot, kulę craftingu lub runę, aby otworzyć podsumowanie działania i wskazówki.</p>
+      <div class="grid-2" style="margin-bottom:18px">
+      <button type="button" class="card card-btn" data-open-entity="Druidic Staff">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Broń główna (Kostur)</div>
+            <div class="mono small" style="margin-top:2px">+Level of all Spell Skills · +Lightning/Fire Levels · Spell Damage · Cast Speed · Extra Elemental · Mana Regen</div>
+            <div class="small muted" style="margin-top:2px">Najważniejszy slot ofensywny w kampanii. Niebieski (Magic) z +poziomami bije słabego Rare.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Chiming Staff">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#d9b468" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#f2d388" class="poe-glint"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Weapon Set II (Chiming Staff)</div>
+            <div class="mono small" style="margin-top:2px">Sigil of Power · Exposure Effect · Curse Magnitude</div>
+            <div class="small muted" style="margin-top:2px">Tani drugi kostur tylko pod buffy i klątwy na bossów.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Ancestral Tiara">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M4 17l2.5-8.5 3.5 3.5 2-6 2 6 3.5-3.5L20 17z" fill="#23293a" stroke="#d9b468" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="14" r="1.8" fill="#7ad4ea"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Hełm</div>
+            <div class="mono small" style="margin-top:2px">Energy Shield · Life (przed CI) · Odporności · Atrybuty</div>
+            <div class="small muted" style="margin-top:2px">Kluczowa baza ES w późnym endgame.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Feathered Raiment">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M8 4h8l4 4-3 3v9H7v-9L4 8z" fill="#1e273a" stroke="#8fc4f5" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7v12" stroke="#d9b468" stroke-width="1.2"/><circle cx="12" cy="10" r="1.5" fill="#7ad4ea"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Napierśnik</div>
+            <div class="mono small" style="margin-top:2px">Wysoka Energy Shield · Spirit · Odporności · Life</div>
+            <div class="small muted" style="margin-top:2px">Główny slot defensywny i źródło Spirit pod persistent skille.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Rękawice">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M7 19V9a1 1 0 012 0v3V6a1 1 0 012 0v6V5a1 1 0 012 0v7V7a1 1 0 012 0v6l2-2c.8-.7 2 .3 1.4 1.3L15 19z" fill="#232a3b" stroke="#d9b468" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Rękawice</div>
+            <div class="mono small" style="margin-top:2px">Energy Shield · Odporności · Life · Cast Speed</div>
+            <div class="small muted" style="margin-top:2px">Cast Speed traktuj jako bonus, nie kosztem odporności.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Buty">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M7 4h6v9l5 3a2 2 0 01-1 3.7H6V5a1 1 0 011-1z" fill="#1f2536" stroke="#e8d474" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 9l2.5 2-1.5 1.5" fill="none" stroke="#7ad4ea" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Buty</div>
+            <div class="mono small" style="margin-top:2px">Movement Speed · Energy Shield · Odporności</div>
+            <div class="small muted" style="margin-top:2px">Szybkość ruchu to bezwzględny priorytet podczas levelingu.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Amulet">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M7 4a5 5 0 0010 0" fill="none" stroke="#d9b468" stroke-width="1.3"/><polygon points="12,11 16,15 12,20 8,15" fill="#63b5f5" stroke="#d9b468" stroke-width="1.1"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Amulet</div>
+            <div class="mono small" style="margin-top:2px">+Spell Levels · Cast Speed · Spirit · ES · Mana Regen</div>
+            <div class="small muted" style="margin-top:2px">Jeden z najsilniejszych slotów skalujących DPS.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Pierścienie">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="13.5" r="6" fill="none" stroke="#d9b468" stroke-width="2.1"/><polygon points="12,4 14.8,7.2 12,10.2 9.2,7.2" fill="#7ad4ea" stroke="#f2efe9" stroke-width="0.6"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Pierścienie</div>
+            <div class="mono small" style="margin-top:2px">Odporności · Cast Speed · Lightning/Cold Damage · Mana</div>
+            <div class="small muted" style="margin-top:2px">Uzupełniaj nimi braki do 75% odporności.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Pas">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1.5" fill="#28231c" stroke="#c9a45a" stroke-width="1.2"/><rect x="9" y="8" width="6" height="8" rx="1" fill="#181c26" stroke="#e8d474" stroke-width="1.3"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Pas</div>
+            <div class="mono small" style="margin-top:2px">Life · Odporności · Modyfikatory mikstur</div>
+            <div class="small muted" style="margin-top:2px">Prosta stabilizacja defensywy.</div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Fokus">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 17,9 15,20 9,20 7,9" fill="#1b2640" stroke="#7ad4ea" stroke-width="1.2"/><polygon points="12,6 14.5,11 12,17 9.5,11" fill="#a8e8ff"/></svg></div>
+          <div style="min-width:0">
+            <div class="gold" style="font-weight:600;font-size:14px">Fokus / Off-hand</div>
+            <div class="mono small" style="margin-top:2px">+Spell Levels · ES · Mana · Odporności</div>
+            <div class="small muted" style="margin-top:2px">Stosuj w parze z różdżką i porównuj łączny wynik z kosturem.</div>
+          </div>
+        </div>
+      </button></div>
       <h3>Kamienie milowe ekwipunku</h3>
       <div class="table-wrap">
-        <table>
+        <table class="resp-table">
           <thead><tr><th>Etap</th><th>Przykładowe bazy</th><th>Runy</th><th>Cel</th></tr></thead>
-          <tbody><tr><td class="mono gold">Poz. ~15</td><td>Rare Druidic Staff, Wicker Tiara, Hexer’s Robe</td><td class="muted">Lesser Iron / Desert / Glacial / Storm Rune</td><td>Poziomy zaklęć, Spell Damage, ruch na butach</td></tr>
-<tr><td class="mono gold">Poz. ~30</td><td>Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff (Set II)</td><td class="muted">Iron, Desert, Glacial Rune</td><td>Skok DPS + utility na drugim zestawie</td></tr>
-<tr><td class="mono gold">Poz. ~52</td><td>Rare Roaring Staff, Desert Circlet, Luxurious Robe</td><td class="muted">Greater Iron / Desert / Glacial / Storm Rune</td><td>Utrzymaj odporności i wysoką bazę ES</td></tr>
-<tr><td class="mono gold">Poz. ~65</td><td>Rare Ravenous Staff, Skycrown Tiara, Vile Robe</td><td class="muted">Greater runy, lepsze flaszki i charmy</td><td>Przygotowanie do końca kampanii</td></tr>
-<tr><td class="mono gold">Poz. ~75–85</td><td>Rare Permafrost Staff, Ancestral Tiara, Feathered Raiment</td><td class="muted">Perfect Iron / Desert / Glacial / Storm Rune</td><td>Wysoka ES przed ewentualnym przejściem na CI</td></tr></tbody>
+          <tbody><tr><td data-label="Etap" class="mono gold">Poz. ~15</td><td data-label="Przykładowe bazy"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg><span>Rare Druidic Staff, Wicker Tiara, Hexer’s Robe</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg><span>Lesser Iron / Desert / Glacial / Storm Rune</span></span></td><td data-label="Cel">Poziomy zaklęć, Spell Damage, ruch na butach</td></tr>
+<tr><td data-label="Etap" class="mono gold">Poz. ~30</td><td data-label="Przykładowe bazy"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg><span>Rare Pyrophyte Staff, Chain Tiara, Keth Raiment; Chiming Staff (Set II)</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg><span>Iron, Desert, Glacial Rune</span></span></td><td data-label="Cel">Skok DPS + utility na drugim zestawie</td></tr>
+<tr><td data-label="Etap" class="mono gold">Poz. ~52</td><td data-label="Przykładowe bazy"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg><span>Rare Roaring Staff, Desert Circlet, Luxurious Robe</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg><span>Greater Iron / Desert / Glacial / Storm Rune</span></span></td><td data-label="Cel">Utrzymaj odporności i wysoką bazę ES</td></tr>
+<tr><td data-label="Etap" class="mono gold">Poz. ~65</td><td data-label="Przykładowe bazy"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg><span>Rare Ravenous Staff, Skycrown Tiara, Vile Robe</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg><span>Greater runy, lepsze flaszki i charmy</span></span></td><td data-label="Cel">Przygotowanie do końca kampanii</td></tr>
+<tr><td data-label="Etap" class="mono gold">Poz. ~75–85</td><td data-label="Przykładowe bazy"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><path d="M6 19L16 9" stroke="#b7a98a" stroke-width="2.2" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="3.4" fill="none" stroke="#d9b468" stroke-width="1.3"/><circle cx="17.5" cy="7.5" r="1.6" fill="#7ad4ea" class="poe-glint"/></svg><span>Rare Permafrost Staff, Ancestral Tiara, Feathered Raiment</span></span></td><td data-label="Runy" class="muted"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg><span>Perfect Iron / Desert / Glacial / Storm Rune</span></span></td><td data-label="Cel">Wysoka ES przed ewentualnym przejściem na CI</td></tr></tbody>
         </table>
       </div>
-      <h3>Waluty i crafting</h3>
-      <div class="grid"><div class="card"><div class="meta">Normalny → Magiczny</div><h4>Orb of Transmutation</h4><p class="small">Użyj na dobrej bazie kosturu, gdy szukasz pierwszego mocnego moda.</p></div>
-<div class="card"><div class="meta">Dodaje mod do Magicznego</div><h4>Orb of Augmentation</h4><p class="small">Dobierz drugi mod do udanego magicznego kosturu.</p></div>
-<div class="card"><div class="meta">Magiczny → Rare</div><h4>Regal Orb</h4><p class="small">Nie wydawaj na bazę ze słabym startowym modem.</p></div>
-<div class="card"><div class="meta">Dodaje mod do Rare</div><h4>Exalted Orb</h4><p class="small">Zachowaj na wartościowy przedmiot endgame.</p></div>
-<div class="card"><div class="meta">Bonus w gnieździe sprzętu</div><h4>Runy</h4><p class="small">Dobieraj pod braki odporności lub obrażenia broni.</p></div>
-<div class="card"><div class="meta">Dodatkowe gniazdo Support</div><h4>Lesser Jeweller’s Orb</h4><p class="small">Priorytet: Orb of Storms i główny skill.</p></div></div>
+      <h3>Waluty craftingu, orby i runy</h3>
+      <div class="grid">
+      <button type="button" class="card card-btn" data-open-entity="Orb of Transmutation">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#2c211a" stroke="#9e7f63" stroke-width="1.4"/><path d="M6 12c2.5-3 5-1.5 6 0s3.5 3 6 0" fill="none" stroke="#8ad4ff" stroke-width="1.5" class="poe-glint"/><circle cx="12" cy="12" r="3" fill="#4f9ed6" opacity="0.7"/></svg></div>
+          <div>
+            <div class="meta">Normalny → Magiczny</div>
+            <h4>Orb of Transmutation</h4>
+            <p class="small muted" style="margin:0">Użyj na dobrej bazie kosturu, gdy szukasz pierwszego mocnego moda.</p>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Orb of Augmentation">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#102133" stroke="#6bb8f5" stroke-width="1.4"/><path d="M12 5v14M5 12h14" stroke="#b6e2ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="#4a9ee8" class="poe-pulse"/></svg></div>
+          <div>
+            <div class="meta">Dodaje mod do Magicznego</div>
+            <h4>Orb of Augmentation</h4>
+            <p class="small muted" style="margin:0">Dobierz drugi mod do udanego magicznego kosturu.</p>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Regal Orb">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#2b200e" stroke="#e3b659" stroke-width="1.4"/><polygon points="12,5 14.5,10 19,12 14.5,14 12,19 9.5,14 5,12 9.5,10" fill="#f5d37f" class="poe-glint"/><circle cx="12" cy="12" r="2.1" fill="#4e340e"/></svg></div>
+          <div>
+            <div class="meta">Magiczny → Rare</div>
+            <h4>Regal Orb</h4>
+            <p class="small muted" style="margin:0">Nie wydawaj na bazę ze słabym startowym modem.</p>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Exalted Orb">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#30200b" stroke="#f0a83a" stroke-width="1.5"/><circle cx="9.2" cy="9.5" r="1.7" fill="#ffe194"/><circle cx="14.8" cy="9.5" r="1.7" fill="#ffe194"/><circle cx="12" cy="14.5" r="2" fill="#ffe194" class="poe-pulse"/><path d="M12 5.2L12 8M6.5 16.5l2.5-1.5M17.5 16.5l-2.5-1.5" stroke="#ffbd59" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div>
+            <div class="meta">Dodaje mod do Rare</div>
+            <h4>Exalted Orb</h4>
+            <p class="small muted" style="margin:0">Zachowaj na wartościowy przedmiot endgame.</p>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Runy">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 19,8 17,20 7,20 5,8" fill="#1e2430" stroke="#7ad4ea" stroke-width="1.2"/><path d="M12 6.5v11M12 8l3.5 3-3.5 3" fill="none" stroke="#96ebff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="poe-glint"/></svg></div>
+          <div>
+            <div class="meta">Bonus w gnieździe sprzętu</div>
+            <h4>Runy</h4>
+            <p class="small muted" style="margin:0">Dobieraj pod braki odporności lub obrażenia broni.</p>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" class="card card-btn" data-open-entity="Lesser Jeweller’s Orb">
+        <div class="row-ico">
+          <div class="ico-box"><svg width="32" height="32" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1a1f2d" stroke="#d9b468" stroke-width="1.4"/><circle cx="9" cy="10" r="2.2" fill="#0d0f14" stroke="#7ad4ea" stroke-width="1.2"/><circle cx="15" cy="10" r="2.2" fill="#0d0f14" stroke="#ee8450" stroke-width="1.2"/><circle cx="12" cy="15.5" r="2.2" fill="#0d0f14" stroke="#e8d474" stroke-width="1.2" class="poe-pulse"/></svg></div>
+          <div>
+            <div class="meta">Dodatkowe gniazdo Support</div>
+            <h4>Lesser Jeweller’s Orb</h4>
+            <p class="small muted" style="margin:0">Priorytet: Orb of Storms i główny skill.</p>
+          </div>
+        </div>
+      </button></div>
     </section>
 
     <section id="tab-calc">
@@ -466,13 +795,13 @@
           </label>
         </div>
         <div class="toggles">
-          <label class="tog"><input id="t-fw" type="checkbox" checked /> Flame Wall</label>
-          <label class="tog"><input id="t-orb" type="checkbox" checked /> Orb of Storms</label>
-          <label class="tog"><input id="t-exp" type="checkbox" checked /> Frost Bomb Exposure (-20% Res)</label>
-          <label class="tog"><input id="t-ew" type="checkbox" /> Elemental Weakness (-24% Res)</label>
-          <label class="tog"><input id="t-inf" type="checkbox" /> Empowering Infusions (+35%)</label>
-          <label class="tog"><input id="t-sig" type="checkbox" /> Sigil of Power (+40%)</label>
-          <label class="tog"><input id="t-sb" type="checkbox" /> Stormbreaker (+24% More)</label>
+          <label class="tog"><input id="t-fw" type="checkbox" checked /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#26120c" stroke="#ee8450" stroke-width="1.1"/><path d="M7 18c-.5-3 1.2-4.8 1-7 1.8 1 2.2 2.5 2.4 4 .5-2.6 1.8-5.6 1.6-8 2.2 1.8 3.2 4.3 2.8 7 1-1.3 1.6-2.8 1.5-4.3 1.7 1.7 2.2 4.8 1 8.3z" fill="#ff984a" class="poe-pulse"/><path d="M10 18c0-2 1-3.5 2-5 1 1.5 2 3 2 5z" fill="#ffe49e"/></svg> Flame Wall</label>
+          <label class="tog"><input id="t-orb" type="checkbox" checked /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#101a28" stroke="#6db6f5" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="8" ry="3.4" fill="none" stroke="#e8d474" stroke-width="1.2" class="poe-spin"/><circle cx="12" cy="12" r="3.4" fill="#9cd3ff" class="poe-pulse"/></svg> Orb of Storms</label>
+          <label class="tog"><input id="t-exp" type="checkbox" checked /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0f1d28" stroke="#7ad4ea" stroke-width="1.2"/><polygon points="12,4 15.5,8.5 20,12 15.5,15.5 12,20 8.5,15.5 4,12 8.5,8.5" fill="#7ad4ea" opacity="0.88" class="poe-pulse"/><polygon points="12,7.5 14.5,12 12,16.5 9.5,12" fill="#e6f9ff"/></svg> Frost Bomb Exposure (-20% Res)</label>
+          <label class="tog"><input id="t-ew" type="checkbox" /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1a1426" stroke="#b98cf0" stroke-width="1.2"/><polygon points="12,5 18,16 6,16" fill="none" stroke="#d7b6ff" stroke-width="1.3" class="poe-spin"/><circle cx="12" cy="12.5" r="2.2" fill="#e87979" class="poe-pulse"/></svg> Elemental Weakness (-24% Res)</label>
+          <label class="tog"><input id="t-inf" type="checkbox" /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#ee8450" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#ee8450"/></svg> Empowering Infusions (+35%)</label>
+          <label class="tog"><input id="t-sig" type="checkbox" /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#1d180e" stroke="#d9b468" stroke-width="1.3"/><rect x="7.5" y="7.5" width="9" height="9" fill="none" stroke="#f2d388" stroke-width="1.1" transform="rotate(45 12 12)" class="poe-spin"/><circle cx="12" cy="12" r="2.5" fill="#fff0b8" class="poe-pulse"/></svg> Sigil of Power (+40%)</label>
+          <label class="tog"><input id="t-sb" type="checkbox" /> <svg width="16" height="16" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true"><polygon points="12,3 20,12 12,21 4,12" fill="#171d29" stroke="#e8d474" stroke-width="1.4"/><circle cx="12" cy="12" r="2.6" fill="#e8d474"/></svg> Stormbreaker (+24% More)</label>
         </div>
         <div class="kpi-row">
           <div class="kpi"><div class="meta">Łączny DPS</div><div class="val" id="k-dps">0</div></div>
@@ -505,12 +834,33 @@
     </section>
   </main>
 
+  <div class="modal-bg" id="entity-modal-bg" role="dialog" aria-modal="true" aria-labelledby="em-title">
+    <div class="modal" id="entity-modal-box">
+      <div class="row-ico" style="align-items:center;margin-bottom:12px">
+        <div class="ico-box" id="em-icon"></div>
+        <div style="min-width:0;flex:1">
+          <div class="meta gold" id="em-cat"></div>
+          <h2 id="em-title" style="margin:0;font-size:21px"></h2>
+        </div>
+        <button type="button" class="btn-ghost" id="em-close" aria-label="Zamknij">Zamknij</button>
+      </div>
+      <p id="em-summary" class="small"></p>
+      <div id="em-stats" class="stat-grid"></div>
+      <ul id="em-inter" class="clean small muted"></ul>
+      <div id="em-tip" class="tip-box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #222838;font-size:12px">
+        <button type="button" class="btn-ghost" id="em-close-2">Zamknij opis</button>
+        <a id="em-src" href="#" target="_blank" rel="noopener noreferrer" class="muted" style="display:none">Źródło danych: PoE2DB ↗</a>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <span>PoE2 Kompendium Czarodziejki · Eksport samodzielny HTML</span>
     <span>Nieoficjalny poradnik fanowski Path of Exile 2</span>
   </footer>
 
-  <script id="poe2-data" type="application/json">{"activeRoute":"lightning","characterLevel":14,"checkedIds":[],"levelingStages":[{"minLvl":5,"maxLvl":13,"act":"Akt 1 · Start","skills":"Spark + Frost Bomb + Flame Wall","supports":"Spark: Unleash / Controlled Destruction / Rapid Casting I; Frost Bomb: Rapid Casting I; Flame Wall: Prolonged Duration I + Rapid Casting I.","gear":"Kostur: Spell Damage / +poziomy zaklęć. Buty: Movement Speed. Pancerz: życie, ES i odporności.","task":"Zbieraj Uncut Gems. Sprawdzaj sprzedawcę po każdym powrocie do miasta. Utrzymuj Frost Bomb na aktualnym poziomie dla Exposure.","tree":"Raw Power → Practiced Signs → Elemental Force → Potent Incantation → Stripped Defences (cel: ok. 15 pkt)."},{"minLvl":14,"maxLvl":29,"act":"Akt 2 · Przełom Tier 5","skills":"Ember Fusillade + Orb of Storms; Spark do czyszczenia, Frost Bomb i Elemental Weakness na bossy.","supports":"Ember Fusillade: Compressed Duration I + Swift Affliction I, potem Rapid Casting I. Orb: Overabundance I + Unleash + Considered Casting.","gear":"Poz. ~15: Rare Druidic Staff, Wicker Tiara, Hexer’s Robe; buty z ruchem. Poz. ~30: Pyrophyte Staff, Chain Tiara, Keth Raiment.","task":"Na poz. 14 odblokowuje się Tier 5 Uncut Skill Gem — weź Ember Fusillade i Orb of Storms. Pierwszy Lesser Jeweller’s Orb daj w Orb of Storms.","tree":"Open Mind → Secrets of the Orb → Empowering Infusions → Overexposure (cel: ok. 30 pkt)."},{"minLvl":30,"maxLvl":40,"act":"Akty 3–4 · Weapon Set II","skills":"Ember Fusillade + Orb of Storms + Sigil of Power (Set II); Arctic Armour gdy Spirit pozwala.","supports":"Orb: Overabundance II + Unleash + Considered Casting. Wyższe tiery Flame Wall i Frost Bomb.","gear":"Roaring Staff, Desert Circlet, Luxurious Robe; tani Chiming Staff w zestawie II dla Sigil of Power. Runy pod odporności.","task":"Ustaw Weapon Set II: Chiming Staff + Sigil of Power + Frost Bomb + Elemental Weakness. W Venom Draught wybierz 25% Mana Regeneration Rate.","tree":"Pure Energy → Anticipation → Sacrificial Blood → All Natural → Stormcharged → Breaking Point → Stormbreaker → Chronomancy → Roil (cel: ok. 53 pkt)."},{"minLvl":41,"maxLvl":60,"act":"Akty 5–6 · Infuzje i Firestorm","skills":"Ember Fusillade + Orb of Storms + Firestorm + Siphon Elements.","supports":"Firestorm: Rising Tempest + Controlled Destruction + Considered Casting + Deliberation. Orb: Overabundance II + Efficiency II.","gear":"Ravenous Staff, Skycrown Tiara, Vile Robe; Chiming Staff w zestawie II. Utrzymuj odporności blisko 75%.","task":"Siphon Elements generuje więcej Infusion Remnants z dolegliwości. Zbieraj Greater runy i sprawdź budżet Spirit.","tree":"Dampening Shield → Elemental Equilibrium → Echoing Frost → Echoing Thunder → Alternating Current → Echoing Flames → Master of Hexes (cel: ok. 62 pkt)."},{"minLvl":61,"maxLvl":76,"act":"Koniec kampanii / przejście na Spark","skills":"Przygotuj powrót Ember Fusillade → Spark. Zachowaj Orb of Storms i boss setup.","supports":"Spark: Lightning Mastery / Efficiency II / Elemental Penetration. Nie usuwaj starych wsparć przed testem DPS na Arenie 3D.","gear":"Permafrost Staff, Kamasan Tiara, Sacramental Robe. Szukaj wysokiej ES, Spirit, odporności i +Spell Levels.","task":"Przejdź na Spark dopiero gdy masz kostur i pasywy wspierające Lightning. Zbierz wszystkie 24 punkty pasywne z questów.","tree":"Melding → Insightfulness → Branching Bolts → Illuminated Crown (cel: ok. 73 pkt)."},{"minLvl":77,"maxLvl":90,"act":"Endgame / wariant Comet (CI)","skills":"Spark + Cast on Elemental Ailment + Comet (tylko po spełnieniu warunków Spirit i sprzętu).","supports":"CoEA + Comet: Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II.","gear":"Permafrost Staff, Ancestral Tiara, Feathered Raiment; Call of the Brotherhood i wysoka ES (\u003e= 3200–4500 przed CI).","task":"Warunki CI: stabilna ES \u003e= 3200, zmakowane odporności żywiołów, Call of the Brotherhood i Shaper of Storms.","tree":"Climate Change → Endless Blizzard → Inescapable Cold → Chilled to the Bone → Glaciation → Chaos Inoculation → Enhanced Barrier (cel: ok. 90 pkt)."}],"skills":[{"id":"spark","name":"Spark","plName":"Iskra","element":"lightning","baseMin":8,"baseMax":156,"baseCastTime":0.7,"baseCritPct":9,"hitsPerCast":1.8,"manaCost":14,"levelScalingFactor":1.115},{"id":"ember-fusillade","name":"Ember Fusillade","plName":"Salwa żarów","element":"fire","baseMin":34,"baseMax":52,"baseCastTime":0.65,"baseCritPct":9,"hitsPerCast":4,"manaCost":18,"levelScalingFactor":1.12},{"id":"orb-of-storms","name":"Orb of Storms","plName":"Kula burzy","element":"lightning","baseMin":26,"baseMax":78,"baseCastTime":0.75,"baseCritPct":10,"hitsPerCast":2.2,"manaCost":24,"levelScalingFactor":1.11},{"id":"frost-bomb","name":"Frost Bomb","plName":"Lodowa bomba","element":"cold","baseMin":95,"baseMax":145,"baseCastTime":0.85,"baseCritPct":11,"hitsPerCast":1,"manaCost":28,"levelScalingFactor":1.125},{"id":"firestorm","name":"Firestorm","plName":"Burza ognia","element":"fire","baseMin":58,"baseMax":89,"baseCastTime":0.9,"baseCritPct":10,"hitsPerCast":3.4,"manaCost":34,"levelScalingFactor":1.12},{"id":"comet","name":"Comet","plName":"Kometa","element":"cold","baseMin":280,"baseMax":425,"baseCastTime":1.25,"baseCritPct":13,"hitsPerCast":1,"manaCost":52,"levelScalingFactor":1.13}],"checklist":[{"id":"route-chosen","label":"Wybrałem kierunek rozwoju (Błyskawice / Lód / Ogień)."},{"id":"spark-main","label":"Mam Spark na głównym przycisku ataku."},{"id":"frost-bomb","label":"Mam Frost Bomb do nakładania Exposure na bossów."},{"id":"flame-wall","label":"Mam Flame Wall ustawiony na torze pocisków."},{"id":"better-staff","label":"Znalazłem lepszy kostur (+poziomy zaklęć lub Spell Damage)."},{"id":"vendor-check","label":"Sprawdziłem sprzedawcę w mieście pod kątem kosturu i butów."},{"id":"ms-boots","label":"Mam buty z Movement Speed."},{"id":"uncut-support","label":"Znalazłem i użyłem Uncut Support Gem."},{"id":"all-valid","label":"Sprawdziłem zgodność wsparcia na liście All Valid."},{"id":"quest-passives","label":"Odebrałem punkty pasywne i Spirit z nagród questowych."},{"id":"res-check","label":"Utrzymuję życie / Energy Shield oraz odporności żywiołów."},{"id":"next-level","label":"Przejrzałem plan działania i DPS na następny próg poziomu."}]}</script>
+  <script id="poe2-data" type="application/json">{"activeRoute":"lightning","characterLevel":14,"checkedIds":[],"levelingStages":[{"minLvl":5,"maxLvl":13,"act":"Akt 1 · Start","skills":"Spark + Frost Bomb + Flame Wall","supports":"Spark: Unleash / Controlled Destruction / Rapid Casting I; Frost Bomb: Rapid Casting I; Flame Wall: Prolonged Duration I + Rapid Casting I.","gear":"Kostur: Spell Damage / +poziomy zaklęć. Buty: Movement Speed. Pancerz: życie, ES i odporności.","task":"Zbieraj Uncut Gems. Sprawdzaj sprzedawcę po każdym powrocie do miasta. Utrzymuj Frost Bomb na aktualnym poziomie dla Exposure.","tree":"Raw Power → Practiced Signs → Elemental Force → Potent Incantation → Stripped Defences (cel: ok. 15 pkt)."},{"minLvl":14,"maxLvl":29,"act":"Akt 2 · Przełom Tier 5","skills":"Ember Fusillade + Orb of Storms; Spark do czyszczenia, Frost Bomb i Elemental Weakness na bossy.","supports":"Ember Fusillade: Compressed Duration I + Swift Affliction I, potem Rapid Casting I. Orb: Overabundance I + Unleash + Considered Casting.","gear":"Poz. ~15: Rare Druidic Staff, Wicker Tiara, Hexer’s Robe; buty z ruchem. Poz. ~30: Pyrophyte Staff, Chain Tiara, Keth Raiment.","task":"Na poz. 14 odblokowuje się Tier 5 Uncut Skill Gem — weź Ember Fusillade i Orb of Storms. Pierwszy Lesser Jeweller’s Orb daj w Orb of Storms.","tree":"Open Mind → Secrets of the Orb → Empowering Infusions → Overexposure (cel: ok. 30 pkt)."},{"minLvl":30,"maxLvl":40,"act":"Akty 3–4 · Weapon Set II","skills":"Ember Fusillade + Orb of Storms + Sigil of Power (Set II); Arctic Armour gdy Spirit pozwala.","supports":"Orb: Overabundance II + Unleash + Considered Casting. Wyższe tiery Flame Wall i Frost Bomb.","gear":"Roaring Staff, Desert Circlet, Luxurious Robe; tani Chiming Staff w zestawie II dla Sigil of Power. Runy pod odporności.","task":"Ustaw Weapon Set II: Chiming Staff + Sigil of Power + Frost Bomb + Elemental Weakness. W Venom Draught wybierz 25% Mana Regeneration Rate.","tree":"Pure Energy → Anticipation → Sacrificial Blood → All Natural → Stormcharged → Breaking Point → Stormbreaker → Chronomancy → Roil (cel: ok. 53 pkt)."},{"minLvl":41,"maxLvl":60,"act":"Akty 5–6 · Infuzje i Firestorm","skills":"Ember Fusillade + Orb of Storms + Firestorm + Siphon Elements.","supports":"Firestorm: Rising Tempest + Controlled Destruction + Considered Casting + Deliberation. Orb: Overabundance II + Efficiency II.","gear":"Ravenous Staff, Skycrown Tiara, Vile Robe; Chiming Staff w zestawie II. Utrzymuj odporności blisko 75%.","task":"Siphon Elements generuje więcej Infusion Remnants z dolegliwości. Zbieraj Greater runy i sprawdź budżet Spirit.","tree":"Dampening Shield → Elemental Equilibrium → Echoing Frost → Echoing Thunder → Alternating Current → Echoing Flames → Master of Hexes (cel: ok. 62 pkt)."},{"minLvl":61,"maxLvl":76,"act":"Koniec kampanii / przejście na Spark","skills":"Przygotuj powrót Ember Fusillade → Spark. Zachowaj Orb of Storms i boss setup.","supports":"Spark: Lightning Mastery / Efficiency II / Elemental Penetration. Nie usuwaj starych wsparć przed testem DPS na Arenie 3D.","gear":"Permafrost Staff, Kamasan Tiara, Sacramental Robe. Szukaj wysokiej ES, Spirit, odporności i +Spell Levels.","task":"Przejdź na Spark dopiero gdy masz kostur i pasywy wspierające Lightning. Zbierz wszystkie 24 punkty pasywne z questów.","tree":"Melding → Insightfulness → Branching Bolts → Illuminated Crown (cel: ok. 73 pkt)."},{"minLvl":77,"maxLvl":90,"act":"Endgame / wariant Comet (CI)","skills":"Spark + Cast on Elemental Ailment + Comet (tylko po spełnieniu warunków Spirit i sprzętu).","supports":"CoEA + Comet: Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II.","gear":"Permafrost Staff, Ancestral Tiara, Feathered Raiment; Call of the Brotherhood i wysoka ES (\u003e= 3200–4500 przed CI).","task":"Warunki CI: stabilna ES \u003e= 3200, zmakowane odporności żywiołów, Call of the Brotherhood i Shaper of Storms.","tree":"Climate Change → Endless Blizzard → Inescapable Cold → Chilled to the Bone → Glaciation → Chaos Inoculation → Enhanced Barrier (cel: ok. 90 pkt)."}],"skills":[{"id":"spark","name":"Spark","plName":"Iskra","element":"lightning","baseMin":8,"baseMax":156,"baseCastTime":0.7,"baseCritPct":9,"hitsPerCast":1.8,"manaCost":14,"levelScalingFactor":1.115},{"id":"ember-fusillade","name":"Ember Fusillade","plName":"Salwa żarów","element":"fire","baseMin":34,"baseMax":52,"baseCastTime":0.65,"baseCritPct":9,"hitsPerCast":4,"manaCost":18,"levelScalingFactor":1.12},{"id":"orb-of-storms","name":"Orb of Storms","plName":"Kula burzy","element":"lightning","baseMin":26,"baseMax":78,"baseCastTime":0.75,"baseCritPct":10,"hitsPerCast":2.2,"manaCost":24,"levelScalingFactor":1.11},{"id":"frost-bomb","name":"Frost Bomb","plName":"Lodowa bomba","element":"cold","baseMin":95,"baseMax":145,"baseCastTime":0.85,"baseCritPct":11,"hitsPerCast":1,"manaCost":28,"levelScalingFactor":1.125},{"id":"firestorm","name":"Firestorm","plName":"Burza ognia","element":"fire","baseMin":58,"baseMax":89,"baseCastTime":0.9,"baseCritPct":10,"hitsPerCast":3.4,"manaCost":34,"levelScalingFactor":1.12},{"id":"comet","name":"Comet","plName":"Kometa","element":"cold","baseMin":280,"baseMax":425,"baseCastTime":1.25,"baseCritPct":13,"hitsPerCast":1,"manaCost":52,"levelScalingFactor":1.13}],"checklist":[{"id":"route-chosen","label":"Wybrałem kierunek rozwoju (Błyskawice / Lód / Ogień)."},{"id":"spark-main","label":"Mam Spark na głównym przycisku ataku."},{"id":"frost-bomb","label":"Mam Frost Bomb do nakładania Exposure na bossów."},{"id":"flame-wall","label":"Mam Flame Wall ustawiony na torze pocisków."},{"id":"better-staff","label":"Znalazłem lepszy kostur (+poziomy zaklęć lub Spell Damage)."},{"id":"vendor-check","label":"Sprawdziłem sprzedawcę w mieście pod kątem kosturu i butów."},{"id":"ms-boots","label":"Mam buty z Movement Speed."},{"id":"uncut-support","label":"Znalazłem i użyłem Uncut Support Gem."},{"id":"all-valid","label":"Sprawdziłem zgodność wsparcia na liście All Valid."},{"id":"quest-passives","label":"Odebrałem punkty pasywne i Spirit z nagród questowych."},{"id":"res-check","label":"Utrzymuję życie / Energy Shield oraz odporności żywiołów."},{"id":"next-level","label":"Przejrzałem plan działania i DPS na następny próg poziomu."}],"encyclopedia":[{"id":"frost-bomb","name":"Frost Bomb","plName":"Lodowa bomba","aliases":["Frost Bomb"],"categoryLabel":"Umiejętność · Lód / Orb","iconKind":"frost-bomb","summary":"Rzuca lodową kulę, która przez 4 sekundy pulsuje, schładza wrogów i nakłada potężne Elemental Exposure. Po wybuchu zostawia Cold Infusion do wzmocnienia innych zaklęć.","stats":[{"label":"Czas rzucania","value":"0.80 s"},{"label":"Cooldown / Limit","value":"6.0 s · max 1 aktywna"},{"label":"Elemental Exposure","value":"30% → 50% (+2% / puls)"},{"label":"Czas trwania Exposure","value":"8.0 s"},{"label":"Detonacja / Chill","value":"4.0 s · 300% more chill"},{"label":"Pozostałość (Remnant)","value":"Cold Infusion po wybuchu"}],"interactions":["Jeden z najważniejszych mnożników na bossy — obniża odporności wszystkich żywiołów jednocześnie.","W połączeniu z Elemental Weakness drastycznie zwiększa realny DPS Spark i Ember Fusillade.","Działa dobrze z Rapid Casting I, Potent Exposure i Spell Cascade."],"tip":"Utrzymuj Frost Bomb na aktualnym poziomie klejnotu i rzucaj na początku rotacji bossa.","sourceUrl":"https://poe2db.tw/us/Frost_Bomb"},{"id":"spark","name":"Spark","plName":"Iskra","aliases":["Spark"],"categoryLabel":"Umiejętność · Błyskawice","iconKind":"spark","summary":"Wypuszcza nieprzewidywalne elektryczne pociski odbijające się od ścian i przeszkód. Doskonały skill startowy w Akcie 1 oraz główny skill endgame po zdobyciu Branching Bolts.","stats":[{"label":"Czas rzucania","value":"~0.65 s (bazowy)"},{"label":"Cooldown","value":"Brak (spam)"},{"label":"Tagi","value":"Spell, Projectile, Lightning, Duration"},{"label":"Rola","value":"Czyszczenie map + odbicia na bossach"}],"interactions":["Przelatując przez Flame Wall, każda iskra otrzymuje dodatkowe obrażenia ognia.","Rzucanie w zasięgu Orb of Storms wyzwala dodatkowe łańcuchy błyskawic.","Najlepsze wsparcia: Projectile Acceleration, Efficiency, Considered Casting, Elemental Penetration."],"tip":"Na zamkniętych arenach bossów Spark zadaje znacznie wyższy DPS dzięki wielokrotnym odbiciom.","sourceUrl":"https://poe2db.tw/us/Spark"},{"id":"orb-of-storms","name":"Orb of Storms","plName":"Kula burzy","aliases":["Orb of Storms"],"categoryLabel":"Umiejętność · Błyskawice / Orb","iconKind":"orb-of-storms","summary":"Stawia elektryczną kulę na polu walki, która razi pobliskich wrogów za każdym razem, gdy rzucisz inne zaklęcie w jej zasięgu. Po wygaśnięciu zostawia Lightning Infusion.","stats":[{"label":"Czas rzucania","value":"~0.75 s"},{"label":"Tagi","value":"Spell, AoE, Lightning, Orb, Remnant"},{"label":"Pozostałość (Remnant)","value":"Lightning Infusion"},{"label":"Kluczowy pasyw","value":"Secrets of the Orb (+1 limit)"}],"interactions":["Genialna synergia z szybkim rzucaniem Ember Fusillade (0.40 s!) — wywołuje serię piorunów.","Warto włożyć pierwszy Lesser Jeweller’s Orb właśnie w Orb of Storms.","Dobre wsparcia: Overabundance I/II, Unleash, Considered Casting."],"tip":"Zawsze stawiaj Orb of Storms przy bossie zanim zaczniesz główną serię ataków.","sourceUrl":"https://poe2db.tw/us/Orb_of_Storms"},{"id":"ember-fusillade","name":"Ember Fusillade","plName":"Salwa żarów","aliases":["Ember Fusillade"],"categoryLabel":"Umiejętność · Ogień / Pociski","iconKind":"ember-fusillade","summary":"Odblokowywana od Uncut Skill Gem tier 5 (poz. 14). Jedno z najszybszych zaklęć niekanałowanych w PoE2 — wystrzeliwuje serię żarów i świetnie napędza Orb of Storms.","stats":[{"label":"Czas rzucania","value":"0.40 s (bardzo szybkie!)"},{"label":"Koszt many (poz. 5–20)","value":"6 → 37 many"},{"label":"Tagi","value":"Projectile, AoE, Fire, Duration, Repeatable"},{"label":"Infuzja","value":"Zużywa Lightning/Fire Infusion"}],"interactions":["Przechodząc przez Flame Wall zyskuje płaskie obrażenia ognia na każdym pocisku.","Ekstremalnie szybki cast time sprawia, że błyskawicznie aktywuje Orb of Storms.","Wsparcia: Compressed Duration I/II, Swift Affliction I/II, Rapid Casting."],"tip":"Na poziomie 14 to największy skok DPS całej kampanii Czarodziejki.","sourceUrl":"https://poe2db.tw/us/Ember_Fusillade"},{"id":"flame-wall","name":"Flame Wall","plName":"Ściana ognia","aliases":["Flame Wall"],"categoryLabel":"Umiejętność · Ogień / Buff","iconKind":"flame-wall","summary":"Stawia ognistą barierę raniącą i podpalającą wrogów wewnątrz. Każdy Twój pocisk (Spark, Ember Fusillade) przechodzący przez ścianę zyskuje dodatkowe obrażenia ognia.","stats":[{"label":"Tagi","value":"Spell, Area, Duration, Fire"},{"label":"Efekt na pociski","value":"Dodatkowe płaskie obrażenia Fire"},{"label":"Infuzja (Lightning)","value":"Może dodać również obrażenia Lightning"}],"interactions":["Zawsze stawiaj ścianę bezpośrednio przed sobą na linii strzału do bossa.","Wsparcia: Prolonged Duration I/II, Rapid Casting I/II."],"tip":"Nie musisz skalować ignite — liczy się darmowe płaskie obrażenie dodane do każdego pocisku.","sourceUrl":"https://poe2db.tw/us/Flame_Wall"},{"id":"firestorm","name":"Firestorm","plName":"Burza ognia","aliases":["Firestorm"],"categoryLabel":"Umiejętność · Ogień / Storm","iconKind":"firestorm","summary":"Sprowadza deszcz ognistych pocisków na wskazany obszar (poz. 41–90). Może zużywać wszystkie trzy rodzaje Infuzji żywiołów, zmieniając żywioł i moc deszczu.","stats":[{"label":"Czas rzucania","value":"1.40 s"},{"label":"Koszt many (poz. 11–20)","value":"57 → 147 many"},{"label":"Obrażenia (poz. 11–20)","value":"37–56 → 133–200 Fire"},{"label":"Promień / Limit","value":"3 m burza · 1 m uderzenie · max 1"},{"label":"Odstęp trafień","value":"1 hit / 0.15 s na wroga"},{"label":"Fire-Infused","value":"+1.5 m, 100% szybciej, 100% more DMG"}],"interactions":["Fire Infusion podwaja częstotliwość i obrażenia burzy!","Lightning/Cold Infusion zmieniają żywioł spadających pocisków.","Wsparcia: Rising Tempest, Controlled Destruction, Considered Casting, Deliberation."],"tip":"Idealny dodatkowy burst na stacjonarnych bossach w Aktach 5–6.","sourceUrl":"https://poe2db.tw/us/Firestorm"},{"id":"comet","name":"Comet","plName":"Kometa","aliases":["Comet"],"categoryLabel":"Umiejętność · Lód / Burst","iconKind":"comet","summary":"Zrzuca z nieba masywny odłamek lodu o ogromnych obrażeniach bazowych i wysokiej szansie krytycznej. W endgame wyzwalana automatycznie przez Cast on Elemental Ailment.","stats":[{"label":"Czas rzucania","value":"2.40 s (bardzo długi!)"},{"label":"Szansa krytyczna","value":"13.0%"},{"label":"Koszt many (poz. 11–20)","value":"67 → 173 many"},{"label":"Obrażenia (poz. 11–20)","value":"212–787 do 318–1181 Cold"},{"label":"Fire Infusion","value":"Wyzwala mieszaną eksplozję lód + ogień"}],"interactions":["Rzucenie blisko siebie powoduje automatyczny odskok postaci do tyłu.","W setupie CoEA unikasz długiego cast time (2.40 s) i uruchamiasz ją seryjnie.","Wsparcia: Controlled Destruction, Efficiency II, Elemental Focus, Boundless Energy II."],"tip":"Nie używaj ręcznie w kampanii — pełny potencjał pokazuje w endgame z wysokim Spirit.","sourceUrl":"https://poe2db.tw/us/Comet"},{"id":"sigil-of-power","name":"Sigil of Power","plName":"Pieczęć mocy","aliases":["Sigil of Power"],"categoryLabel":"Umiejętność · Buff (Set II)","iconKind":"sigil-of-power","summary":"Tworzy krąg na ziemi wzmacniający obrażenia zaklęć sojuszników stojących wewnątrz. Zyskuje do 4 etapów wraz z wydaną maną (tani Chiming Staff w Weapon Set II).","stats":[{"label":"Promień / Czas trwania","value":"3 m · 10.0–11.9 s"},{"label":"Maksymalne etapy","value":"4 etapy (co 50% wydanej many)"},{"label":"Premia na etap","value":"10–14% more Spell Damage"},{"label":"Odstęp etapów","value":"min. 1.0 s"}],"interactions":["W Weapon Set II z tanim Chiming Staff daje ogromny darmowy burst na start walki z bossem.","Świetnie łączy się z wysokim zużyciem many Spark / Ember Fusillade."],"tip":"Postaw Sigil przed rozpoczęciem rotacji i trzymaj się w obrębie 3 metrów od runy.","sourceUrl":"https://poe2db.tw/us/Sigil_of_Power"},{"id":"elemental-weakness","name":"Elemental Weakness","plName":"Klątwa żywiołów","aliases":["Elemental Weakness"],"categoryLabel":"Umiejętność · Klątwa / Debuff","iconKind":"elemental-weakness","summary":"Klątwa obszarowa obniżająca wszystkie odporności żywiołów (ogień, zimno, błyskawice) trafionych wrogów. Kluczowy mnożnik obrażeń w starciach z bossami.","stats":[{"label":"Czas trwania (poz. 7–20)","value":"8.4 → 9.0 s"},{"label":"Tagi","value":"Spell, Area, Duration, Curse"},{"label":"Synergia","value":"Kumuluje się z Exposure (Frost Bomb)"}],"interactions":["Używaj z Weapon Set II posiadającym premię do curse magnitude.","Wsparcia: Focused Curse, Expanse."],"tip":"Rzucaj głównie na trudnych bossów i elity — na zwykłe grupy szkoda many.","sourceUrl":"https://poe2db.tw/us/Elemental_Weakness"},{"id":"mana-remnants","name":"Mana Remnants","plName":"Pozostałości many","aliases":["Mana Remnants"],"categoryLabel":"Umiejętność · Persistent (Spirit)","iconKind":"mana-remnants","summary":"Stała umiejętność rezerwująca Spirit. Zabijanie lub trafienia krytyczne we wrogów z dolegliwościami żywiołów generują kule odnawiające manę (mogące przekroczyć maksimum!).","stats":[{"label":"Szansa przy zabójstwie","value":"25% (z Elemental Ailment)"},{"label":"Trafienie krytyczne","value":"1 kulka co ~2 s cooldownu"},{"label":"Efekt specjalny","value":"Może przepełnić maksymalną manę (overflow)"}],"interactions":["Wymaga wolnego budżetu Spirit na napierśniku lub amulecie.","Wsparcia: Harmonic Remnants I/II, Remnant Potency."],"tip":"Pomaga utrzymać ciągły ostrzał Spark i Comet bez picia mikstur.","sourceUrl":"https://poe2db.tw/us/Mana_Remnants"},{"id":"mana-tempest","name":"Mana Tempest","plName":"Burza many","aliases":["Mana Tempest"],"categoryLabel":"Umiejętność · Błyskawice / Buff","iconKind":"mana-tempest","summary":"Tworzy krąg burzy gwałtownie zwiększający obrażenia zaklęć kosztem ogromnego drenażu many. Używaj krótko na okno burstu i od razu wyjdź.","stats":[{"label":"Ryzyko","value":"Bardzo szybki drenaż many"},{"label":"Wsparcia","value":"Efficiency II, Mobility"}],"interactions":["Współgra z Open Mind i wysoką regeneracją many."],"tip":"Wejdź tylko na 1–2 sekundy serii obrażeń, potem wyjdź poza krąg.","sourceUrl":"https://poe2db.tw/us/Mana_Tempest"},{"id":"orb-of-transmutation","name":"Orb of Transmutation","plName":"Kula Transmutacji","aliases":["Orb of Transmutation"],"categoryLabel":"Waluta craftingu","iconKind":"orb-transmutation","summary":"Ulepsza przedmiot Normalny (biały) do Magicznego (niebieskiego), dodając 1 modyfikator. Podstawowe narzędzie wczesnej kampanii.","stats":[{"label":"Działanie","value":"Normal → Magic (1 mod)"},{"label":"Kiedy używać","value":"Akt 1–2 na dobrych bazach kosturów"}],"interactions":["Szukaj +Level of all Spell Skills lub Spell Damage na świeżej bazie kosturu."],"tip":"Zawsze podnoś białe bazy aktualnego tieru kosturu i sprawdzaj je Transmutacją."},{"id":"orb-of-augmentation","name":"Orb of Augmentation","plName":"Kula Augmentacji","aliases":["Orb of Augmentation"],"categoryLabel":"Waluta craftingu","iconKind":"orb-augmentation","summary":"Dodaje drugi losowy modyfikator do przedmiotu Magicznego (niebieskiego), który ma tylko jeden mod.","stats":[{"label":"Działanie","value":"Dodaje 2. mod do Magic"},{"label":"Priorytet","value":"Udany niebieski kostur / buty z MS"}],"interactions":["Używaj po udanym Orb of Transmutation przed decyzją o Regal Orb."],"tip":"Dobre niebieskie buty z Movement Speed + odpornością są warte więcej niż losowy Rare."},{"id":"regal-orb","name":"Regal Orb","plName":"Królewska Kula","aliases":["Regal Orb"],"categoryLabel":"Waluta craftingu","iconKind":"regal-orb","summary":"Ulepsza przedmiot Magiczny (niebieski) do Rzadkiego (Rare), zachowując dotychczasowe modyfikatory i dodając 1 nowy.","stats":[{"label":"Działanie","value":"Magic → Rare (+1 mod)"},{"label":"Oszczędność","value":"Rzadka wczesna waluta!"}],"interactions":["Świetnie sprawdza się na kosturze z +poziomami zaklęć i wysokim Spell Damage."],"tip":"Nie marnuj Regal Orb na bazę ze słabym startowym modem — lepiej poczekać."},{"id":"exalted-orb","name":"Exalted Orb","plName":"Wyniosła Kula","aliases":["Exalted Orb"],"categoryLabel":"Waluta craftingu · Endgame","iconKind":"exalted-orb","summary":"Dodaje nowy losowy modyfikator do przedmiotu Rzadkiego (Rare) posiadającego wolny slot afiksu.","stats":[{"label":"Działanie","value":"+1 mod do Rare"},{"label":"Wartość","value":"Wysoka — także jako waluta handlu"}],"interactions":["Używaj głównie na silnych bazach endgame (np. Permafrost Staff, Ancestral Tiara)."],"tip":"W kampanii często lepiej zachować Exalted Orb na handel lub późny sprzęt."},{"id":"runy","name":"Runy","plName":"Runy żywiołów i żelaza","aliases":["Greater runy","Runy","Lesser Iron","Desert","Glacial","Storm Rune","Iron Rune"],"categoryLabel":"Gniazda sprzętu · Runy","iconKind":"rune","summary":"Wkładane w gniazda (sockets) broni i pancerza. Zapewniają szybkie uzupełnienie odporności żywiołów (Desert=Fire, Glacial=Cold, Storm=Lightning) lub premię do obrażeń.","stats":[{"label":"Tiery","value":"Lesser → Standard → Greater → Perfect"},{"label":"Zastosowanie","value":"Łatanie braków do 75% Resistance"}],"interactions":["W trakcie kampanii wymieniaj runy przy każdej zmianie bazy pancerza."],"tip":"Trzymaj zapas Desert, Glacial i Storm Rune, aby błyskawicznie wyrównywać odporności."},{"id":"lesser-jewellers-orb","name":"Lesser Jeweller's Orb","plName":"Mniejsza Kula Jubilera","aliases":["Lesser Jeweller's Orb","Lesser Jeweller’s Orb"],"categoryLabel":"Waluta klejnotów","iconKind":"jewellers-orb","summary":"Odblokowuje dodatkowe (trzecie) gniazdo wsparcia (Support Gem) w aktywnym klejnocie umiejętności.","stats":[{"label":"Efekt","value":"2 → 3 sloty Support Gem"},{"label":"Priorytet użycia","value":"1. Orb of Storms / główny skill"}],"interactions":["Dodatkowe gniazdo w głównym skillu to natychmiastowy skok mnożnika obrażeń."],"tip":"Najpierw ulepsz Orb of Storms lub główny skill (Ember Fusillade / Spark)."},{"id":"kostur","name":"Kostur (Staff)","plName":"Broń główna dwuręczna","aliases":["Druidic Staff","Pyrophyte Staff","Roaring Staff","Ravenous Staff","Permafrost Staff"],"categoryLabel":"Ekwipunek · Broń główna","iconKind":"staff","summary":"Najważniejszy slot ofensywny Czarodziejki. Szukaj +Level of all Spell Skills, +Lightning/Fire Levels, Spell Damage, Cast Speed oraz Gain Damage as Extra Elemental.","stats":[{"label":"Najlepszy mod","value":"+Level of all Spell Skills"},{"label":"Bazy progresji","value":"Druidic → Pyrophyte → Roaring → Ravenous → Permafrost"}],"interactions":["Nawet magiczny (niebieski) kostur z +2/+3 do zaklęć często bije przeciętny Rare."],"tip":"Sprawdzaj handlarza w mieście po każdym awansie poziomu postaci."},{"id":"chiming-staff","name":"Chiming Staff","plName":"Kostur Zestawu II (Buff)","aliases":["Chiming Staff"],"categoryLabel":"Ekwipunek · Weapon Set II","iconKind":"chiming-staff","summary":"Tani drugi kostur w Weapon Set II dający dostęp do Sigil of Power bez marnowania głównego slotu ofensywnego.","stats":[{"label":"Rola","value":"Sigil of Power + Exposure + Curse"},{"label":"Kiedy zdobyć","value":"Od ~poz. 30 (Akty 3–4)"}],"interactions":["Skonfiguruj Frost Bomb i Elemental Weakness pod Weapon Set II."],"tip":"Nie musisz wydawać na niego fortuny — liczy się sam skill Sigil of Power i curse magnitude."},{"id":"helm-tiara","name":"Hełm / Tiara","plName":"Głowa (Energy Shield)","aliases":["Wicker Tiara","Chain Tiara","Desert Circlet","Skycrown Tiara","Kamasan Tiara","Ancestral Tiara"],"categoryLabel":"Ekwipunek · Hełm","iconKind":"helm","summary":"Główne źródło płaskiego Energy Shield pod przejście na Chaos Inoculation. W kampanii łącz z życiem i odpornościami.","stats":[{"label":"Priorytet","value":"Energy Shield · Life (przed CI) · Odporności"},{"label":"Baza endgame","value":"Ancestral Tiara"}],"interactions":["Wysoka baza ES na hełmie mnoży wszystkie węzły % Energy Shield z drzewka."],"tip":"Wymień hełm przed przejściem na Chaos Inoculation (cel: łącznie ≥ 3200 ES)."},{"id":"chest-robe","name":"Napierśnik / Szata","plName":"Pancerz główny (ES + Spirit)","aliases":["Hexer's Robe","Hexer’s Robe","Keth Raiment","Luxurious Robe","Vile Robe","Sacramental Robe","Feathered Raiment"],"categoryLabel":"Ekwipunek · Napierśnik","iconKind":"chest","summary":"Największa pula bazowego Energy Shield oraz kluczowe źródło Spirit pod persistent skille (Mana Remnants, CoEA).","stats":[{"label":"Priorytet","value":"Wysoka ES · Spirit · Odporności · Life"},{"label":"Baza endgame","value":"Feathered Raiment"}],"interactions":["Wartościowy Spirit na szacie pozwala włączyć dodatkowe aury i triggery."],"tip":"Przed CI nie rezygnuj z odporności na rzecz samej ES."},{"id":"buty","name":"Buty","plName":"Szybkość ruchu i obrona","aliases":["Movement Speed","Buty"],"categoryLabel":"Ekwipunek · Buty","iconKind":"boots","summary":"Movement Speed to bezwzględny priorytet podczas levelingu — skraca czas kampanii i ułatwia unikanie ataków bossów.","stats":[{"label":"Priorytet #1","value":"Movement Speed (15–30%+)"},{"label":"Priorytet #2","value":"Energy Shield · Odporności"}],"interactions":["Łatwiej wyjść z Mana Tempest i telegraphed attacks bossów."],"tip":"Nie zdejmuj butów z Movement Speed dla drobnego bonusu pancerza."},{"id":"rekawice","name":"Rękawice","plName":"Defensywa i Cast Speed","aliases":["Rękawice"],"categoryLabel":"Ekwipunek · Rękawice","iconKind":"gloves","summary":"Uzupełnienie Energy Shield, odporności i opcjonalnego Cast Speed.","stats":[{"label":"Priorytet","value":"ES · Odporności · Life · Cast Speed"}],"interactions":["Traktuj Cast Speed jako miły dodatek, nie kosztem 75% odporności."],"tip":"Dobry slot na uzupełnienie brakujących atrybutów (INT/DEX/STR)."},{"id":"amulet","name":"Amulet","plName":"Silny slot skalowania DPS","aliases":["Amulet"],"categoryLabel":"Ekwipunek · Biżuteria","iconKind":"amulet","summary":"Jeden z najsilniejszych slotów w grze — może dać +Spell Levels, Spirit, Cast Speed i Mana Regen.","stats":[{"label":"Priorytet","value":"+Spell Levels · Spirit · ES · Mana Regen"}],"interactions":["Podwaja siłę kosturu z poziomami zaklęć."],"tip":"W endgame szukaj amuletu łączącego +Spell Levels z dodatkowym Spirit."},{"id":"pierscienie","name":"Pierścienie","plName":"Łatanie odporności i mana","aliases":["Pierścienie","Call of the Brotherhood"],"categoryLabel":"Ekwipunek · Biżuteria","iconKind":"ring","summary":"Kluczowy slot do domknięcia odporności do 75%. W wariancie endgame Comet używa się unikatowego Call of the Brotherhood.","stats":[{"label":"Priorytet","value":"Odporności · Cast Speed · Mana · Elemental DMG"}],"interactions":["Call of the Brotherhood konwertuje obrażenia błyskawic na zimno pod zamrażanie i CoEA."],"tip":"Trzymaj w skrzynce pierścienie pod różne odporności na trudne walki z bossami."},{"id":"pas","name":"Pas","plName":"Stabilizacja defensywy","aliases":["Pas"],"categoryLabel":"Ekwipunek · Pas","iconKind":"belt","summary":"Prosty slot wzmacniający życie, odporności żywiołów oraz efektywność mikstur i charmów.","stats":[{"label":"Priorytet","value":"Life · Odporności · Modyfikatory mikstur"}],"interactions":["Charms chronią przed groźnymi statusami (Freeze/Stun/Ignite) podczas kampanii."],"tip":"Zwracaj uwagę na liczbę slotów charmów na pasie."},{"id":"fokus","name":"Fokus / Off-hand","plName":"Alternatywa do kosturu","aliases":["Fokus"],"categoryLabel":"Ekwipunek · Off-hand","iconKind":"focus","summary":"Używany w parze z różdżką (Wand) zamiast dwuręcznego kosturu — oferuje dużo Energy Shield, +Spell Levels i odporności.","stats":[{"label":"Priorytet","value":"+Spell Levels · Energy Shield · Odporności"}],"interactions":["Zawsze porównaj łączny DPS i ES pary Wand + Focus z dwuręcznym kosturem na Arenie 3D."],"tip":"Daje świetny skok defensywy przed przejściem na Chaos Inoculation."},{"id":"chaos-inoculation","name":"Chaos Inoculation","plName":"Odporność na Chaos (CI)","aliases":["Chaos Inoculation"],"categoryLabel":"Keystone · Drzewko pasywne","iconKind":"chaos-inoculation","summary":"Ustawia maksymalne życie na 1 w zamian za całkowitą odporność na obrażenia Chaos. Bezpieczne wyłącznie przy bardzo wysokiej puli Energy Shield.","stats":[{"label":"Maks. życie","value":"1 (nieodwracalne bez respecu)"},{"label":"Chaos Resistance","value":"Pełna odporność (100%)"},{"label":"Bezpieczny próg ES","value":"≥ 3200–4500 Energy Shield"}],"interactions":["Wymaga domkniętych odporności Fire/Cold/Lightning do 75%."],"tip":"Nigdy nie bierz CI w środku kampanii — przetestuj najpierw swoją pulę w Arenie 3D."},{"id":"secrets-orb","name":"Secrets of the Orb","plName":"Sekrety kuli","aliases":["Secrets of the Orb"],"categoryLabel":"Notable · Stormweaver","iconKind":"orb-of-storms","summary":"Zwiększa limit aktywnych umiejętności typu Orb o +1 oraz wydłuża ich czas trwania.","stats":[{"label":"Bonus","value":"+1 Orb Limit · +20% Orb Duration"}],"interactions":["Wzmacnia równoczesne używanie Orb of Storms i Frost Bomb."],"tip":"Jeden z najważniejszych węzłów w Akcie 2 (~26 pkt drzewa)."},{"id":"empowering-infusions","name":"Empowering Infusions","plName":"Wzmocnione infuzje","aliases":["Empowering Infusions"],"categoryLabel":"Notable · Stormweaver","iconKind":"passive-fire","summary":"Zapewnia silną premię do Spell Damage po zużyciu elementalnej Infuzji.","stats":[{"label":"Bonus","value":"+35% Spell Damage (on Infusion)"}],"interactions":["Napędza pętlę Orb of Storms → Lightning Infusion → Ember Fusillade."],"tip":"Daje świetny skok DPS zarówno na mapach, jak i na bossach."},{"id":"stormcharged","name":"Stormcharged","plName":"Naładowanie burzą","aliases":["Stormcharged"],"categoryLabel":"Notable · Stormweaver","iconKind":"passive-lightning","summary":"Zapewnia penetrację odporności żywiołów i dodatkową szansę trafienia krytycznego.","stats":[{"label":"Bonus","value":"+18% Elem Penetration · +25% Crit Chance"}],"interactions":["Najmocniej działa przeciwko bossom o wysokich odpornościach."],"tip":"Węzeł z Aktów 3–4 (~44 pkt)."},{"id":"stormbreaker","name":"Stormbreaker","plName":"Łamacz burz","aliases":["Stormbreaker"],"categoryLabel":"Notable · Stormweaver","iconKind":"passive-lightning","summary":"Mnożnik More Damage rosnący wraz z liczbą różnych dolegliwości żywiołów (Shock / Chill / Ignite) na celu.","stats":[{"label":"Bonus","value":"+24% More Damage (3 ailments)"}],"interactions":["Naturalnie uruchamiany przez kombinację Spark + Frost Bomb + Flame Wall."],"tip":"Jeden z najsilniejszych mnożników końcowych kampanii."},{"id":"branching-bolts","name":"Branching Bolts","plName":"Rozgałęzione pioruny","aliases":["Branching Bolts"],"categoryLabel":"Notable · Spark Endgame","iconKind":"spark","summary":"Umożliwia dodatkowe łańcuchowe przeskoki umiejętności błyskawic — kluczowy powód powrotu do Spark w endgame.","stats":[{"label":"Bonus","value":"+2 Chain / Spark bounce boost"}],"interactions":["Dramatycznie zwiększa zasięg czyszczenia map."],"tip":"Cel ok. 73 pkt drzewa pasywnego."},{"id":"energy-shield","name":"Energy Shield","plName":"Tarcza energetyczna (ES)","aliases":["Energy Shield"],"categoryLabel":"Statystyka obronna","iconKind":"energy-shield","summary":"Niebieska bariera pochłaniająca obrażenia przed życiem. Regeneruje się samoczynnie po unikaniu obrażeń przez krótką chwilę.","stats":[{"label":"Próg pod CI","value":"≥ 3200–4500 ES"}],"interactions":["Najsilniej skaluje się na hełmie (Tiara) i napierśniku (Robe)."],"tip":"W kampanii łącz ES z życiem; na czystą ES przechodź dopiero w endgame."},{"id":"spell-damage","name":"Spell Damage","plName":"Obrażenia zaklęć","aliases":["Spell Damage"],"categoryLabel":"Statystyka ofensywna","iconKind":"spell-damage","summary":"Procentowe wzmocnienie wszystkich zaklęć niezależnie od żywiołu (sumuje się addytywnie z Elemental / Fire / Lightning / Cold Damage).","stats":[{"label":"Priorytet","value":"Drugi po +Level of Spell Skills"}],"interactions":["Działa jednocześnie na Spark, Ember Fusillade, Orb of Storms i Frost Bomb."],"tip":"Łącz źródła Increased z mnożnikami More (np. Stormbreaker, Sigil of Power)."},{"id":"cast-speed","name":"Cast Speed","plName":"Szybkość rzucania","aliases":["Cast Speed"],"categoryLabel":"Statystyka ofensywna","iconKind":"cast-speed","summary":"Skraca animację rzucania zaklęć, bezpośrednio podnosząc DPS oraz wygodę unikania ciosów bossa.","stats":[{"label":"Uwaga","value":"Zwiększa także zużycie many / sekundę!"}],"interactions":["Kluczowe dla wyzwalania dodatkowych błyskawic z Orb of Storms."],"tip":"Zawsze kontroluj wskaźnik kosztu many na Arenie 3D."},{"id":"spirit","name":"Spirit","plName":"Duch (zasób aur)","aliases":["Spirit"],"categoryLabel":"Zasób postaci","iconKind":"spirit","summary":"Zasób służący do włączania umiejętności stałych (Persistent Skills), takich jak Mana Remnants, Arctic Armour czy Cast on Elemental Ailment.","stats":[{"label":"Źródła","value":"Questy kampanii · Napierśnik · Amulet"}],"interactions":["Każdy dodatkowy +Spirit przybliża Cię do konfiguracji CoEA + Comet."],"tip":"Nie zapomnij odebrać darmowych punktów Spirit z nagród questowych!"},{"id":"exposure","name":"Exposure","plName":"Wrażliwość żywiołów","aliases":["Exposure"],"categoryLabel":"Mechanika debuffu","iconKind":"exposure","summary":"Debuff obniżający odporności żywiołów wroga. Z Frost Bomb zaczyna od 30% i może sięgnąć nawet 50%!","stats":[{"label":"Kumulacja","value":"Sumuje się z klątwą i penetracją"}],"interactions":["Największy wzrost realnego DPS w walkach z bossami."],"tip":"Utrzymuj Exposure aktywne przez całą walkę z bossem."},{"id":"mana-regen","name":"Mana Regen","plName":"Regeneracja many","aliases":["Mana Regen","Mana Regeneration"],"categoryLabel":"Statystyka utrzymania","iconKind":"mana","summary":"Szybkość odnawiania many na sekundę. Kluczowa przy rosnącym koszcie zaklęć i wysokim Cast Speed.","stats":[{"label":"Venom Draught","value":"Wybierz 25% Mana Regeneration Rate"}],"interactions":["Uzupełnia Open Mind oraz Mana Remnants."],"tip":"Jeśli na Arenie 3D widzisz ostrzeżenie o manie, podbij Mana Regen."}],"icons":{"spark":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#231f10\" stroke=\"#e8d474\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M13 3L7 13h5l-1 8 6-10h-5l1-8z\" fill=\"#f7e78b\" class=\"poe-glint\"/\u003e","orb-of-storms":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#101a28\" stroke=\"#6db6f5\" stroke-width=\"1.2\"/\u003e\u003cellipse cx=\"12\" cy=\"12\" rx=\"8\" ry=\"3.4\" fill=\"none\" stroke=\"#e8d474\" stroke-width=\"1.2\" class=\"poe-spin\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"3.4\" fill=\"#9cd3ff\" class=\"poe-pulse\"/\u003e","ember-fusillade":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#24130d\" stroke=\"#ee8450\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M5 17l6-10 1 2-5 9z\" fill=\"#ffbe6b\"/\u003e\u003cpath d=\"M10 18l6-12 1.2 2.2-5.4 10.6z\" fill=\"#ff7f3b\"/\u003e\u003ccircle cx=\"16.5\" cy=\"7.5\" r=\"2.2\" fill=\"#ffe19e\" class=\"poe-pulse\"/\u003e","frost-bomb":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#0f1d28\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003cpolygon points=\"12,4 15.5,8.5 20,12 15.5,15.5 12,20 8.5,15.5 4,12 8.5,8.5\" fill=\"#7ad4ea\" opacity=\"0.88\" class=\"poe-pulse\"/\u003e\u003cpolygon points=\"12,7.5 14.5,12 12,16.5 9.5,12\" fill=\"#e6f9ff\"/\u003e","flame-wall":"\u003crect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\" fill=\"#26120c\" stroke=\"#ee8450\" stroke-width=\"1.1\"/\u003e\u003cpath d=\"M7 18c-.5-3 1.2-4.8 1-7 1.8 1 2.2 2.5 2.4 4 .5-2.6 1.8-5.6 1.6-8 2.2 1.8 3.2 4.3 2.8 7 1-1.3 1.6-2.8 1.5-4.3 1.7 1.7 2.2 4.8 1 8.3z\" fill=\"#ff984a\" class=\"poe-pulse\"/\u003e\u003cpath d=\"M10 18c0-2 1-3.5 2-5 1 1.5 2 3 2 5z\" fill=\"#ffe49e\"/\u003e","firestorm":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#26120b\" stroke=\"#f07840\" stroke-width=\"1.2\"/\u003e\u003cellipse cx=\"12\" cy=\"7.5\" rx=\"5.5\" ry=\"2.2\" fill=\"#462015\" stroke=\"#ee8450\" stroke-width=\"0.9\"/\u003e\u003cpath d=\"M8.5 10l-1.5 6M12.5 10l-1 7.5M16 10l-1.2 5.5\" stroke=\"#ffbe66\" stroke-width=\"1.8\" stroke-linecap=\"round\"/\u003e","comet":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#0d1926\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M18 5L10 13\" stroke=\"#93e2ff\" stroke-width=\"2.8\" stroke-linecap=\"round\" opacity=\"0.6\"/\u003e\u003cpolygon points=\"8.5,11 13,12.5 11.5,17.5 6.8,16.5\" fill=\"#7ad4ea\" stroke=\"#e4f9ff\" stroke-width=\"0.7\" class=\"poe-glint\"/\u003e","mana-tempest":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#10182a\" stroke=\"#72b6ff\" stroke-width=\"1.2\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"5.5\" fill=\"none\" stroke=\"#9bd0ff\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\" class=\"poe-spin\"/\u003e\u003cpath d=\"M13 6l-3 6h3l-2 6\" fill=\"none\" stroke=\"#f2e28d\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/\u003e","elemental-weakness":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#1a1426\" stroke=\"#b98cf0\" stroke-width=\"1.2\"/\u003e\u003cpolygon points=\"12,5 18,16 6,16\" fill=\"none\" stroke=\"#d7b6ff\" stroke-width=\"1.3\" class=\"poe-spin\"/\u003e\u003ccircle cx=\"12\" cy=\"12.5\" r=\"2.2\" fill=\"#e87979\" class=\"poe-pulse\"/\u003e","mana-remnants":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#0f1829\" stroke=\"#6aa6f7\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M12 5c3 4 4.5 6.5 4.5 9a4.5 4.5 0 01-9 0c0-2.5 1.5-5 4.5-9z\" fill=\"#5da6ff\" stroke=\"#cce4ff\" stroke-width=\"0.8\"/\u003e","sigil-of-power":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#1d180e\" stroke=\"#d9b468\" stroke-width=\"1.3\"/\u003e\u003crect x=\"7.5\" y=\"7.5\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"#f2d388\" stroke-width=\"1.1\" transform=\"rotate(45 12 12)\" class=\"poe-spin\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.5\" fill=\"#fff0b8\" class=\"poe-pulse\"/\u003e","orb-transmutation":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#2c211a\" stroke=\"#9e7f63\" stroke-width=\"1.4\"/\u003e\u003cpath d=\"M6 12c2.5-3 5-1.5 6 0s3.5 3 6 0\" fill=\"none\" stroke=\"#8ad4ff\" stroke-width=\"1.5\" class=\"poe-glint\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"3\" fill=\"#4f9ed6\" opacity=\"0.7\"/\u003e","orb-augmentation":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#102133\" stroke=\"#6bb8f5\" stroke-width=\"1.4\"/\u003e\u003cpath d=\"M12 5v14M5 12h14\" stroke=\"#b6e2ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"3.4\" fill=\"#4a9ee8\" class=\"poe-pulse\"/\u003e","regal-orb":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#2b200e\" stroke=\"#e3b659\" stroke-width=\"1.4\"/\u003e\u003cpolygon points=\"12,5 14.5,10 19,12 14.5,14 12,19 9.5,14 5,12 9.5,10\" fill=\"#f5d37f\" class=\"poe-glint\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"#4e340e\"/\u003e","exalted-orb":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#30200b\" stroke=\"#f0a83a\" stroke-width=\"1.5\"/\u003e\u003ccircle cx=\"9.2\" cy=\"9.5\" r=\"1.7\" fill=\"#ffe194\"/\u003e\u003ccircle cx=\"14.8\" cy=\"9.5\" r=\"1.7\" fill=\"#ffe194\"/\u003e\u003ccircle cx=\"12\" cy=\"14.5\" r=\"2\" fill=\"#ffe194\" class=\"poe-pulse\"/\u003e\u003cpath d=\"M12 5.2L12 8M6.5 16.5l2.5-1.5M17.5 16.5l-2.5-1.5\" stroke=\"#ffbd59\" stroke-width=\"1.3\" stroke-linecap=\"round\"/\u003e","rune":"\u003cpolygon points=\"12,3 19,8 17,20 7,20 5,8\" fill=\"#1e2430\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M12 6.5v11M12 8l3.5 3-3.5 3\" fill=\"none\" stroke=\"#96ebff\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"poe-glint\"/\u003e","jewellers-orb":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#1a1f2d\" stroke=\"#d9b468\" stroke-width=\"1.4\"/\u003e\u003ccircle cx=\"9\" cy=\"10\" r=\"2.2\" fill=\"#0d0f14\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003ccircle cx=\"15\" cy=\"10\" r=\"2.2\" fill=\"#0d0f14\" stroke=\"#ee8450\" stroke-width=\"1.2\"/\u003e\u003ccircle cx=\"12\" cy=\"15.5\" r=\"2.2\" fill=\"#0d0f14\" stroke=\"#e8d474\" stroke-width=\"1.2\" class=\"poe-pulse\"/\u003e","staff":"\u003cpath d=\"M6 19L16 9\" stroke=\"#b7a98a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/\u003e\u003ccircle cx=\"17.5\" cy=\"7.5\" r=\"3.4\" fill=\"none\" stroke=\"#d9b468\" stroke-width=\"1.3\"/\u003e\u003ccircle cx=\"17.5\" cy=\"7.5\" r=\"1.6\" fill=\"#7ad4ea\" class=\"poe-glint\"/\u003e","chiming-staff":"\u003cpath d=\"M6 19L16 9\" stroke=\"#d9b468\" stroke-width=\"2.2\" stroke-linecap=\"round\"/\u003e\u003ccircle cx=\"17.5\" cy=\"7.5\" r=\"3.4\" fill=\"none\" stroke=\"#d9b468\" stroke-width=\"1.3\"/\u003e\u003ccircle cx=\"17.5\" cy=\"7.5\" r=\"1.6\" fill=\"#f2d388\" class=\"poe-glint\"/\u003e","helm":"\u003cpath d=\"M4 17l2.5-8.5 3.5 3.5 2-6 2 6 3.5-3.5L20 17z\" fill=\"#23293a\" stroke=\"#d9b468\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/\u003e\u003ccircle cx=\"12\" cy=\"14\" r=\"1.8\" fill=\"#7ad4ea\"/\u003e","chest":"\u003cpath d=\"M8 4h8l4 4-3 3v9H7v-9L4 8z\" fill=\"#1e273a\" stroke=\"#8fc4f5\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/\u003e\u003cpath d=\"M12 7v12\" stroke=\"#d9b468\" stroke-width=\"1.2\"/\u003e\u003ccircle cx=\"12\" cy=\"10\" r=\"1.5\" fill=\"#7ad4ea\"/\u003e","gloves":"\u003cpath d=\"M7 19V9a1 1 0 012 0v3V6a1 1 0 012 0v6V5a1 1 0 012 0v7V7a1 1 0 012 0v6l2-2c.8-.7 2 .3 1.4 1.3L15 19z\" fill=\"#232a3b\" stroke=\"#d9b468\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/\u003e","boots":"\u003cpath d=\"M7 4h6v9l5 3a2 2 0 01-1 3.7H6V5a1 1 0 011-1z\" fill=\"#1f2536\" stroke=\"#e8d474\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/\u003e\u003cpath d=\"M9 9l2.5 2-1.5 1.5\" fill=\"none\" stroke=\"#7ad4ea\" stroke-width=\"1.2\" stroke-linecap=\"round\"/\u003e","amulet":"\u003cpath d=\"M7 4a5 5 0 0010 0\" fill=\"none\" stroke=\"#d9b468\" stroke-width=\"1.3\"/\u003e\u003cpolygon points=\"12,11 16,15 12,20 8,15\" fill=\"#63b5f5\" stroke=\"#d9b468\" stroke-width=\"1.1\"/\u003e","ring":"\u003ccircle cx=\"12\" cy=\"13.5\" r=\"6\" fill=\"none\" stroke=\"#d9b468\" stroke-width=\"2.1\"/\u003e\u003cpolygon points=\"12,4 14.8,7.2 12,10.2 9.2,7.2\" fill=\"#7ad4ea\" stroke=\"#f2efe9\" stroke-width=\"0.6\"/\u003e","belt":"\u003crect x=\"3\" y=\"9\" width=\"18\" height=\"6\" rx=\"1.5\" fill=\"#28231c\" stroke=\"#c9a45a\" stroke-width=\"1.2\"/\u003e\u003crect x=\"9\" y=\"8\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#181c26\" stroke=\"#e8d474\" stroke-width=\"1.3\"/\u003e","focus":"\u003cpolygon points=\"12,3 17,9 15,20 9,20 7,9\" fill=\"#1b2640\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003cpolygon points=\"12,6 14.5,11 12,17 9.5,11\" fill=\"#a8e8ff\"/\u003e","chaos-inoculation":"\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#181224\" stroke=\"#c78ef5\" stroke-width=\"1.3\"/\u003e\u003cpath d=\"M12 5l6 4v5c0 3.2-2.6 5.2-6 6.2-3.4-1-6-3-6-6.2V9z\" fill=\"#2c1d40\" stroke=\"#d9b468\" stroke-width=\"1\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"#e8c8ff\"/\u003e","energy-shield":"\u003cpath d=\"M12 3l8 3.5v5.5c0 4.8-3.4 8-8 9.2C7.4 20 4 16.8 4 12V6.5z\" fill=\"#122334\" stroke=\"#7ad4ea\" stroke-width=\"1.3\"/\u003e","spell-damage":"\u003cpolygon points=\"12,3 14.6,9 21,9.6 16,13.8 17.5,20 12,16.8 6.5,20 8,13.8 3,9.6 9.4,9\" fill=\"#2c2312\" stroke=\"#d9b468\" stroke-width=\"1.2\"/\u003e","cast-speed":"\u003cpath d=\"M4 12h12m-4-5l5 5-5 5\" fill=\"none\" stroke=\"#e8d474\" stroke-width=\"2\" stroke-linecap=\"round\"/\u003e\u003cpath d=\"M19 6v12\" stroke=\"#7ad4ea\" stroke-width=\"1.4\" stroke-linecap=\"round\"/\u003e","spirit":"\u003ccircle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"#242014\" stroke=\"#e6d28f\" stroke-width=\"1.2\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"3.8\" fill=\"#f7e9b5\"/\u003e","exposure":"\u003ccircle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"#122230\" stroke=\"#7ad4ea\" stroke-width=\"1.2\"/\u003e\u003cpath d=\"M12 6v9m-3.5-3.5L12 15l3.5-3.5\" fill=\"none\" stroke=\"#d4f6ff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/\u003e","mana":"\u003ccircle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"#111e33\" stroke=\"#6aa6f7\" stroke-width=\"1.3\"/\u003e\u003cpath d=\"M12 6.5c2.2 3 3.6 5.2 3.6 7a3.6 3.6 0 01-7.2 0c0-1.8 1.4-4 3.6-7z\" fill=\"#6ab5ff\"/\u003e","passive-cold":"\u003cpolygon points=\"12,3 20,12 12,21 4,12\" fill=\"#171d29\" stroke=\"#7ad4ea\" stroke-width=\"1.4\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.6\" fill=\"#7ad4ea\"/\u003e","passive-fire":"\u003cpolygon points=\"12,3 20,12 12,21 4,12\" fill=\"#171d29\" stroke=\"#ee8450\" stroke-width=\"1.4\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.6\" fill=\"#ee8450\"/\u003e","passive-lightning":"\u003cpolygon points=\"12,3 20,12 12,21 4,12\" fill=\"#171d29\" stroke=\"#e8d474\" stroke-width=\"1.4\"/\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"2.6\" fill=\"#e8d474\"/\u003e"}}</script>
   <script>
     (function () {
       var data = JSON.parse(document.getElementById('poe2-data').textContent || '{}');
@@ -525,6 +875,70 @@
           document.querySelectorAll('main section').forEach(function (s) {
             s.classList.toggle('active', s.id === 'tab-' + id);
           });
+        });
+      });
+
+      // Entity summary modal (offline PoE2DB encyclopedia)
+      var bg = document.getElementById('entity-modal-bg');
+      var box = document.getElementById('entity-modal-box');
+      function findEntry(query) {
+        var q = String(query || '').trim().toLowerCase();
+        return (data.encyclopedia || []).find(function (e) {
+          if (e.name.toLowerCase() === q || e.id.toLowerCase() === q) return true;
+          return (e.aliases || []).some(function (a) { return a.toLowerCase() === q; });
+        });
+      }
+      function openModal(query) {
+        var e = findEntry(query);
+        if (!e) return;
+        document.getElementById('em-cat').textContent = e.categoryLabel || '';
+        document.getElementById('em-title').textContent = e.name + ' — ' + e.plName;
+        document.getElementById('em-summary').textContent = e.summary || '';
+        var svgInner = (data.icons && data.icons[e.iconKind]) || (data.icons && data.icons['passive-lightning']) || '';
+        document.getElementById('em-icon').innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">' + svgInner + '</svg>';
+        var stWrap = document.getElementById('em-stats');
+        stWrap.innerHTML = '';
+        (e.stats || []).forEach(function (st) {
+          var d = document.createElement('div');
+          d.className = 'stat-box';
+          var l = document.createElement('div');
+          l.className = 'meta';
+          l.style.margin = '0';
+          l.textContent = st.label;
+          var v = document.createElement('div');
+          v.className = 'mono small';
+          v.style.fontWeight = '600';
+          v.textContent = st.value;
+          d.appendChild(l); d.appendChild(v); stWrap.appendChild(d);
+        });
+        var ul = document.getElementById('em-inter');
+        ul.innerHTML = '';
+        (e.interactions || []).forEach(function (line) {
+          var li = document.createElement('li');
+          li.textContent = line;
+          ul.appendChild(li);
+        });
+        var tip = document.getElementById('em-tip');
+        tip.innerHTML = '';
+        var ts = document.createElement('strong');
+        ts.className = 'gold';
+        ts.textContent = 'Wskazówka praktyczna: ';
+        tip.appendChild(ts);
+        tip.appendChild(document.createTextNode(e.tip || ''));
+        var src = document.getElementById('em-src');
+        if (e.sourceUrl) { src.href = e.sourceUrl; src.style.display = 'inline'; } else { src.style.display = 'none'; }
+        bg.classList.add('open');
+      }
+      function closeModal() { bg.classList.remove('open'); }
+      document.getElementById('em-close').addEventListener('click', closeModal);
+      document.getElementById('em-close-2').addEventListener('click', closeModal);
+      bg.addEventListener('click', closeModal);
+      box.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeModal(); });
+      document.querySelectorAll('[data-open-entity]').forEach(function (el) {
+        el.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          openModal(el.getAttribute('data-open-entity'));
         });
       });
 

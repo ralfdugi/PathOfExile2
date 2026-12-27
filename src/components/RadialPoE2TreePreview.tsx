@@ -1,0 +1,291 @@
+import React, { useState } from 'react';
+import { ASSET_IMAGES } from '../data/poe2Data';
+import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
+
+interface RadialNode {
+  id: string;
+  name: string;
+  branch: 'hub' | 'nw' | 'ne' | 'center' | 'asc';
+  kind: 'start' | 'minor' | 'notable' | 'keystone' | 'ascendancy';
+  x: number; // 0..1000
+  y: number; // 0..560
+  icon: PoE2IconKind;
+  pts: number;
+  stat: string;
+  labelPos?: 'top' | 'bottom' | 'left' | 'right';
+}
+
+interface RadialEdge {
+  from: string;
+  to: string;
+  active?: boolean;
+  dashed?: boolean;
+}
+
+/**
+ * Radial passive tree layout inspired by poe2planner.app:
+ * - Sorceress starts at the NORTH (Top / Intelligence) hub
+ * - Northwest branch: Spell Damage, Cast Speed, Mana, Energy Shield -> Chaos Inoculation
+ * - Northeast branch: Elemental Force, Shock/Crit, Stormcharged -> Branching Bolts
+ * - Central/Inner wheel: Secrets of the Orb, Empowering Infusions -> Elemental Equilibrium
+ * - Ascendancy cluster: Stormweaver inner ring
+ */
+const RADIAL_NODES: RadialNode[] = [
+  // North Sorceress Starting Hub
+  { id: 'start', name: 'Start: Sorceress (INT)', branch: 'hub', kind: 'start', x: 500, y: 120, icon: 'spirit', pts: 0, stat: '+Inteligencja · Strefa Północna', labelPos: 'top' },
+
+  // Minor Travel / Highway Nodes
+  { id: 'n-nw1', name: 'Spell Damage', branch: 'nw', kind: 'minor', x: 432, y: 155, icon: 'spell-damage', pts: 2, stat: '+10% Spell Damage', labelPos: 'bottom' },
+  { id: 'n-ne1', name: 'Elemental Dmg', branch: 'ne', kind: 'minor', x: 568, y: 155, icon: 'passive-lightning', pts: 2, stat: '+10% Elemental Damage', labelPos: 'bottom' },
+  { id: 'n-c1', name: 'Mana Flow', branch: 'center', kind: 'minor', x: 500, y: 205, icon: 'mana', pts: 3, stat: '+12% Mana Regen', labelPos: 'right' },
+
+  // Northwest Branch (Spell / Cast Speed / Mana / ES / CI)
+  { id: 'raw-power', name: 'Raw Power', branch: 'nw', kind: 'notable', x: 356, y: 168, icon: 'spell-damage', pts: 4, stat: '+20% Spell Dmg · +10 INT', labelPos: 'top' },
+  { id: 'practiced-signs', name: 'Practiced Signs', branch: 'nw', kind: 'notable', x: 274, y: 138, icon: 'cast-speed', pts: 7, stat: '+14% Cast Speed', labelPos: 'top' },
+  { id: 'potent-inc', name: 'Potent Incantation', branch: 'nw', kind: 'notable', x: 262, y: 235, icon: 'passive-fire', pts: 15, stat: '+35% Spell Dmg · +10% Cost', labelPos: 'left' },
+  { id: 'open-mind', name: 'Open Mind', branch: 'nw', kind: 'notable', x: 342, y: 278, icon: 'mana', pts: 21, stat: '+25% Mana Regeneration', labelPos: 'bottom' },
+  { id: 'ci', name: 'Chaos Inoculation', branch: 'nw', kind: 'keystone', x: 170, y: 288, icon: 'chaos-inoculation', pts: 90, stat: 'Life = 1 · Odporność na Chaos (≥3200 ES)', labelPos: 'bottom' },
+
+  // Northeast Branch (Elemental / Penetration / Crit / Chain)
+  { id: 'elem-force', name: 'Elemental Force', branch: 'ne', kind: 'notable', x: 644, y: 168, icon: 'passive-cold', pts: 11, stat: '+22% Elemental Dmg · +12% Res', labelPos: 'top' },
+  { id: 'stormcharged', name: 'Stormcharged', branch: 'ne', kind: 'notable', x: 726, y: 142, icon: 'passive-lightning', pts: 44, stat: '+18% Penetration · +25% Crit', labelPos: 'top' },
+  { id: 'stormbreaker', name: 'Stormbreaker', branch: 'ne', kind: 'notable', x: 742, y: 242, icon: 'spark', pts: 53, stat: '+24% More Dmg (3 ailments)', labelPos: 'right' },
+  { id: 'branching-bolts', name: 'Branching Bolts', branch: 'ne', kind: 'notable', x: 830, y: 288, icon: 'orb-of-storms', pts: 73, stat: '+2 Chain / Spark bounce', labelPos: 'bottom' },
+
+  // Center / South Radial Bridges
+  { id: 'secrets-orb', name: 'Secrets of the Orb', branch: 'center', kind: 'notable', x: 430, y: 318, icon: 'orb-of-storms', pts: 26, stat: '+1 Orb Limit · +20% Duration', labelPos: 'bottom' },
+  { id: 'empowering-inf', name: 'Empowering Infusions', branch: 'center', kind: 'notable', x: 570, y: 318, icon: 'passive-fire', pts: 30, stat: '+35% Spell Dmg on Infusion', labelPos: 'bottom' },
+  { id: 'elem-eq', name: 'Elemental Equilibrium', branch: 'center', kind: 'keystone', x: 500, y: 392, icon: 'frost-bomb', pts: 62, stat: 'Zmiana generowanych Infusion Remnants', labelPos: 'left' },
+
+  // Inner Ascendancy: Stormweaver
+  { id: 'asc-core', name: 'Stormweaver', branch: 'asc', kind: 'ascendancy', x: 500, y: 476, icon: 'sigil-of-power', pts: 8, stat: 'Ścieżka Ascendancy · 8 pkt', labelPos: 'bottom' },
+];
+
+const RADIAL_EDGES: RadialEdge[] = [
+  { from: 'start', to: 'n-nw1', active: true },
+  { from: 'start', to: 'n-ne1', active: true },
+  { from: 'start', to: 'n-c1', active: true },
+  // NW highway
+  { from: 'n-nw1', to: 'raw-power', active: true },
+  { from: 'raw-power', to: 'practiced-signs', active: true },
+  { from: 'raw-power', to: 'potent-inc', active: true },
+  { from: 'potent-inc', to: 'open-mind', active: true },
+  { from: 'potent-inc', to: 'ci', dashed: true },
+  // NE highway
+  { from: 'n-ne1', to: 'elem-force', active: true },
+  { from: 'elem-force', to: 'stormcharged', active: true },
+  { from: 'elem-force', to: 'stormbreaker', active: true },
+  { from: 'stormbreaker', to: 'branching-bolts', active: true },
+  { from: 'stormcharged', to: 'branching-bolts' },
+  // Center ring & bridges
+  { from: 'n-c1', to: 'secrets-orb', active: true },
+  { from: 'n-c1', to: 'empowering-inf', active: true },
+  { from: 'open-mind', to: 'secrets-orb', active: true },
+  { from: 'stormbreaker', to: 'empowering-inf' },
+  { from: 'secrets-orb', to: 'elem-eq', active: true },
+  { from: 'empowering-inf', to: 'elem-eq', active: true },
+  { from: 'elem-eq', to: 'asc-core', active: true },
+];
+
+export const RadialPoE2TreePreview: React.FC<{
+  accentHex?: string;
+  compact?: boolean;
+  onSelectNode?: (name: string) => void;
+}> = ({ accentHex = '#d9b468', compact = false, onSelectNode }) => {
+  const [selectedId, setSelectedId] = useState<string>('secrets-orb');
+  const active = RADIAL_NODES.find((n) => n.id === selectedId) ?? RADIAL_NODES[0];
+
+  const getCoords = (id: string) => RADIAL_NODES.find((n) => n.id === id)!;
+
+  return (
+    <div className="relative rounded-xl overflow-hidden border border-[#3a3123] bg-[#0a0c10]">
+      {/* Authentic bronze astrolabe radial tree backdrop */}
+      <img
+        src={ASSET_IMAGES.astrolabe}
+        alt="Radialne tło drzewka pasywnego Path of Exile 2"
+        referrerPolicy="no-referrer"
+        className="absolute inset-0 w-full h-full object-cover opacity-55"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#090b10]/55 via-[#090b10]/35 to-[#090b10]/85" />
+
+      {/* Top subtle direction legend */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-3 text-[10.5px] text-[#cfd4df]">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+          <span className="font-medium whitespace-nowrap" style={{ color: accentHex }}>Północ: Strefa Inteligencji</span>
+          <span className="text-[#697387]">·</span>
+          <span className="whitespace-nowrap">NW: Zaklęcia / ES / CI</span>
+          <span className="text-[#697387]">·</span>
+          <span className="whitespace-nowrap">NE: Żywioły / Crit / Chain</span>
+        </div>
+        {!compact && <span className="font-mono-num text-[#a6aec0] whitespace-nowrap">Układ radialny · Stormweaver</span>}
+      </div>
+
+      {/* SVG Tree */}
+      <div className="relative z-10 px-2 pb-2">
+        <svg
+          viewBox="0 0 1000 552"
+          className={`w-full ${compact ? 'h-[260px]' : 'h-[360px] md:h-[420px]'} select-none`}
+          role="img"
+          aria-label="Radialne drzewko pasywne Sorceress i Stormweaver jak w Path of Exile 2"
+        >
+          {/* Subtle concentric ring guides */}
+          <circle cx="500" cy="285" r="245" fill="none" stroke={accentHex} strokeWidth="0.8" strokeOpacity="0.18" />
+          <circle cx="500" cy="285" r="165" fill="none" stroke="#8fc4f5" strokeWidth="0.7" strokeOpacity="0.14" strokeDasharray="4 6" />
+
+          {/* Edges */}
+          {RADIAL_EDGES.map((edge, idx) => {
+            const a = getCoords(edge.from);
+            const b = getCoords(edge.to);
+            return (
+              <g key={idx}>
+                {edge.active && (
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke={accentHex}
+                    strokeWidth="6"
+                    strokeOpacity="0.18"
+                  />
+                )}
+                <line
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke={edge.active ? accentHex : '#4a556d'}
+                  strokeWidth={edge.active ? '2.4' : '1.4'}
+                  strokeDasharray={edge.dashed ? '6 5' : undefined}
+                />
+              </g>
+            );
+          })}
+
+          {/* Nodes */}
+          {RADIAL_NODES.map((node) => {
+            const isSel = node.id === selectedId;
+            const r =
+              node.kind === 'keystone' || node.kind === 'ascendancy'
+                ? 24
+                : node.kind === 'start'
+                  ? 22
+                  : node.kind === 'notable'
+                    ? 19
+                    : 12;
+            const strokeCol = isSel
+              ? '#ffffff'
+              : node.kind === 'keystone'
+                ? '#c78ef5'
+                : node.kind === 'ascendancy'
+                  ? '#7ad4ea'
+                  : accentHex;
+
+            const lx =
+              node.labelPos === 'left'
+                ? node.x - r - 16
+                : node.labelPos === 'right'
+                  ? node.x + r + 16
+                  : node.x;
+            const ly =
+              node.labelPos === 'top'
+                ? node.pts > 0 && node.kind !== 'minor'
+                  ? node.y - r - 24
+                  : node.y - r - 13
+                : node.labelPos === 'bottom'
+                  ? node.y + r + 20
+                  : node.y + 4;
+            const anchor =
+              node.labelPos === 'left'
+                ? 'end'
+                : node.labelPos === 'right'
+                  ? 'start'
+                  : 'middle';
+
+            return (
+              <g
+                key={node.id}
+                className="cursor-pointer"
+                onClick={() => {
+                  setSelectedId(node.id);
+                  if (onSelectNode) onSelectNode(node.name);
+                }}
+              >
+                {isSel && (
+                  <circle cx={node.x} cy={node.y} r={r + 8} fill="none" stroke={accentHex} strokeWidth="2" strokeOpacity="0.65" />
+                )}
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r={r}
+                  fill="#0f131b"
+                  stroke={strokeCol}
+                  strokeWidth={node.kind === 'notable' || node.kind === 'keystone' ? 2.6 : 1.8}
+                />
+                {node.kind === 'minor' ? (
+                  <circle cx={node.x} cy={node.y} r={4.2} fill={accentHex} />
+                ) : (
+                  <foreignObject
+                    x={node.x - 13}
+                    y={node.y - 13}
+                    width={26}
+                    height={26}
+                    className="pointer-events-none"
+                  >
+                    <div className="w-full h-full flex items-center justify-center">
+                      <PoE2EntityIcon kind={node.icon} size={22} />
+                    </div>
+                  </foreignObject>
+                )}
+                <text
+                  x={lx}
+                  y={ly}
+                  textAnchor={anchor}
+                  fill={isSel ? '#fff4d4' : '#ece7dc'}
+                  fontSize={node.kind === 'minor' ? 11.5 : 13}
+                  fontWeight={isSel || node.kind === 'keystone' || node.kind === 'ascendancy' ? 700 : 600}
+                >
+                  {node.name}
+                </text>
+                {node.pts > 0 && node.kind !== 'minor' && (
+                  <text
+                    x={lx}
+                    y={ly + 14}
+                    textAnchor={anchor}
+                    fill="#9aa4b8"
+                    fontSize={10.5}
+                  >
+                    {node.pts} pkt
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Active Node Summary Footer Strip */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0c0e14]/92 border-t border-[#2d2922]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-1.5 rounded-lg bg-[#181d29] border border-[#363024] shrink-0">
+            <PoE2EntityIcon kind={active.icon} size={24} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[#f2efe9] truncate">
+              {active.name}{' '}
+              {active.pts > 0 && (
+                <span className="text-xs font-mono-num font-normal" style={{ color: accentHex }}>
+                  · {active.pts} pkt
+                </span>
+              )}
+            </div>
+            <div className="text-xs text-[#aeb6c7] truncate">{active.stat}</div>
+          </div>
+        </div>
+        <span className="text-[11px] text-[#8d96aa]">
+          Kliknij dowolny węzeł, aby podejrzeć efekt i kierunek ścieżki
+        </span>
+      </div>
+    </div>
+  );
+};

@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Arena3DCanvas, type Arena3DHandle } from './Arena3DCanvas';
+import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import {
   calculatePoE2Dps,
   computeStatDeltaPct,
@@ -161,6 +162,7 @@ export const Arena3DSection: React.FC<Props> = ({
           aria-live="polite"
         >
           <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind={activeSkill.id as PoE2IconKind} size={15} />
             <span>{activeSkill.name}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">poz. klejnotu {result.effectiveLevel}</span>
@@ -229,12 +231,13 @@ export const Arena3DSection: React.FC<Props> = ({
                     key={sk.id}
                     type="button"
                     onClick={() => onChangeSkill(sk.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                       sk.id === skillId
                         ? 'bg-[#d9b468] text-[#0d0f14]'
                         : 'bg-[#1a1f2c] text-[#cdd3df] hover:text-[#f2efe9]'
                     }`}
                   >
+                    <PoE2EntityIcon kind={sk.id as PoE2IconKind} size={15} animated={sk.id === skillId} />
                     {sk.name}
                   </button>
                 ))}
@@ -305,7 +308,10 @@ export const Arena3DSection: React.FC<Props> = ({
       {/* Telemetry Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0]">Bezpośredni DPS</div>
+          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind="spell-damage" size={15} />
+            <span>Bezpośredni DPS</span>
+          </div>
           <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
             {result.directDps.toLocaleString('pl-PL')}
           </div>
@@ -314,7 +320,10 @@ export const Arena3DSection: React.FC<Props> = ({
           </div>
         </div>
         <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0]">Bonus Orb of Storms</div>
+          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind="orb-of-storms" size={15} />
+            <span>Bonus Orb of Storms</span>
+          </div>
           <div className="font-mono-num text-xl font-semibold text-[#99ccff] mt-1">
             +{result.orbBonusDps.toLocaleString('pl-PL')}
           </div>
@@ -323,7 +332,10 @@ export const Arena3DSection: React.FC<Props> = ({
           </div>
         </div>
         <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0]">Koszt many / sek</div>
+          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind="mana" size={15} />
+            <span>Koszt many / sek</span>
+          </div>
           <div className={`font-mono-num text-xl font-semibold mt-1 ${result.manaSustainWarning ? 'text-[#e09f5a]' : 'text-[#7ec296]'}`}>
             {result.manaPerSec}
           </div>
@@ -332,7 +344,10 @@ export const Arena3DSection: React.FC<Props> = ({
           </div>
         </div>
         <div className="bg-[#141821] border border-[#2a3142] rounded-xl p-4">
-          <div className="text-xs text-[#a6aec0]">Pula przeżywalności (Life + ES)</div>
+          <div className="text-xs text-[#a6aec0] flex items-center gap-1.5">
+            <PoE2EntityIcon kind="energy-shield" size={15} />
+            <span>Pula przeżywalności (Life + ES)</span>
+          </div>
           <div className="font-mono-num text-xl font-semibold text-[#f2efe9] mt-1">
             {result.effectiveHpPool.toLocaleString('pl-PL')}
           </div>
@@ -429,26 +444,27 @@ export const Arena3DSection: React.FC<Props> = ({
             <div className="text-xs font-medium text-[#d9b468]">Aktywne efekty i synergie w walce</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               {[
-                { key: 'hasFlameWall', label: 'Flame Wall (dodaje obrażenia ognia)' },
-                { key: 'hasOrbOfStorms', label: 'Orb of Storms (dodatkowe pioruny)' },
-                { key: 'hasFrostBombExposure', label: 'Frost Bomb Exposure (-20% Res)' },
-                { key: 'hasElementalWeakness', label: 'Elemental Weakness (-24% Res)' },
-                { key: 'hasEmpoweringInfusion', label: 'Empowering Infusions (+35% / More)' },
-                { key: 'hasSigilOfPower', label: 'Sigil of Power (Set II, +40%)' },
-                { key: 'hasStormbreaker', label: 'Stormbreaker (+24% More)' },
+                { key: 'hasFlameWall', label: 'Flame Wall (dodaje obrażenia ognia)', icon: 'flame-wall' as PoE2IconKind },
+                { key: 'hasOrbOfStorms', label: 'Orb of Storms (dodatkowe pioruny)', icon: 'orb-of-storms' as PoE2IconKind },
+                { key: 'hasFrostBombExposure', label: 'Frost Bomb Exposure (-20% Res)', icon: 'frost-bomb' as PoE2IconKind },
+                { key: 'hasElementalWeakness', label: 'Elemental Weakness (-24% Res)', icon: 'elemental-weakness' as PoE2IconKind },
+                { key: 'hasEmpoweringInfusion', label: 'Empowering Infusions (+35% / More)', icon: 'passive-fire' as PoE2IconKind },
+                { key: 'hasSigilOfPower', label: 'Sigil of Power (Set II, +40%)', icon: 'sigil-of-power' as PoE2IconKind },
+                { key: 'hasStormbreaker', label: 'Stormbreaker (+24% More)', icon: 'passive-lightning' as PoE2IconKind },
               ].map((item) => {
                 const k = item.key as keyof GearAndPassiveState;
                 return (
                   <label
                     key={item.key}
-                    className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg bg-[#191e2a] border border-[#262d3d] cursor-pointer hover:border-[#3d465c]"
+                    className="flex items-center gap-2.5 py-2 px-2.5 rounded-lg bg-[#191e2a] border border-[#262d3d] cursor-pointer hover:border-[#3d465c]"
                   >
                     <input
                       type="checkbox"
                       checked={Boolean(gearState[k])}
                       onChange={(e) => updateField(k, e.target.checked as never)}
-                      className="w-4 h-4 accent-[#d9b468]"
+                      className="w-4 h-4 accent-[#d9b468] shrink-0"
                     />
+                    <PoE2EntityIcon kind={item.icon} size={18} />
                     <span className="text-xs text-[#e6e2d8]">{item.label}</span>
                   </label>
                 );
