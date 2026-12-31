@@ -4,14 +4,21 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { DpsResult, GearAndPassiveState } from '../lib/poe2Math';
 
+import { getArenaBossById } from '../data/poe2ArenaBosses';
+
+export type ArenaCameraPreset = 'iso' | 'cinema' | 'boss' | 'wide';
+
 export interface Arena3DHandle {
   triggerBurst: () => void;
   startRecording: (durationMs?: number) => Promise<Blob | null>;
   resetCamera: () => void;
+  setCameraPreset: (preset: ArenaCameraPreset) => void;
 }
 
 interface Props {
   skillId: string;
+  bossId?: string;
+  waveMode?: boolean;
   gearState: GearAndPassiveState;
   dpsResult: DpsResult;
   autoCast: boolean;
@@ -172,24 +179,26 @@ interface Projectile {
 }
 
 export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
-  ({ skillId, gearState, dpsResult, autoCast, onHitPulse }, ref) => {
+  ({ skillId, bossId = 'training-golem', waveMode = false, gearState, dpsResult, autoCast, onHitPulse }, ref) => {
     const mountRef = useRef<HTMLDivElement | null>(null);
     const [contextLost, setContextLost] = useState(false);
 
     // Refs to keep latest React props inside the single WebGL lifecycle
-    const stateRef = useRef({ skillId, gearState, dpsResult, autoCast, onHitPulse });
-    stateRef.current = { skillId, gearState, dpsResult, autoCast, onHitPulse };
+    const stateRef = useRef({ skillId, bossId, waveMode, gearState, dpsResult, autoCast, onHitPulse });
+    stateRef.current = { skillId, bossId, waveMode, gearState, dpsResult, autoCast, onHitPulse };
 
     const apiRef = useRef<Arena3DHandle>({
       triggerBurst: () => {},
       startRecording: async () => null,
       resetCamera: () => {},
+      setCameraPreset: () => {},
     });
 
     useImperativeHandle(ref, () => ({
       triggerBurst: () => apiRef.current.triggerBurst(),
       startRecording: (ms) => apiRef.current.startRecording(ms),
       resetCamera: () => apiRef.current.resetCamera(),
+      setCameraPreset: (preset) => apiRef.current.setCameraPreset(preset),
     }));
 
     useEffect(() => {
@@ -639,6 +648,45 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
       orbOfStorms.add(oCore, oRing);
       scene.add(orbOfStorms);
 
+      // ---- WAVE PACK CONSTRUCTS (5 mobs orbiting right flank for Clear Speed test) ----
+      const waveGroup = new THREE.Group();
+      const waveMobs: THREE.Group[] = [];
+      const mobOffsets = [
+        { x: 2.3, z: -2.0 },
+        { x: 4.1, z: -1.3 },
+        { x: 3.1, z: 0.0 },
+        { x: 4.3, z: 1.5 },
+        { x: 2.2, z: 2.2 },
+      ];
+      const mobGeo = new THREE.OctahedronGeometry(0.45, 0);
+      const mobRingGeo = new THREE.TorusGeometry(0.58, 0.03, 6, 18);
+      mobOffsets.forEach((off) => {
+        const mob = new THREE.Group();
+        const body = new THREE.Mesh(
+          mobGeo,
+          new THREE.MeshStandardMaterial({
+            color: 0x3b4963,
+            emissive: 0xee8450,
+            emissiveIntensity: 0.55,
+            roughness: 0.35,
+            metalness: 0.5,
+          })
+        );
+        body.position.y = 1.1;
+        const ring = new THREE.Mesh(
+          mobRingGeo,
+          new THREE.MeshBasicMaterial({ color: 0xee8450, transparent: true, opacity: 0.65 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.2;
+        mob.add(body, ring);
+        mob.position.set(off.x, 0, off.z);
+        waveGroup.add(mob);
+        waveMobs.push(mob);
+      });
+      waveGroup.visible = false;
+      scene.add(waveGroup);
+
       // Projectiles pool
       const projectiles: Projectile[] = [];
       const projGeoSphere = new THREE.SphereGeometry(0.14, 10, 10);
@@ -661,10 +709,13 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
           });
           const mesh = new THREE.Mesh(isComet ? projGeoComet : projGeoSphere, mat);
           const start = new THREE.Vector3();
+          const mobTarget = stateRef.current.waveMode
+            ? waveMobs[i % waveMobs.length].position
+            : null;
           const end = new THREE.Vector3(
-            3.2 + (Math.random() - 0.5) * 0.5,
-            1.5 + (Math.random() - 0.5) * 0.9,
-            (Math.random() - 0.5) * 0.65
+            (mobTarget ? mobTarget.x : 3.2) + (Math.random() - 0.5) * 0.5,
+            1.4 + (Math.random() - 0.5) * 0.85,
+            (mobTarget ? mobTarget.z : 0) + (Math.random() - 0.5) * 0.65
           );
 
           if (isComet || isStorm) {
@@ -726,11 +777,20 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
         }
       }
 
-      // Camera smooth reset target
+      // Camera smooth reset & preset targets
+      let camGoalPos = defaultCamPos.clone();
+      let camGoalTarget = defaultTarget.clone();
       let resettingCam = false;
       controls.addEventListener('start', () => {
         resettingCam = false;
       });
+
+      const CAM_PRESETS: Record<ArenaCameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
+        iso: { pos: [0, 4.8, 10.6], target: [0, 1.35, 0] },
+        cinema: { pos: [-5.8, 2.5, 6.2], target: [1.6, 1.5, 0] },
+        boss: { pos: [5.4, 2.9, 5.2], target: [2.8, 1.85, 0] },
+        wide: { pos: [0, 8.8, 13.5], target: [0, 1.0, 0] },
+      };
 
       let activeRecInterval = 0;
       let activeRecTimeout = 0;
@@ -739,6 +799,14 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
       apiRef.current = {
         triggerBurst: () => spawnSpellVisual(true),
         resetCamera: () => {
+          camGoalPos.copy(defaultCamPos);
+          camGoalTarget.copy(defaultTarget);
+          resettingCam = true;
+        },
+        setCameraPreset: (preset) => {
+          const p = CAM_PRESETS[preset];
+          camGoalPos.set(p.pos[0], p.pos[1], p.pos[2]);
+          camGoalTarget.set(p.target[0], p.target[1], p.target[2]);
           resettingCam = true;
         },
         startRecording: async (durationMs = 3500) => {
@@ -836,13 +904,20 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
         lastTime = now;
         const elapsed = now * 0.001;
 
-        const { skillId: sk, gearState: gs, dpsResult: res, autoCast: auto } = stateRef.current;
+        const { skillId: sk, bossId: bId, waveMode: isWave, gearState: gs, dpsResult: res, autoCast: auto } = stateRef.current;
         const elemHex = ELEMENT_COLORS[sk] ?? 0xe8d474;
+        const bossSpec = getArenaBossById(bId);
 
         // Sync elemental accent colors without allocations
         crystalMat.color.setHex(elemHex);
         crystalMat.emissive.setHex(elemHex);
         casterLight.color.setHex(elemHex);
+
+        // Toggle single boss vs wave pack
+        dummy.visible = !isWave;
+        waveGroup.visible = isWave;
+        dummy.scale.setScalar(bossSpec.scale);
+        dTorso.rotation.y += bossSpec.style === 'monolith' ? dt * 0.8 : 0;
 
         // Tactical aura visibility
         flameWall.visible = gs.hasFlameWall;
@@ -850,26 +925,37 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
         exposureRing.visible = gs.hasFrostBombExposure || gs.hasElementalWeakness;
         orbOfStorms.visible = gs.hasOrbOfStorms;
 
-        // Dummy core reflects debuff state
+        // Dummy core reflects boss identity + debuff state
         if (gs.hasFrostBombExposure) {
           coreMat.emissive.setHex(0x6fd2ee);
         } else if (gs.hasElementalWeakness) {
           coreMat.emissive.setHex(0xd9b468);
         } else {
-          coreMat.emissive.setHex(0x3a4864);
+          coreMat.emissive.set(bossSpec.glowHex);
         }
 
-        // Smooth camera reset damping
+        // Smooth camera reset / preset damping
         if (resettingCam) {
-          camera.position.x = THREE.MathUtils.damp(camera.position.x, defaultCamPos.x, 4.5, dt);
-          camera.position.y = THREE.MathUtils.damp(camera.position.y, defaultCamPos.y, 4.5, dt);
-          camera.position.z = THREE.MathUtils.damp(camera.position.z, defaultCamPos.z, 4.5, dt);
-          controls.target.x = THREE.MathUtils.damp(controls.target.x, defaultTarget.x, 4.5, dt);
-          controls.target.y = THREE.MathUtils.damp(controls.target.y, defaultTarget.y, 4.5, dt);
-          controls.target.z = THREE.MathUtils.damp(controls.target.z, defaultTarget.z, 4.5, dt);
-          if (camera.position.distanceTo(defaultCamPos) < 0.05) resettingCam = false;
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, camGoalPos.x, 4.5, dt);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, camGoalPos.y, 4.5, dt);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, camGoalPos.z, 4.5, dt);
+          controls.target.x = THREE.MathUtils.damp(controls.target.x, camGoalTarget.x, 4.5, dt);
+          controls.target.y = THREE.MathUtils.damp(controls.target.y, camGoalTarget.y, 4.5, dt);
+          controls.target.z = THREE.MathUtils.damp(controls.target.z, camGoalTarget.z, 4.5, dt);
+          if (camera.position.distanceTo(camGoalPos) < 0.05) resettingCam = false;
         }
         controls.update();
+
+        // Animate wave pack mobs
+        if (isWave) {
+          for (let i = 0; i < waveMobs.length; i++) {
+            const m = waveMobs[i];
+            const base = mobOffsets[i];
+            m.position.x = base.x + Math.sin(elapsed * 1.4 + i) * 0.25;
+            m.position.z = base.z + Math.cos(elapsed * 1.1 + i * 1.3) * 0.25;
+            m.rotation.y += dt * 1.2;
+          }
+        }
 
         // Ambient kinetic motion
         staffCrystal.rotation.y += dt * 1.4;
@@ -965,6 +1051,8 @@ export const Arena3DCanvas = React.forwardRef<Arena3DHandle, Props>(
         envTex.dispose();
         projGeoSphere.dispose();
         projGeoComet.dispose();
+        mobGeo.dispose();
+        mobRingGeo.dispose();
         renderer.dispose();
       };
     }, []);

@@ -5,9 +5,11 @@ import { STORMWEAVER_ASCENDANCY_STEPS } from '../data/poe2AdvancedData';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { findEncyclopediaEntry } from '../data/poe2Encyclopedia';
+import { PassiveTree3DCanvas } from './PassiveTree3DCanvas';
 
 interface Props {
   characterLevel: number;
+  focusNodeId?: string | null;
   onSelectApplyBonus?: (node: PassiveNodeItem) => void;
 }
 
@@ -76,13 +78,20 @@ const RADIAL_EDGES: Array<{ from: string; to: string; dashed?: boolean; branch: 
   { from: 'elemental-equilibrium', to: 'asc-storm', branch: 'center' },
 ];
 
-export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApplyBonus }) => {
-  const [selectedId, setSelectedId] = useState<string>('secrets-orb');
+export const PassiveTreeView: React.FC<Props> = ({ characterLevel, focusNodeId, onSelectApplyBonus }) => {
+  const [selectedId, setSelectedId] = useState<string>(focusNodeId || 'secrets-orb');
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
   const [nodeSearch, setNodeSearch] = useState<string>('');
   const [onlyUnlocked, setOnlyUnlocked] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  React.useEffect(() => {
+    if (focusNodeId) {
+      setSelectedId(focusNodeId);
+    }
+  }, [focusNodeId]);
   const dragRef = useRef<{ active: boolean; startX: number; startY: number; ox: number; oy: number }>({
     active: false,
     startX: 0,
@@ -232,19 +241,50 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#0c1220] border border-[#1f2c45] rounded-lg text-[#eef2f9] placeholder:text-[#7c8eb3] focus:outline-none focus:border-[#6ec4f2]"
           />
         </div>
-        <label className="inline-flex items-center gap-2 text-xs text-[#cfd8eb] cursor-pointer whitespace-nowrap select-none">
-          <input
-            type="checkbox"
-            checked={onlyUnlocked}
-            onChange={(e) => setOnlyUnlocked(e.target.checked)}
-            className="accent-[#6ec4f2]"
-          />
-          Tylko odblokowane (poz. {characterLevel})
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border border-[#2c3f63] bg-[#0c1220] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('2d')}
+              className={`px-3 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                viewMode === '2d' ? 'bg-[#6ec4f2] text-[#090d16]' : 'text-[#9fb0d1] hover:text-[#eef2f9]'
+              }`}
+            >
+              Mapa 2D
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('3d')}
+              className={`px-3 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                viewMode === '3d' ? 'bg-[#e8d474] text-[#090d16]' : 'text-[#9fb0d1] hover:text-[#eef2f9]'
+              }`}
+            >
+              Astrolabium 3D
+            </button>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs text-[#cfd8eb] cursor-pointer whitespace-nowrap select-none">
+            <input
+              type="checkbox"
+              checked={onlyUnlocked}
+              onChange={(e) => setOnlyUnlocked(e.target.checked)}
+              className="accent-[#6ec4f2]"
+            />
+            Tylko odblokowane (poz. {characterLevel})
+          </label>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Interactive Radial Astrolabe Canvas */}
+        {/* Interactive Radial Astrolabe Canvas (2D SVG or 3D Three.js) */}
+        {viewMode === '3d' ? (
+          <div className="lg:col-span-8">
+            <PassiveTree3DCanvas
+              nodes={PASSIVE_TREE_NODES}
+              selectedNodeId={selectedId}
+              onSelectNode={(n) => setSelectedId(n.id)}
+            />
+          </div>
+        ) : (
         <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-[#1f2c45] bg-[#090d16] flex flex-col">
           <img
             src={ASSET_IMAGES.astrolabe}
@@ -496,6 +536,7 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             <span className="font-mono-num text-[#eef2f9]">Poziom postaci: {characterLevel}</span>
           </div>
         </div>
+        )}
 
         {/* Selected Node Inspector */}
         <div className="lg:col-span-4 bg-[#101727] border border-[#1f2c45] rounded-2xl p-6 flex flex-col justify-between gap-5">

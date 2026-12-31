@@ -10,7 +10,8 @@ import {
   Save,
   Sparkles,
 } from 'lucide-react';
-import { Arena3DCanvas, type Arena3DHandle } from './Arena3DCanvas';
+import { Arena3DCanvas, type Arena3DHandle, type ArenaCameraPreset } from './Arena3DCanvas';
+import { ARENA_BOSSES, getArenaBossById } from '../data/poe2ArenaBosses';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { ASSET_IMAGES } from '../data/poe2Data';
@@ -51,11 +52,23 @@ export const Arena3DSection: React.FC<Props> = ({
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [benchLabel, setBenchLabel] = useState('');
+  const [bossId, setBossId] = useState('training-golem');
+  const [waveMode, setWaveMode] = useState(false);
+
+  const activeBoss = useMemo(() => getArenaBossById(bossId), [bossId]);
+  const effectiveGearForBoss = useMemo(
+    () => ({ ...gearState, enemyResPct: activeBoss.baseResPct }),
+    [activeBoss.baseResPct, gearState]
+  );
 
   const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
-  const result = useMemo(() => calculatePoE2Dps(skillId, gearState), [skillId, gearState]);
+  const result = useMemo(
+    () => calculatePoE2Dps(skillId, effectiveGearForBoss),
+    [effectiveGearForBoss, skillId]
+  );
   const activeSkill = SIM_SKILLS.find((s) => s.id === skillId) ?? SIM_SKILLS[0];
   const deltaPct = baselineDps !== null ? computeStatDeltaPct(baselineDps, result.totalDps) : null;
+  const estKillSec = result.totalDps > 0 ? (activeBoss.hpPool / result.totalDps).toFixed(1) : '—';
 
   const updateField = <K extends keyof GearAndPassiveState>(
     key: K,
@@ -148,6 +161,53 @@ export const Arena3DSection: React.FC<Props> = ({
         </div>
       </div>
 
+      {/* Boss & Wave Scenario Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0d121f] border border-[#1f2c45] rounded-xl p-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setWaveMode(false)}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+              !waveMode ? 'bg-[#6ec4f2] text-[#090d16]' : 'bg-[#141d31] text-[#cfd8eb]'
+            }`}
+          >
+            Boss: pojedynczy cel
+          </button>
+          <button
+            type="button"
+            onClick={() => setWaveMode(true)}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+              waveMode ? 'bg-[#ee8450] text-[#090d16]' : 'bg-[#141d31] text-[#cfd8eb]'
+            }`}
+          >
+            Fala mobów (5 celi)
+          </button>
+          <span className="text-[#2c3f63] px-1" aria-hidden="true">|</span>
+          {ARENA_BOSSES.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => {
+                setBossId(b.id);
+                setWaveMode(false);
+              }}
+              className={`px-2.5 py-1 text-[11px] font-medium rounded-md border cursor-pointer ${
+                !waveMode && bossId === b.id
+                  ? 'bg-[#17233b] border-[#e8d474] text-[#e8d474]'
+                  : 'bg-[#101727] border-[#1f2c45] text-[#9fb0d1] hover:text-[#eef2f9]'
+              }`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+        <div className="text-xs font-mono-num text-[#90a1c4] flex items-center gap-2">
+          <span>{waveMode ? 'Tryb pack-clear' : `${activeBoss.plName} (${activeBoss.baseResPct}% Res)`}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#7ec296]">Szac. TTL: {estKillSec}s</span>
+        </div>
+      </div>
+
       {/* 3D Viewport with Collapsible Bottom Dock */}
       <div className="relative w-full h-[500px] md:h-[560px] rounded-2xl overflow-hidden border border-[#1f2c45] bg-[#090d16]">
         <img
@@ -160,7 +220,9 @@ export const Arena3DSection: React.FC<Props> = ({
           <Arena3DCanvas
             ref={arenaRef}
             skillId={skillId}
-            gearState={gearState}
+            bossId={bossId}
+            waveMode={waveMode}
+            gearState={effectiveGearForBoss}
             dpsResult={result}
             autoCast={autoCast}
             onHitPulse={(val, crit) => setLastHit({ val, crit })}
@@ -201,8 +263,23 @@ export const Arena3DSection: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Minimal Top-Right Action Bar */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        {/* Minimal Top-Right Camera Preset & Playback Bar */}
+        <div className="absolute top-4 right-4 z-20 flex flex-wrap justify-end items-center gap-1.5">
+          {([
+            { id: 'iso', label: 'Izo' },
+            { id: 'cinema', label: 'Kino' },
+            { id: 'boss', label: 'Boss' },
+            { id: 'wide', label: 'Góra' },
+          ] as Array<{ id: ArenaCameraPreset; label: string }>).map((cam) => (
+            <button
+              key={cam.id}
+              type="button"
+              onClick={() => arenaRef.current?.setCameraPreset(cam.id)}
+              className="px-2 py-1.5 text-[11px] font-medium bg-[#090d16]/90 border border-[#1f2c45] text-[#cfd8eb] rounded-lg hover:border-[#6ec4f2] hover:text-[#eef2f9] cursor-pointer"
+            >
+              {cam.label}
+            </button>
+          ))}
           <button
             type="button"
             onClick={() => arenaRef.current?.resetCamera()}
