@@ -4,8 +4,8 @@ import path from 'path';
 import fs from 'fs';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
-import { cosineSimilarity } from './src/lib/poe2Math';
-import { SEARCH_CORPUS } from './src/data/poe2Data';
+import { cosineSimilarity } from './src/lib/poe2Math.ts';
+import { SEARCH_CORPUS } from './src/data/poe2Data.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -16,22 +16,25 @@ app.use(express.json({ limit: '25mb' }));
 // Shared Gemini clients (server-side only, never exposed to browser)
 const getApiKey = (): string => process.env.GEMINI_API_KEY || '';
 
-const ai = new GoogleGenAI({
-  apiKey: getApiKey(),
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+const getAi = () =>
+  new GoogleGenAI({
+    apiKey: getApiKey(),
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
 
-const audioAi = new GoogleGenAI({
-  apiKey: getApiKey(),
-  apiVersion: 'v1beta',
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+const getAudioAi = () =>
+  new GoogleGenAI({
+    apiKey: getApiKey(),
+    apiVersion: 'v1beta',
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
 
-const decisionsAi = new GoogleGenAI({
-  apiKey: getApiKey(),
-  apiVersion: 'v1beta',
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+const getDecisionsAi = () =>
+  new GoogleGenAI({
+    apiKey: getApiKey(),
+    apiVersion: 'v1beta',
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
 
 function formatUpstreamError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
@@ -114,7 +117,7 @@ Udzielaj konkretnych, zwięzłych, uczciwych wskazówek bez wymyślania nieistni
         : { type: 'model_output' as const, content: [{ type: 'text' as const, text: m.content }] }
     );
 
-    const interaction = await ai.interactions.create({
+    const interaction = await getAi().interactions.create({
       model: 'gemini-helium',
       system_instruction: systemInstruction,
       input: inputHistory,
@@ -145,7 +148,7 @@ app.post('/api/ai/search-meta', async (req: Request, res: Response) => {
     return;
   }
   try {
-    const interaction = await ai.interactions.create({
+    const interaction = await getAi().interactions.create({
       model: 'gemini-helium',
       system_instruction:
         'Wyszukaj aktualne informacje o Path of Exile 2 (buildy Sorceress/Stormweaver, zmiany patcha, poradniki Mobalytics/ARPGDB/PoE2DB/YouTube). Odpowiedz zwięźle po polsku z konkretnymi punktami.',
@@ -222,7 +225,7 @@ app.post('/api/ai/analyze-media', async (req: Request, res: Response) => {
       block = { type: 'document', mime_type: mimeType, data: dataBase64 };
     }
 
-    const interaction = await ai.interactions.create({
+    const interaction = await getAi().interactions.create({
       model: 'gemini-helium',
       system_instruction:
         'Analizujesz pliki, zrzuty ekranu ekwipunku/drzewka, dokumenty lub krótkie nagrania rozgrywki z Path of Exile 2. Wypisz po polsku konkretne wnioski, mocne/słabe strony, błędy lub rekomendowane ulepszenia.',
@@ -255,7 +258,7 @@ app.post('/api/ai/transcribe', async (req: Request, res: Response) => {
   try {
     const mime =
       parsed.data.mimeType === 'audio/mp3' ? 'audio/mpeg' : parsed.data.mimeType;
-    const interaction = await audioAi.interactions.create({
+    const interaction = await getAudioAi().interactions.create({
       model: 'gemini-3.5-transcribe',
       input: [
         { type: 'audio', data: parsed.data.dataBase64, mime_type: mime },
@@ -284,7 +287,7 @@ app.post('/api/ai/tts', async (req: Request, res: Response) => {
     return;
   }
   try {
-    const interaction = await audioAi.interactions.create({
+    const interaction = await getAudioAi().interactions.create({
       model: 'gemini-3.8-flash-lite-tts',
       input: [
         {
@@ -337,7 +340,7 @@ app.post('/api/ai/embed-search', async (req: Request, res: Response) => {
   try {
     if (!cachedCorpusEmbeddings) {
       const corpusTexts = SEARCH_CORPUS.map((d) => d.text);
-      const batchRes = await ai.models.embedContent({
+      const batchRes = await getAi().models.embedContent({
         model: 'gemini-embedding-2',
         contents: corpusTexts,
       });
@@ -354,7 +357,7 @@ app.post('/api/ai/embed-search', async (req: Request, res: Response) => {
       }
     }
 
-    const qRes = await ai.models.embedContent({
+    const qRes = await getAi().models.embedContent({
       model: 'gemini-embedding-2',
       contents: [parsed.data.query],
     });
@@ -400,7 +403,7 @@ app.post('/api/ai/score-build', async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await decisionsAi.decisions.create({
+    const result = await getDecisionsAi().decisions.create({
       model: 'gemini-decision-2',
       input: [
         {

@@ -1,4 +1,4 @@
-import type { BuildRoute } from '../lib/poe2Math';
+import type { BuildRoute } from '../lib/poe2Math.ts';
 
 export const ASSET_IMAGES = {
   hero: '/src/assets/images/hero_stormweaver_sanctuary_1798349657269.jpg',
