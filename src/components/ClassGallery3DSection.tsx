@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Check } from 'lucide-react';
 import { ATTRIBUTE_META, POE2_CLASSES, findPoE2Ascendancy, findPoE2Class } from '../data/poe2Classes';
+import { getClassPortrait } from '../data/poe2ClassPortraits';
 import {
   createPedestalStoneTexture,
   createSafeFrameScheduler,
@@ -206,12 +207,19 @@ export const ClassGallery3DSection: React.FC<Props> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="relative h-[400px] md:h-[450px] rounded-2xl overflow-hidden border border-[#1f2c45] bg-[#090d16]">
             <div ref={mountRef} className="w-full h-full" />
-            <div className="absolute top-4 left-4 bg-[#090d16]/90 border border-[#1f2c45] rounded-xl px-4 py-2.5 pointer-events-none">
-              <div className="font-display text-lg text-[#eef2f9]">{cls.name}</div>
-              <div className="text-xs" style={{ color: accentHex }}>
-                {cls.plName}{asc ? ` → ${asc.name} (${asc.plName})` : ''}
+            <div className="absolute top-4 left-4 bg-[#090d16]/90 border border-[#1f2c45] rounded-xl p-2.5 flex items-center gap-3 pointer-events-none">
+              <img
+                src={getClassPortrait(cls.id)}
+                alt={`${cls.name} (${cls.plName})`}
+                className="w-11 h-11 rounded-lg object-cover object-top border border-[#2c3f63] shrink-0"
+              />
+              <div>
+                <div className="font-display text-lg text-[#eef2f9] leading-tight">{cls.name}</div>
+                <div className="text-xs" style={{ color: accentHex }}>
+                  {cls.plName}{asc ? ` → ${asc.name} (${asc.plName})` : ''}
+                </div>
+                <div className="text-[11px] text-[#7f90b3] mt-0.5">{cls.weaponFocus}</div>
               </div>
-              <div className="text-[11px] text-[#7f90b3] mt-0.5">{cls.weaponFocus}</div>
             </div>
           </div>
 
@@ -271,11 +279,18 @@ export const ClassGallery3DSection: React.FC<Props> = ({
                       : 'bg-[#0d121f] border-[#1f2c45] hover:border-[#2c3f63]'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <svg width="20" height="20" viewBox="0 0 24 24" className="shrink-0" dangerouslySetInnerHTML={{ __html: c.iconSvgInner }} />
-                    <span className="text-xs font-semibold text-[#eef2f9] truncate">{c.name}</span>
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={getClassPortrait(c.id)}
+                      alt={`${c.name} (${c.plName})`}
+                      loading="lazy"
+                      className="w-9 h-9 rounded-lg object-cover object-top border border-[#2c3f63] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#eef2f9] truncate">{c.name}</div>
+                      <div className="text-[10px] text-[#7f90b3] mt-0.5 truncate">{c.plName}</div>
+                    </div>
                   </div>
-                  <div className="text-[10px] text-[#7f90b3] mt-0.5 truncate">{c.plName}</div>
                 </button>
               );
             })}

@@ -11,6 +11,7 @@ import {
   type PoE2Class,
   type PoE2ClassFilter,
 } from '../data/poe2Classes';
+import { getClassPortrait } from '../data/poe2ClassPortraits';
 
 interface HoverTipState {
   cat: string;
@@ -18,6 +19,7 @@ interface HoverTipState {
   pl: string;
   sub: string;
   iconSvgInner: string;
+  portraitUrl?: string;
   x: number;
   y: number;
 }
@@ -82,6 +84,7 @@ export const ClassSelectorBar: React.FC<{
       pl: cls.plName,
       sub: `${cls.attributes.join(' / ')} · ${cls.weaponFocus}`,
       iconSvgInner: cls.iconSvgInner,
+      portraitUrl: getClassPortrait(cls.id),
       x,
       y,
     });
@@ -192,8 +195,13 @@ export const ClassSelectorBar: React.FC<{
                   : 'bg-[#0c1220] border-[#1f2c45] hover:border-[#2c3f63] hover:bg-[#121a2d]'
               }`}
             >
-              <div className="transition-transform group-hover:scale-105 shrink-0">
-                <ClassSvgIcon inner={cls.iconSvgInner} size={28} />
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#2c3f63]/80 bg-[#070b13] shrink-0 transition-transform group-hover:scale-105">
+                <img
+                  src={getClassPortrait(cls.id)}
+                  alt={`${cls.name} (${cls.plName})`}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-top"
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-[#eef2f9] truncate leading-tight">
@@ -233,7 +241,13 @@ export const ClassSelectorBar: React.FC<{
       <div className="pt-3 border-t border-[#1c2840] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <ClassSvgIcon inner={selectedClass.iconSvgInner} size={26} />
+            <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#2c3f63] bg-[#070b13] shrink-0">
+              <img
+                src={getClassPortrait(selectedClass.id)}
+                alt={`${selectedClass.name} (${selectedClass.plName})`}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-[#eef2f9]">
@@ -388,9 +402,15 @@ export const ClassSelectorBar: React.FC<{
           className="fixed z-[70] pointer-events-none rounded-xl bg-[#0c1322]/97 border border-[#6ec4f2]/75 shadow-[0_14px_34px_rgba(3,6,14,0.82)] px-3.5 py-2.5 text-left"
         >
           <div className="flex items-start gap-2.5">
-            <div className="p-1 rounded-lg bg-[#141d31] border border-[#2c3f63] shrink-0 mt-0.5">
-              <ClassSvgIcon inner={tip.iconSvgInner} size={26} />
-            </div>
+            {tip.portraitUrl ? (
+              <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#2c3f63] bg-[#070b13] shrink-0 mt-0.5">
+                <img src={tip.portraitUrl} alt={tip.en} className="w-full h-full object-cover object-top" />
+              </div>
+            ) : (
+              <div className="p-1 rounded-lg bg-[#141d31] border border-[#2c3f63] shrink-0 mt-0.5">
+                <ClassSvgIcon inner={tip.iconSvgInner} size={26} />
+              </div>
+            )}
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="text-[10px] text-[#90a1c4] truncate">{tip.cat}</div>
               <div className="flex items-baseline gap-1.5 flex-wrap">

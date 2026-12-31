@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Menu, Search, Swords } from 'lucide-react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { EntityInspectorProvider } from './components/EntityInspector';
 import { AppSidebar, getNavItem, type PageId } from './components/AppSidebar';
+import { PersistentCharacterHeader3D } from './components/PersistentCharacterHeader3D';
 import { QuickSearchModal } from './components/QuickSearchModal';
 import { BuildCreatorSection } from './components/BuildCreatorSection';
 import { CompareABSection } from './components/CompareABSection';
@@ -674,91 +674,40 @@ export default function App() {
         }}
       >
         <div className="min-h-screen bg-[#090d16] text-[#eef2f9] flex">
-          {/* Collapsible Grouped Sidebar + Mobile Drawer */}
+          {/* Collapsible Grouped Sidebar + Mobile Drawer with Class & 1-of-2 Subclass Picker */}
           <AppSidebar
             page={page}
             collapsed={sidebarCollapsed}
             mobileOpen={mobileMenuOpen}
+            selectedClassId={selectedClassId}
+            selectedAscendancyId={selectedAscendancyId}
+            onSelectClass={handleSelectClass}
+            onSelectAscendancy={handleSelectAscendancy}
             onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
             onCloseMobile={() => setMobileMenuOpen(false)}
             onNavigate={(id) => navigate(id)}
           />
 
           <div className="flex-1 min-w-0 flex flex-col">
-            {/* Clean 3-Zone Top Bar: Breadcrumbs | Quick Search | Single Primary Action */}
-            <header className="sticky top-0 z-30 h-14 bg-[#0d121f]/95 border-b border-[#1f2c45] backdrop-blur-sm">
-              <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <button
-                    type="button"
-                    aria-label="Otwórz menu nawigacji"
-                    onClick={() => setMobileMenuOpen(true)}
-                    className="md:hidden p-2 rounded-lg border border-[#2c3f63] text-[#eef2f9] hover:border-[#6ec4f2] cursor-pointer shrink-0"
-                  >
-                    <Menu className="w-4 h-4" />
-                  </button>
-                  <div className="text-xs text-[#7f90b3] truncate">
-                    <span>{activeNav.group}</span>
-                    <span className="mx-2 text-[#3a4f78]" aria-hidden="true">/</span>
-                    <span className="text-[#eef2f9] font-medium">{activeNav.label}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSearchOpen(true)}
-                    className="px-3 py-1.5 text-xs bg-[#141d31] border border-[#2c3f63] text-[#9fb0d1] rounded-lg hover:border-[#6ec4f2] hover:text-[#eef2f9] flex items-center gap-2 cursor-pointer whitespace-nowrap"
-                  >
-                    <Search className="w-3.5 h-3.5 text-[#6ec4f2]" />
-                    <span className="hidden sm:inline">Szukaj</span>
-                    <span className="hidden sm:inline font-mono-num text-[10px] text-[#64789e]">Ctrl+K</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('arena')}
-                    className="px-3.5 py-1.5 text-xs font-semibold bg-[#6ec4f2] text-[#090d16] rounded-lg hover:bg-[#8ed3f8] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <Swords className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Arena 3D</span>
-                  </button>
-                </div>
-              </div>
-            </header>
+            {/* Persistent Sticky 3D Character Header — stays mounted and visible across scrolling and all menu selections */}
+            <PersistentCharacterHeader3D
+              selectedClassId={selectedClassId}
+              selectedAscendancyId={selectedAscendancyId}
+              activeNav={activeNav}
+              level={gearState.characterLevel}
+              dpsTotal={dpsResult.totalDps}
+              ehpTotal={defenseResult.overallEhp}
+              ciReady={defenseResult.ciReady}
+              ciScore={defenseResult.ciReadinessScore}
+              onOpenMobileMenu={() => setMobileMenuOpen(true)}
+              onOpenSearch={() => setSearchOpen(true)}
+              onOpenArena={() => navigate('arena')}
+              onOpenClassGallery={() => navigate('classes-3d')}
+              onSelectAscendancy={handleSelectAscendancy}
+            />
 
             {/* Main Content */}
             <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-              {/* Compact Active Build Context Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#172136] text-xs">
-                <div className="flex flex-wrap items-center gap-2 text-[#90a1c4] font-mono-num">
-                  <button
-                    type="button"
-                    onClick={() => navigate('classes-3d')}
-                    className="text-[#eef2f9] hover:text-[#6ec4f2] font-sans font-medium cursor-pointer"
-                  >
-                    {selectedClassObj.name}
-                    {selectedAscObj ? ` → ${selectedAscObj.name}` : ''}
-                  </button>
-                  <span aria-hidden="true">·</span>
-                  <span>{ROUTE_LABELS[activeRoute]}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>poz. {gearState.characterLevel}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 font-mono-num">
-                  <span className="text-[#e8d474]">DPS {dpsResult.totalDps.toLocaleString('pl-PL')}</span>
-                  <button
-                    type="button"
-                    onClick={() => navigate('defense')}
-                    className="text-[#7ec296] hover:underline cursor-pointer"
-                  >
-                    EHP {defenseResult.overallEhp.toLocaleString('pl-PL')}
-                  </button>
-                  <span className={defenseResult.ciReady ? 'text-[#c78ef5]' : 'text-[#64789e]'}>
-                    CI: {defenseResult.ciReady ? 'Gotowe' : `${defenseResult.ciReadinessScore}%`}
-                  </span>
-                </div>
-              </div>
-
               {page === 'home' && (
                 <HomeSection
                   activeRoute={activeRoute}

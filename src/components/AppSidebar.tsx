@@ -19,6 +19,13 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import {
+  ATTRIBUTE_META,
+  POE2_CLASSES,
+  findPoE2Ascendancy,
+  findPoE2Class,
+} from '../data/poe2Classes';
+import { getClassPortrait } from '../data/poe2ClassPortraits';
 
 export type PageId =
   | 'home'
@@ -109,6 +116,10 @@ interface AppSidebarProps {
   page: PageId;
   collapsed: boolean;
   mobileOpen: boolean;
+  selectedClassId: string;
+  selectedAscendancyId: string;
+  onSelectClass: (classId: string, defaultAscId: string) => void;
+  onSelectAscendancy: (ascId: string) => void;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
   onNavigate: (id: PageId) => void;
@@ -118,10 +129,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   page,
   collapsed,
   mobileOpen,
+  selectedClassId,
+  selectedAscendancyId,
+  onSelectClass,
+  onSelectAscendancy,
   onToggleCollapse,
   onCloseMobile,
   onNavigate,
 }) => {
+  const activeClass = findPoE2Class(selectedClassId);
+  const activeAsc = findPoE2Ascendancy(activeClass, selectedAscendancyId);
+  const primarySubs = activeClass.ascendancies.slice(0, 2);
+  const thirdSub = activeClass.ascendancies[2] ?? null;
   const renderNavContent = (isCompact: boolean, isMobile = false) => (
     <div className="flex flex-col h-full">
       {/* Brand header */}
@@ -172,6 +191,160 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           </button>
         ) : null}
       </div>
+
+      {/* Class Graphics + Immediate 1-of-2 Subclass Picker in Main Menu */}
+      {isCompact ? (
+        <div className="px-2 pt-3 pb-2 border-b border-[#1f2c45] flex flex-col items-center">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title={`${activeClass.name} (${activeClass.plName})${activeAsc ? ` → ${activeAsc.name}` : ''} — kliknij, aby rozwinąć wybór klasy`}
+            aria-label={`Aktywna klasa ${activeClass.name}`}
+            className="w-11 h-11 rounded-xl overflow-hidden border-2 cursor-pointer transition-transform hover:scale-105 bg-[#090d16]"
+            style={{ borderColor: activeAsc?.accentHex ?? activeClass.accentHex }}
+          >
+            <img
+              src={getClassPortrait(activeClass.id)}
+              alt={`${activeClass.name} (${activeClass.plName})`}
+              className="w-full h-full object-cover object-top"
+            />
+          </button>
+        </div>
+      ) : (
+        <div className="px-2.5 pt-2.5 pb-3 border-b border-[#1f2c45] bg-[#0a0f1a] space-y-2.5 shrink-0">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64789e]">
+              Klasa główna ({POE2_CLASSES.length})
+            </span>
+            <span className="text-[10px] font-medium text-[#9ddbff] truncate">
+              {activeClass.name}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Wybór klasy głównej">
+            {POE2_CLASSES.map((cls) => {
+              const isSelected = cls.id === activeClass.id;
+              return (
+                <button
+                  key={cls.id}
+                  type="button"
+                  onClick={() => onSelectClass(cls.id, cls.ascendancies[0]?.id ?? '')}
+                  title={`${cls.name} (${cls.plName}) · ${cls.attributes.join('/')}`}
+                  aria-label={`${cls.name} (${cls.plName})`}
+                  aria-pressed={isSelected}
+                  style={isSelected ? { borderColor: cls.accentHex } : undefined}
+                  className={`group relative rounded-lg overflow-hidden border aspect-square cursor-pointer transition-all bg-[#070b13] ${
+                    isSelected
+                      ? 'ring-1 ring-[#6ec4f2]/50 shadow-[0_0_12px_rgba(110,196,242,0.25)]'
+                      : 'border-[#1f2c45] hover:border-[#3c527a] opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={getClassPortrait(cls.id)}
+                    alt={`${cls.name} (${cls.plName})`}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-200"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050810] via-[#050810]/85 to-transparent px-0.5 pt-2.5 pb-0.5 text-center">
+                    <div className="text-[8.5px] font-semibold text-[#eef2f9] leading-none truncate">
+                      {cls.name}
+                    </div>
+                  </div>
+                  <div className="absolute top-0.5 right-0.5 flex items-center gap-0.5">
+                    {cls.attributes.map((attr) => (
+                      <span
+                        key={attr}
+                        className="w-1.5 h-1.5 rounded-full border border-[#050810]"
+                        style={{ backgroundColor: ATTRIBUTE_META[attr].color }}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Step 2: Immediate 1-of-2 Subclass Picker */}
+          <div className="pt-1.5 border-t border-[#18233a] space-y-1.5">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64789e]">
+                Podklasa (wybierz 1 z 2)
+              </span>
+              <span className="text-[10px] text-[#7f90b3] truncate">{activeClass.plName}</span>
+            </div>
+
+            {primarySubs.length > 0 ? (
+              <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-1.5">
+                  {primarySubs.map((sub) => {
+                    const isSub = activeAsc?.id === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => onSelectAscendancy(sub.id)}
+                        title={`${sub.name} (${sub.plName}) — ${sub.playstyle}`}
+                        aria-pressed={isSub}
+                        style={isSub ? { borderColor: sub.accentHex } : undefined}
+                        className={`p-1.5 rounded-lg border text-left cursor-pointer transition-colors min-w-0 ${
+                          isSub
+                            ? 'bg-[#17233b] text-[#eef2f9]'
+                            : 'bg-[#0e1524] border-[#1f2c45] text-[#9fb0d1] hover:border-[#2c3f63] hover:text-[#eef2f9]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1 min-w-0">
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            className="shrink-0"
+                            dangerouslySetInnerHTML={{ __html: sub.iconSvgInner }}
+                          />
+                          <span className="text-[10px] font-semibold truncate">{sub.name}</span>
+                        </div>
+                        <div className="text-[9px] text-[#7f90b3] truncate mt-0.5">
+                          {sub.plName}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {thirdSub && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectAscendancy(thirdSub.id)}
+                    title={`${thirdSub.name} (${thirdSub.plName}) — ${thirdSub.playstyle}`}
+                    aria-pressed={activeAsc?.id === thirdSub.id}
+                    style={activeAsc?.id === thirdSub.id ? { borderColor: thirdSub.accentHex } : undefined}
+                    className={`w-full px-2 py-1 rounded-lg border text-left cursor-pointer transition-colors flex items-center gap-1.5 min-w-0 ${
+                      activeAsc?.id === thirdSub.id
+                        ? 'bg-[#17233b] text-[#eef2f9]'
+                        : 'bg-[#0d1321] border-[#1c2840] text-[#8fa1c2] hover:border-[#2c3f63] hover:text-[#eef2f9]'
+                    }`}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      className="shrink-0"
+                      dangerouslySetInnerHTML={{ __html: thirdSub.iconSvgInner }}
+                    />
+                    <span className="text-[9.5px] font-medium truncate">
+                      3. opcja: {thirdSub.name} ({thirdSub.plName})
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="px-2 py-1.5 rounded-lg border border-dashed border-[#2c3f63] bg-[#0c1220] text-[10px] text-[#e8d474]/90">
+                Wkrótce w PoE2 — podklasy nieujawnione.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Grouped nav items */}
       <nav aria-label="Główna nawigacja narzędzi" className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
