@@ -37,6 +37,10 @@ import {
   SPIRIT_BUFFS,
   STORMWEAVER_ASCENDANCY_STEPS,
 } from '../data/poe2AdvancedData.ts';
+import {
+  BOSS_ROTATION_VIDEO,
+  SKILL_VIDEO_CLIPS,
+} from '../data/poe2Videos.ts';
 
 export interface HtmlExportOptions {
   activeRoute?: BuildRoute;
@@ -249,6 +253,54 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     return `<img data-img="${escapeHtml(key)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${escapeHtml(alt)}" class="${cls}" />`;
   };
 
+  const renderCombatMediaHtml = (skillId: string, sceneKey: string, altLabel: string, heightPx: number): string => {
+    const clip = SKILL_VIDEO_CLIPS[skillId];
+    const hasClip = Boolean(clip);
+    const openLink = clip
+      ? `<a href="${escapeHtml(clip.watchUrl)}" target="_blank" rel="noopener noreferrer" class="cm-ext">Otwórz film ↗</a>`
+      : '';
+    const videoPane = clip
+      ? `<div class="cm-vid" hidden>
+          <div class="cm-frame" data-yt-id="${escapeHtml(clip.youtubeId)}" data-yt-title="${escapeHtml(clip.title)}" data-yt-fallback="${escapeHtml(sceneKey)}">
+            <img src="https://i.ytimg.com/vi/${escapeHtml(clip.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(clip.title)}" class="cover-img" loading="lazy" data-fallback-img="${escapeHtml(sceneKey)}" />
+            <div class="cm-scrim"></div>
+            <button type="button" class="cm-play-btn" aria-label="Odtwórz filmik: ${escapeHtml(clip.title)}">
+              <span class="cm-play-ico">▶</span>
+              <span class="cm-play-lbl">Odtwórz filmik z gry</span>
+            </button>
+            <div class="cm-meta-ov">
+              <span class="cm-badge-yt">${escapeHtml(clip.label)} · ${escapeHtml(clip.creator)}</span>
+              <div class="cm-title">${escapeHtml(clip.title)}</div>
+            </div>
+          </div>
+          <div class="cm-cap">
+            <span>${escapeHtml(clip.summary)}</span>
+            <a href="${escapeHtml(clip.watchUrl)}" target="_blank" rel="noopener noreferrer" class="cyan" style="white-space:nowrap">YouTube ↗</a>
+          </div>
+        </div>`
+      : '';
+    return `<div class="cm-wrap" data-cm-skill="${escapeHtml(skillId)}">
+      ${hasClip ? `<div class="cm-bar">
+        <div class="cm-tabs" role="tablist" aria-label="Tryb podglądu walki">
+          <button type="button" class="active" data-cm-mode="sim">Symulacja walki</button>
+          <button type="button" data-cm-mode="video">Filmik z gry</button>
+        </div>
+        ${openLink}
+      </div>` : ''}
+      <div class="cm-sim">
+        <div class="skill-vfx-box" style="height:${heightPx}px" data-vfx-skill="${escapeHtml(skillId)}" data-vfx-bg="${escapeHtml(sceneKey)}">
+          ${imgs[sceneKey] ? imgTag(sceneKey, altLabel, 'cover-img') : ''}
+          <canvas class="vfx-canvas" width="480" height="184"></canvas>
+          <div class="vfx-controls">
+            <button type="button" class="vfx-speed" aria-label="Przełącz tempo symulacji">1×</button>
+            <button type="button" class="vfx-toggle" aria-label="Wstrzymaj lub wznów animację">⏸</button>
+          </div>
+        </div>
+      </div>
+      ${videoPane}
+    </div>`;
+  };
+
   const routeCardsHtml = BUILD_ROUTES.map((b) => {
     const icon = b.id === 'cold' ? 'comet' : b.id === 'fire' ? 'firestorm' : 'spark';
     const artKey = b.id === 'cold' ? 'sceneCold' : b.id === 'fire' ? 'sceneFire' : 'sceneLightning';
@@ -296,11 +348,7 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
           </div>
         </summary>
         <div class="details-body">
-          <div class="skill-vfx-box" data-vfx-skill="${escapeHtml(sk.id)}" data-vfx-bg="${escapeHtml(sceneKey)}">
-            ${imgs[sceneKey] ? imgTag(sceneKey, sk.name, 'cover-img') : ''}
-            <canvas class="vfx-canvas" width="480" height="160"></canvas>
-            <button type="button" class="vfx-toggle" aria-label="Wstrzymaj lub wznów animację">⏸</button>
-          </div>
+          ${renderCombatMediaHtml(sk.id, sceneKey, sk.name, 184)}
           <p style="margin-top:12px">${enrichHtml(sk.description)}</p>
           <p><span class="cyan">Wczesne wsparcia:</span> ${enrichHtml(sk.supportsEarly)}</p>
           <p><span class="cyan">Wsparcia rozwinięte / endgame:</span> ${enrichHtml(sk.supportsLate)}</p>
@@ -475,6 +523,8 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     icons: ICON_SVG_INNER,
     radialNodes: nodeMapData,
     radialEdges: RADIAL_EDGES,
+    skillVideos: SKILL_VIDEO_CLIPS,
+    bossVideo: BOSS_ROTATION_VIDEO,
     sceneImages: {
       metaHero: imgs.metaHero || '',
       sceneLightning: imgs.sceneLightning || '',
@@ -590,10 +640,30 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     details.skill-item[open] .chev { transform:rotate(180deg); }
     .chev { color:var(--mu); transition:.15s; font-size:12px; }
     .details-body { margin-top:12px; padding-top:12px; border-top:1px solid var(--bd); font-size:13px; }
-    .skill-vfx-box { position:relative; width:100%; height:152px; border-radius:12px; overflow:hidden; border:1px solid var(--bd); background:#090d16; }
-    .skill-vfx-box > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.8; }
+    .skill-vfx-box { position:relative; width:100%; height:172px; border-radius:12px; overflow:hidden; border:1px solid var(--bd); background:#090d16; }
+    .skill-vfx-box > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.62; }
     .skill-vfx-box canvas { position:relative; z-index:2; width:100%; height:100%; display:block; }
-    .vfx-toggle { position:absolute; top:8px; right:8px; z-index:4; width:28px; height:28px; border-radius:7px; background:rgba(9,13,22,.85); border:1px solid var(--bd2); color:var(--tx); cursor:pointer; font-size:11px; }
+    .vfx-controls { position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:4px; }
+    .vfx-toggle, .vfx-speed { height:26px; min-width:28px; padding:0 6px; border-radius:7px; background:rgba(9,13,22,.88); border:1px solid var(--bd2); color:var(--tx); cursor:pointer; font-size:11px; font-weight:600; font-family:ui-monospace,monospace; }
+    .vfx-speed.slow { border-color:var(--gd); color:var(--gd); }
+    .cm-wrap { display:flex; flex-direction:column; gap:8px; }
+    .cm-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+    .cm-tabs { display:inline-flex; gap:3px; padding:3px; border-radius:9px; background:#0b101b; border:1px solid var(--bd); }
+    .cm-tabs button { background:transparent; color:var(--mu); border:none; border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .cm-tabs button.active { background:var(--cy); color:#090d16; }
+    .cm-ext { font-size:11px; color:var(--cy); white-space:nowrap; }
+    .cm-vid[hidden], .cm-sim[hidden] { display:none !important; }
+    .cm-frame { position:relative; width:100%; aspect-ratio:16/9; max-height:280px; border-radius:12px; overflow:hidden; border:1px solid var(--bd2); background:#090d16; }
+    .cm-frame iframe { width:100%; height:100%; border:0; display:block; }
+    .cm-frame > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .cm-scrim { position:absolute; inset:0; background:linear-gradient(to top,rgba(9,13,22,.92) 0%,rgba(9,13,22,.32) 55%,rgba(9,13,22,.45) 100%); pointer-events:none; }
+    .cm-play-btn { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:3; display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px; background:rgba(13,18,31,.92); border:1px solid rgba(110,196,242,.75); color:var(--tx); font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.55); white-space:nowrap; }
+    .cm-play-btn:hover { background:#182640; border-color:#fff; }
+    .cm-play-ico { color:var(--gd); font-size:12px; }
+    .cm-meta-ov { position:absolute; left:12px; right:12px; bottom:10px; z-index:2; pointer-events:none; }
+    .cm-badge-yt { display:inline-block; font-size:10px; font-family:ui-monospace,monospace; color:var(--gd); background:rgba(9,13,22,.82); border:1px solid var(--bd2); border-radius:5px; padding:2px 6px; margin-bottom:3px; }
+    .cm-title { font-size:12.5px; font-weight:700; color:var(--tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cm-cap { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; font-size:11.5px; color:var(--mu); }
     .tree-wrap { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--bd); background:#090d16; }
     .tree-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.45; pointer-events:none; }
     .tree-hud { position:relative; z-index:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; font-size:11px; color:#cfd8eb; background:rgba(9,13,22,.6); }
@@ -788,39 +858,27 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
           </div>
         </div>
 
-        <h2 style="margin-top:18px">Animowane podglądy kluczowych zaklęć</h2>
+        <h2 style="margin-top:18px">Zobacz walkę w akcji (symulacja + filmiki)</h2>
         <div class="grid-3" style="margin-bottom:20px">
           <div class="card" style="padding:12px">
-            <div class="skill-vfx-box" data-vfx-skill="spark" data-vfx-bg="sceneLightning">
-              ${imgs.sceneLightning ? imgTag('sceneLightning', 'Spark VFX', 'cover-img') : ''}
-              <canvas class="vfx-canvas" width="420" height="150"></canvas>
-              <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
-            </div>
+            ${renderCombatMediaHtml('spark', 'sceneLightning', 'Spark + Orb of Storms', 172)}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
               <strong class="small">${enrichHtml('Spark + Orb of Storms')}</strong>
               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Spark">Opis</button>
             </div>
           </div>
           <div class="card" style="padding:12px">
-            <div class="skill-vfx-box" data-vfx-skill="frost-bomb" data-vfx-bg="sceneCold">
-              ${imgs.sceneCold ? imgTag('sceneCold', 'Frost Bomb VFX', 'cover-img') : ''}
-              <canvas class="vfx-canvas" width="420" height="150"></canvas>
-              <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
-            </div>
+            ${renderCombatMediaHtml('comet', 'sceneCold', 'Frost Bomb + Comet', 172)}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-              <strong class="small">${enrichHtml('Frost Bomb (0.80 s → Exposure)')}</strong>
-              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Frost Bomb">Opis</button>
+              <strong class="small">${enrichHtml('Frost Bomb + Comet')}</strong>
+              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Comet">Opis</button>
             </div>
           </div>
           <div class="card" style="padding:12px">
-            <div class="skill-vfx-box" data-vfx-skill="flame-wall" data-vfx-bg="sceneFire">
-              ${imgs.sceneFire ? imgTag('sceneFire', 'Flame Wall VFX', 'cover-img') : ''}
-              <canvas class="vfx-canvas" width="420" height="150"></canvas>
-              <button type="button" class="vfx-toggle" aria-label="Pauza/Play">⏸</button>
-            </div>
+            ${renderCombatMediaHtml('ember-fusillade', 'sceneFire', 'Flame Wall + Ember Fusillade', 172)}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
               <strong class="small">${enrichHtml('Flame Wall + Ember Fusillade')}</strong>
-              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Flame Wall">Opis</button>
+              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" data-open-entity="Ember Fusillade">Opis</button>
             </div>
           </div>
         </div>
@@ -865,6 +923,28 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
           </div>
         </div>
         <div class="grid" style="margin-bottom:16px">${bossHtml}</div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+            <div>
+              <div class="meta cyan">Filmik z rzeczywistej walki</div>
+              <h3 style="margin:0">${escapeHtml(BOSS_ROTATION_VIDEO.title)}</h3>
+            </div>
+            <a href="${escapeHtml(BOSS_ROTATION_VIDEO.watchUrl)}" target="_blank" rel="noopener noreferrer" class="btn-ghost" style="padding:5px 10px;font-size:11.5px">Otwórz na YouTube ↗</a>
+          </div>
+          <div class="cm-frame" style="max-height:320px" data-yt-id="${escapeHtml(BOSS_ROTATION_VIDEO.youtubeId)}" data-yt-title="${escapeHtml(BOSS_ROTATION_VIDEO.title)}" data-yt-fallback="frostSigil">
+            <img src="https://i.ytimg.com/vi/${escapeHtml(BOSS_ROTATION_VIDEO.youtubeId)}/hqdefault.jpg" alt="${escapeHtml(BOSS_ROTATION_VIDEO.title)}" class="cover-img" loading="lazy" data-fallback-img="frostSigil" />
+            <div class="cm-scrim"></div>
+            <button type="button" class="cm-play-btn" aria-label="Odtwórz filmik: ${escapeHtml(BOSS_ROTATION_VIDEO.title)}">
+              <span class="cm-play-ico">▶</span>
+              <span class="cm-play-lbl">Odtwórz nagranie walki</span>
+            </button>
+            <div class="cm-meta-ov">
+              <span class="cm-badge-yt">${escapeHtml(BOSS_ROTATION_VIDEO.label)} · ${escapeHtml(BOSS_ROTATION_VIDEO.creator)}</span>
+              <div class="cm-title">${escapeHtml(BOSS_ROTATION_VIDEO.summary)}</div>
+            </div>
+          </div>
+        </div>
 
         <div class="card" style="margin-bottom:16px">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
@@ -1252,14 +1332,20 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
   });
   if (skSearch) skSearch.addEventListener('input', applySkillFilters);
 
-  // --- Lightweight Reusable Spell Canvas Renderer ---
-  function drawSpellEffect(ctx, w, h, skillId, time, particles, dt) {
+  // --- Mini Combat Simulator Renderer (Sorceress + Targets + HP Bars + Impact VFX) ---
+  function drawCombatScene(ctx, w, h, skillId, time, particles, dt) {
     ctx.clearRect(0, 0, w, h);
-    var vig = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.14, w * 0.5, h * 0.5, w * 0.65);
-    vig.addColorStop(0, 'rgba(9,13,22,0.08)');
-    vig.addColorStop(1, 'rgba(9,13,22,0.62)');
+    var vig = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.14, w * 0.5, h * 0.5, w * 0.68);
+    vig.addColorStop(0, 'rgba(9,13,22,0.12)');
+    vig.addColorStop(1, 'rgba(9,13,22,0.68)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle ground horizon line
+    var groundY = h * 0.78;
+    ctx.strokeStyle = 'rgba(110,196,242,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, groundY); ctx.lineTo(w - 16, groundY); ctx.stroke();
 
     function bolt(x1, y1, x2, y2, col, segs, spread) {
       ctx.save();
@@ -1282,16 +1368,93 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       ctx.restore();
     }
 
+    var isPack = skillId === 'spark' || skillId === 'orb-of-storms' || skillId === 'mana-remnants';
+    var casterX = w * 0.14;
+    var casterY = groundY;
+    var recoil = Math.sin(time * 5.2) * 2.2;
+    var elemCol = (skillId === 'frost-bomb' || skillId === 'comet' || skillId === 'mana-remnants') ? '#6ec4f2' : (skillId === 'ember-fusillade' || skillId === 'flame-wall' || skillId === 'firestorm') ? '#ee8450' : skillId === 'elemental-weakness' ? '#c78ef5' : '#e8d474';
+
+    // Target coordinates
+    var targets = isPack
+      ? [{ x: w * 0.68, y: groundY - 26, r: 13 }, { x: w * 0.79, y: groundY - 40, r: 12 }, { x: w * 0.87, y: groundY - 20, r: 14 }]
+      : [{ x: w * 0.78, y: groundY - 34, r: 22 }];
+
+    // Draw Sorceress caster silhouette
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(casterX, casterY + 2, 16, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Cloak & hood
+    ctx.fillStyle = '#151e34';
+    ctx.strokeStyle = elemCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(casterX - 10, casterY);
+    ctx.lineTo(casterX - 5 + recoil * 0.3, casterY - 36);
+    ctx.lineTo(casterX + 5 + recoil * 0.3, casterY - 36);
+    ctx.lineTo(casterX + 10, casterY);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(casterX + recoil * 0.4, casterY - 42, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Staff + glowing crystal
+    ctx.strokeStyle = '#c8b48a'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(casterX + 8, casterY - 2); ctx.lineTo(casterX + 20 + recoil, casterY - 44); ctx.stroke();
+    var sg = ctx.createRadialGradient(casterX + 20 + recoil, casterY - 47, 1, casterX + 20 + recoil, casterY - 47, 13);
+    sg.addColorStop(0, '#fff'); sg.addColorStop(0.4, elemCol); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(casterX + 20 + recoil, casterY - 47, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Hit flash factor & target HP bar cycle
+    var hitWave = (time * 0.72) % 1;
+    var flash = (skillId === 'frost-bomb' || skillId === 'comet') ? (hitWave > 0.78 ? 0.9 : 0) : (0.18 + 0.3 * Math.abs(Math.sin(time * 4.2)));
+    var hpRatio = Math.max(0.18, 1 - hitWave * 0.82);
+
+    targets.forEach(function (tg, idx) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(tg.x, groundY + 2, tg.r + 4, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = flash > 0.55 ? '#dcefff' : '#1b2236';
+      ctx.strokeStyle = flash > 0.45 ? elemCol : '#435375';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tg.x, tg.y - tg.r * 1.35);
+      ctx.lineTo(tg.x + tg.r, tg.y);
+      ctx.lineTo(tg.x + tg.r * 0.65, groundY);
+      ctx.lineTo(tg.x - tg.r * 0.65, groundY);
+      ctx.lineTo(tg.x - tg.r, tg.y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Mini HP bar
+      var bw = isPack ? 28 : 54, bx = tg.x - bw / 2, by = tg.y - tg.r * 1.35 - 10;
+      ctx.fillStyle = 'rgba(9,13,22,0.85)'; ctx.fillRect(bx, by, bw, 4.5);
+      var localHp = Math.max(0.15, hpRatio - idx * 0.08);
+      ctx.fillStyle = localHp < 0.38 ? '#ee8450' : '#e05b5b';
+      ctx.fillRect(bx + 0.5, by + 0.5, (bw - 1) * localHp, 3.5);
+      ctx.restore();
+    });
+
+    // Floating combat status tag
+    var statusTag = skillId === 'spark' ? 'CHAIN SHOCK'
+      : skillId === 'orb-of-storms' ? 'ORB ZAP'
+      : skillId === 'frost-bomb' ? 'EXPOSURE -35%'
+      : skillId === 'flame-wall' ? '+FIRE PROJ'
+      : skillId === 'ember-fusillade' ? 'IGNITE'
+      : skillId === 'comet' ? 'FREEZE + BURST'
+      : skillId === 'firestorm' ? 'METEOR RAIN'
+      : skillId === 'elemental-weakness' ? 'CURSE: -RES'
+      : skillId === 'sigil-of-power' ? 'SIGIL +40%'
+      : skillId === 'mana-tempest' ? 'OVERCHARGE'
+      : '+MANA ORB';
+
+    // Core spell effects
+    var handX = casterX + 20 + recoil, handY = casterY - 46;
     if (skillId === 'spark' || skillId === 'mana-remnants') {
-      if (Math.random() < 0.45 && particles.length < 28) {
-        var ang = (Math.random() - 0.5) * 2.1;
-        var spd = 110 + Math.random() * 85;
-        particles.push({ x: w * 0.1, y: h * 0.5, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.72, life: 0, max: 1.9, r: 2.8, c: skillId === 'mana-remnants' ? '#6ec4f2' : '#e8d474' });
+      if (Math.random() < 0.46 && particles.length < 26) {
+        var ang = (Math.random() - 0.5) * 1.1;
+        var spd = 165 + Math.random() * 85;
+        particles.push({ x: handX, y: handY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.55, life: 0, max: 1.7, r: 2.8, c: skillId === 'mana-remnants' ? '#6ec4f2' : '#e8d474' });
       }
       for (var i = particles.length - 1; i >= 0; i--) {
         var p = particles[i]; p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        if (p.y < 8 || p.y > h - 8) p.vy *= -0.95;
-        if (p.x > w - 10 || p.x < 8) p.vx *= -0.92;
+        if (p.y < 14 || p.y > groundY - 4) p.vy *= -0.92;
+        if (p.x > w - 12 || p.x < casterX + 18) p.vx *= -0.9;
         ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
         ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
@@ -1302,90 +1465,103 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         ctx.restore();
         if (p.life >= p.max) particles.splice(i, 1);
       }
+      if (skillId === 'spark') bolt(targets[0].x, targets[0].y, targets[1].x, targets[1].y, '#e8d474', 4, 8);
     } else if (skillId === 'orb-of-storms' || skillId === 'mana-tempest') {
-      var cx = w * 0.5, cy = h * 0.5, pr = 18 + Math.sin(time * 5) * 4;
-      var g = ctx.createRadialGradient(cx, cy, 4, cx, cy, pr * 2.4);
-      g.addColorStop(0, '#eef8ff'); g.addColorStop(0.3, '#6ec4f2'); g.addColorStop(1, 'rgba(9,13,22,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, pr * 2.4, 0, Math.PI * 2); ctx.fill();
-      for (var b = 0; b < 3; b++) {
-        var ba = time * 1.6 + b * 2.1;
-        bolt(cx, cy, cx + Math.cos(ba) * w * 0.25, cy + Math.sin(ba) * h * 0.34, b % 2 ? '#e8d474' : '#6ec4f2', 5, 12);
-      }
+      var cx = w * 0.46, cy = h * 0.48, pr = 16 + Math.sin(time * 5) * 3.5;
+      var g = ctx.createRadialGradient(cx, cy, 4, cx, cy, pr * 2.5);
+      g.addColorStop(0, '#eef8ff'); g.addColorStop(0.32, '#6ec4f2'); g.addColorStop(1, 'rgba(9,13,22,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, pr * 2.5, 0, Math.PI * 2); ctx.fill();
+      targets.forEach(function (tg, b) {
+        bolt(cx, cy, tg.x, tg.y - 6, b % 2 ? '#e8d474' : '#6ec4f2', 5, 11);
+      });
     } else if (skillId === 'ember-fusillade' || skillId === 'flame-wall') {
       var wx = w * 0.44;
       if (skillId === 'flame-wall') {
-        for (var j = 0; j < 10; j++) {
-          var fy = h * 0.14 + j * h * 0.075, fx = wx + Math.sin(time * 7 + j) * 4;
-          var fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 17);
-          fg.addColorStop(0, '#ffe6a3'); fg.addColorStop(0.5, 'rgba(238,132,80,.7)'); fg.addColorStop(1, 'rgba(238,132,80,0)');
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 17, 0, Math.PI * 2); ctx.fill();
+        for (var j = 0; j < 9; j++) {
+          var fy = h * 0.22 + j * h * 0.065, fx = wx + Math.sin(time * 7 + j) * 3.5;
+          var fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 15);
+          fg.addColorStop(0, '#ffe6a3'); fg.addColorStop(0.5, 'rgba(238,132,80,.72)'); fg.addColorStop(1, 'rgba(238,132,80,0)');
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 15, 0, Math.PI * 2); ctx.fill();
         }
       }
-      if (Math.random() < 0.36 && particles.length < 22) {
-        particles.push({ x: w * 0.06, y: h * (0.25 + Math.random() * 0.5), vx: 190 + Math.random() * 70, vy: (Math.random() - 0.5) * 14, life: 0, max: 1.5, r: 5 });
+      if (Math.random() < 0.34 && particles.length < 20) {
+        particles.push({ x: handX, y: handY + (Math.random() - 0.5) * 18, vx: 210 + Math.random() * 65, vy: (Math.random() - 0.5) * 12, life: 0, max: 1.5, r: 5 });
       }
       for (var k = particles.length - 1; k >= 0; k--) {
         var q = particles[k]; q.life += dt; q.x += q.vx * dt; q.y += q.vy * dt;
         var hot = skillId === 'flame-wall' && q.x > wx;
-        var pg = ctx.createRadialGradient(q.x, q.y, 1, q.x, q.y, hot ? 16 : 12);
-        pg.addColorStop(0, '#fff2c4'); pg.addColorStop(0.45, hot ? '#ff6422' : '#ee8450'); pg.addColorStop(1, 'rgba(238,132,80,0)');
-        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(q.x, q.y, hot ? 16 : 12, 0, Math.PI * 2); ctx.fill();
-        if (q.x > w + 16 || q.life >= q.max) particles.splice(k, 1);
+        var pg = ctx.createRadialGradient(q.x, q.y, 1, q.x, q.y, hot ? 15 : 11);
+        pg.addColorStop(0, '#fff2c4'); pg.addColorStop(0.45, hot ? '#ff5f1f' : '#ee8450'); pg.addColorStop(1, 'rgba(238,132,80,0)');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(q.x, q.y, hot ? 15 : 11, 0, Math.PI * 2); ctx.fill();
+        if (q.x > targets[0].x || q.life >= q.max) particles.splice(k, 1);
       }
     } else if (skillId === 'frost-bomb') {
-      var fcx = w * 0.5, fcy = h * 0.5, cyc = (time * 0.85) % 1;
-      if (cyc < 0.72) {
-        var fp = cyc / 0.72, fr = 12 + (1 - fp) * 28;
-        ctx.strokeStyle = 'rgba(110,196,242,' + (0.35 + fp * 0.6) + ')'; ctx.lineWidth = 2;
+      var fcx = targets[0].x, fcy = targets[0].y + 8, cyc = (time * 0.78) % 1;
+      if (cyc < 0.74) {
+        var fp = cyc / 0.74, fr = 14 + (1 - fp) * 32;
+        ctx.strokeStyle = 'rgba(110,196,242,' + (0.4 + fp * 0.6) + ')'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(fcx, fcy, fr, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#d4f6ff'; ctx.beginPath(); ctx.moveTo(fcx, fcy - 12); ctx.lineTo(fcx + 10, fcy); ctx.lineTo(fcx, fcy + 12); ctx.lineTo(fcx - 10, fcy); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#eef8ff'; ctx.font = '600 11px ui-monospace,monospace'; ctx.textAlign = 'center';
-        ctx.fillText(Math.max(0.05, (1 - fp) * 0.8).toFixed(2) + ' s', fcx, fcy + 30);
+        ctx.fillStyle = '#d4f6ff'; ctx.beginPath(); ctx.moveTo(fcx, fcy - 10); ctx.lineTo(fcx + 9, fcy); ctx.lineTo(fcx, fcy + 10); ctx.lineTo(fcx - 9, fcy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#eef8ff'; ctx.font = '700 10.5px ui-monospace,monospace'; ctx.textAlign = 'center';
+        ctx.fillText(Math.max(0.05, (1 - fp) * 0.8).toFixed(2) + ' s', fcx, groundY + 15);
       } else {
-        var bl = (cyc - 0.72) / 0.28, br = 18 + bl * Math.min(w * 0.4, 150);
+        var bl = (cyc - 0.74) / 0.26, br = 18 + bl * 115;
         ctx.strokeStyle = 'rgba(180,242,255,' + (1 - bl) + ')'; ctx.lineWidth = 3.5 * (1 - bl) + 1;
         ctx.beginPath(); ctx.arc(fcx, fcy, br, 0, Math.PI * 2); ctx.stroke();
       }
     } else if (skillId === 'comet' || skillId === 'firestorm') {
-      var isC = skillId === 'comet', col = isC ? '#6ec4f2' : '#ee8450', cnt = isC ? 1 : 6;
+      var isC = skillId === 'comet', col = isC ? '#6ec4f2' : '#ee8450', cnt = isC ? 1 : 5;
       for (var m = 0; m < cnt; m++) {
-        var mc = (time * (isC ? 0.65 : 0.9) + m * 0.19) % 1;
-        var tx = w * (isC ? 0.5 : 0.2 + (m * 0.13) % 0.65), ty = h * 0.74;
-        var sx = tx + 55, sy = -18, mx = sx + (tx - sx) * mc, my = sy + (ty - sy) * mc;
-        if (mc < 0.82) {
+        var mc = (time * (isC ? 0.68 : 0.92) + m * 0.2) % 1;
+        var tx = isC ? targets[0].x : (targets[0].x - 56 + (m * 28)), ty = groundY - 4;
+        var sx = tx + 54, sy = -18, mx = sx + (tx - sx) * mc, my = sy + (ty - sy) * mc;
+        if (mc < 0.8) {
           var tg = ctx.createLinearGradient(mx + 26, my - 38, mx, my);
           tg.addColorStop(0, 'rgba(0,0,0,0)'); tg.addColorStop(1, col);
           ctx.strokeStyle = tg; ctx.lineWidth = isC ? 9 : 4; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(mx + 26, my - 38); ctx.lineTo(mx, my); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(mx, my, isC ? 6.5 : 3.2, 0, Math.PI * 2); ctx.fill();
         } else {
-          var mb = (mc - 0.82) / 0.18;
+          var mb = (mc - 0.8) / 0.2;
           ctx.strokeStyle = isC ? 'rgba(110,196,242,' + (1 - mb) + ')' : 'rgba(238,132,80,' + (1 - mb) + ')';
-          ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(tx, ty, (isC ? 72 : 26) * mb, (isC ? 22 : 10) * mb, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(tx, ty, (isC ? 68 : 24) * mb, (isC ? 20 : 9) * mb, 0, 0, Math.PI * 2); ctx.stroke();
         }
       }
     } else {
-      ctx.save(); ctx.translate(w * 0.5, h * 0.52); ctx.scale(1, 0.56); ctx.rotate(time * 0.75);
-      ctx.strokeStyle = skillId === 'elemental-weakness' ? '#c78ef5' : '#e8d474'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h) * 0.34, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h) * 0.24, 0, Math.PI * 2); ctx.stroke();
+      var rx = skillId === 'sigil-of-power' ? casterX + 12 : targets[0].x;
+      var ry = groundY - 2;
+      ctx.save(); ctx.translate(rx, ry); ctx.scale(1, 0.34); ctx.rotate(time * 0.85);
+      ctx.strokeStyle = elemCol; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
       for (var rk = 0; rk < 6; rk++) {
         var ra = rk * Math.PI / 3;
-        ctx.beginPath(); ctx.moveTo(Math.cos(ra) * Math.min(w, h) * 0.24, Math.sin(ra) * Math.min(w, h) * 0.24);
-        ctx.lineTo(Math.cos(ra) * Math.min(w, h) * 0.34, Math.sin(ra) * Math.min(w, h) * 0.34); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(Math.cos(ra) * 32, Math.sin(ra) * 32);
+        ctx.lineTo(Math.cos(ra) * 48, Math.sin(ra) * 48); ctx.stroke();
       }
       ctx.restore();
     }
-  }
 
-  // Mount VFX canvases
+    // Floating combat tag above targets
+    var tagY = 26 - Math.sin(time * 2.2) * 3;
+    ctx.save();
+    ctx.font = '700 10px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = elemCol;
+    ctx.fillText(statusTag, targets[0].x, tagY);
+    ctx.restore();
+  }
+  var drawSpellEffect = drawCombatScene;
+
+  // Mount VFX canvases (with play/pause & 1x/0.5x slow-motion toggle)
   var vfxStates = [];
   document.querySelectorAll('.skill-vfx-box').forEach(function (box) {
     var cv = box.querySelector('canvas');
     var btn = box.querySelector('.vfx-toggle');
+    var spdBtn = box.querySelector('.vfx-speed');
     var sk = box.getAttribute('data-vfx-skill') || 'spark';
     if (!cv) return;
-    var st = { cv: cv, ctx: cv.getContext('2d'), sk: sk, t: Math.random() * 4, parts: [], paused: reduceMotion };
+    var st = { cv: cv, ctx: cv.getContext('2d'), sk: sk, t: Math.random() * 4, parts: [], paused: reduceMotion, speed: 1 };
     if (btn) {
       btn.textContent = st.paused ? '▶' : '⏸';
       btn.addEventListener('click', function (ev) {
@@ -1394,8 +1570,60 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         btn.textContent = st.paused ? '▶' : '⏸';
       });
     }
-    drawSpellEffect(st.ctx, cv.width, cv.height, sk, st.t, st.parts, 0.016);
+    if (spdBtn) {
+      spdBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation(); ev.preventDefault();
+        st.speed = st.speed === 1 ? 0.5 : 1;
+        spdBtn.textContent = st.speed === 1 ? '1×' : '0.5×';
+        spdBtn.classList.toggle('slow', st.speed === 0.5);
+      });
+    }
+    drawCombatScene(st.ctx, cv.width, cv.height, sk, st.t, st.parts, 0.016);
     vfxStates.push(st);
+  });
+
+  // --- YouTube Facade Fallback & Click-to-Play Handler ---
+  document.querySelectorAll('img[data-fallback-img]').forEach(function (im) {
+    im.addEventListener('error', function () {
+      var fk = im.getAttribute('data-fallback-img');
+      if (fk && data.sceneImages && data.sceneImages[fk]) {
+        im.src = data.sceneImages[fk];
+      }
+    });
+  });
+
+  document.querySelectorAll('.cm-frame .cm-play-btn').forEach(function (playBtn) {
+    playBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var frame = playBtn.closest('.cm-frame');
+      if (!frame) return;
+      var ytId = frame.getAttribute('data-yt-id');
+      var ytTitle = frame.getAttribute('data-yt-title') || 'PoE2 Gameplay Video';
+      if (!ytId) return;
+      var iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?rel=0&autoplay=1';
+      iframe.title = ytTitle;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      frame.innerHTML = '';
+      frame.appendChild(iframe);
+    });
+  });
+
+  // --- Dual-mode Combat Media Switcher (Symulacja walki / Filmik z gry) ---
+  document.querySelectorAll('.cm-wrap').forEach(function (wrap) {
+    var btns = wrap.querySelectorAll('.cm-tabs button[data-cm-mode]');
+    var simPane = wrap.querySelector('.cm-sim');
+    var vidPane = wrap.querySelector('.cm-vid');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var mode = b.getAttribute('data-cm-mode');
+        btns.forEach(function (x) { x.classList.toggle('active', x === b); });
+        if (simPane) simPane.hidden = mode !== 'sim';
+        if (vidPane) vidPane.hidden = mode !== 'video';
+      });
+    });
   });
 
   // --- Radial Passive Tree (Home Mini + Full Interactive Pan/Zoom/Filter) ---
@@ -1963,8 +2191,11 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       if (st.paused) return;
       var sec = st.cv.closest('section');
       if (sec && !sec.classList.contains('active')) return;
-      st.t += dt;
-      drawSpellEffect(st.ctx, st.cv.width, st.cv.height, st.sk, st.t, st.parts, dt);
+      var simPane = st.cv.closest('.cm-sim');
+      if (simPane && simPane.hidden) return;
+      var sDt = dt * (st.speed || 1);
+      st.t += sDt;
+      drawSpellEffect(st.ctx, st.cv.width, st.cv.height, st.sk, st.t, st.parts, sDt);
     });
     if (modalAnim && bg.classList.contains('open')) {
       modalAnim.t += dt;

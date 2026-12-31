@@ -18,7 +18,8 @@ import type { DpsBenchmarkRecord, SavedBuildRecord } from '../lib/firebase';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { RadialPoE2TreePreview } from './RadialPoE2TreePreview';
-import { SkillAnimationCanvas } from './SkillAnimationCanvas';
+import { SkillCombatMedia, VideoEmbedFacade } from './SkillCombatMedia';
+import { BOSS_ROTATION_VIDEO } from '../data/poe2Videos';
 import { ClassSelectorBar } from './ClassSelectorBar';
 import {
   AtlasStrategiesPanel,
@@ -291,12 +292,12 @@ export const HomeSection: React.FC<{
         </div>
       </div>
 
-      {/* Live Animated Skill VFX Showcase Row */}
+      {/* Live Animated Combat & Gameplay Video Showcase Row */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl text-[#eef2f9]">Animowane podglądy kluczowych zaklęć</h2>
-            <p className="text-xs text-[#90a1c4]">Interaktywne sceny Canvas nad grafikami PoE2 — kliknij kartę, aby otworzyć pełny opis i statystyki.</p>
+            <h2 className="font-display text-xl text-[#eef2f9]">Zobacz walkę w akcji (symulacja + filmiki)</h2>
+            <p className="text-xs text-[#90a1c4]">Przełączaj między interaktywną symulacją walki (offline) a prawdziwym filmikiem z gry (YouTube).</p>
           </div>
           <button
             type="button"
@@ -309,20 +310,20 @@ export const HomeSection: React.FC<{
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { id: 'orb-of-storms', title: 'Błyskawice: Spark + Orb of Storms', route: 'lightning' as BuildRoute, accent: '#e8d474' },
-            { id: 'frost-bomb', title: 'Lód: Frost Bomb + Comet', route: 'cold' as BuildRoute, accent: '#6ec4f2' },
+            { id: 'spark', title: 'Błyskawice: Spark + Orb of Storms', route: 'lightning' as BuildRoute, accent: '#e8d474' },
+            { id: 'comet', title: 'Lód: Frost Bomb + Comet', route: 'cold' as BuildRoute, accent: '#6ec4f2' },
             { id: 'ember-fusillade', title: 'Ogień: Ember Fusillade + Firestorm', route: 'fire' as BuildRoute, accent: '#ee8450' },
           ].map((scene) => {
             const isActive = activeRoute === scene.route;
             return (
               <div
                 key={scene.id}
-                className={`bg-[#101727] border rounded-2xl overflow-hidden flex flex-col justify-between transition-colors ${
+                className={`bg-[#101727] border rounded-2xl p-3.5 flex flex-col justify-between gap-3 transition-colors ${
                   isActive ? 'border-[#6ec4f2]' : 'border-[#1f2c45]'
                 }`}
               >
-                <SkillAnimationCanvas skillId={scene.id} height={164} />
-                <div className="p-4 flex items-center justify-between gap-3">
+                <SkillCombatMedia skillId={scene.id} height={172} />
+                <div className="flex items-center justify-between gap-3 pt-1 border-t border-[#1a253d]">
                   <div className="min-w-0">
                     <div className="text-[11px]" style={{ color: scene.accent }}>
                       {isActive ? 'Aktywna ścieżka' : 'Wariant żywiołu'}
@@ -627,6 +628,24 @@ export const LevelingPlannerSection: React.FC<{
             );
           })}
         </div>
+
+        {/* Boss Rotation Gameplay Video */}
+        <div className="px-6 pb-6 pt-2 border-t border-[#1a253d] grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-5 space-y-1.5">
+            <div className="text-xs text-[#e8d474] font-medium">Filmik z rzeczywistej walki</div>
+            <h4 className="font-display text-lg text-[#eef2f9]">{BOSS_ROTATION_VIDEO.title}</h4>
+            <p className="text-xs text-[#90a1c4] leading-relaxed">
+              {BOSS_ROTATION_VIDEO.summary}
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <VideoEmbedFacade
+              clip={BOSS_ROTATION_VIDEO}
+              fallbackBackdrop={ASSET_IMAGES.frostSigil}
+              heightClass="aspect-video max-h-[300px]"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Interactive Rotation Combo Trainer & Act Boss Cheat-Sheet */}
@@ -789,7 +808,7 @@ export const SkillsGearSection: React.FC<{
                 </button>
                 {isOpen && (
                   <div className="px-5 pb-5 pt-3 border-t border-[#1f2c45] space-y-3 text-xs leading-relaxed">
-                    <SkillAnimationCanvas skillId={sk.id} height={150} />
+                    <SkillCombatMedia skillId={sk.id} height={184} />
                     <p className="text-sm text-[#e6edf8]">
                       <RichPoEText text={sk.description} />
                     </p>
