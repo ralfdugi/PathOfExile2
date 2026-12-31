@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, ChevronRight, Download, ExternalLink, LogOut, Trash2 } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronRight, Download, ExternalLink, LogOut, Search, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import {
   ASSET_IMAGES,
@@ -19,6 +19,25 @@ import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { RadialPoE2TreePreview } from './RadialPoE2TreePreview';
 import { SkillAnimationCanvas } from './SkillAnimationCanvas';
+import { ClassSelectorBar } from './ClassSelectorBar';
+import {
+  AtlasStrategiesPanel,
+  BossEncountersPanel,
+  ChaseUniquesPanel,
+  GlossaryPanel,
+  ItemScoreEvaluator,
+  QuickTipBanner,
+  QuickToolsStrip,
+  RotationComboTrainer,
+  SpiritBudgetCalculator,
+  TierMatrixPanel,
+} from './AdvancedTools';
+import {
+  DEFAULT_ASCENDANCY_ID,
+  DEFAULT_CLASS_ID,
+  findPoE2Ascendancy,
+  findPoE2Class,
+} from '../data/poe2Classes';
 
 const SLOT_ICON_MAP: Record<string, PoE2IconKind> = {
   Staff: 'staff',
@@ -81,14 +100,42 @@ export const HomeSection: React.FC<{
   onGo: (page: string) => void;
   dpsResult?: DpsResult;
   gearState?: GearAndPassiveState;
-}> = ({ activeRoute, onSelectRoute, onGo, dpsResult, gearState }) => {
+  selectedClassId?: string;
+  selectedAscendancyId?: string;
+  onSelectClass?: (classId: string, defaultAscId: string) => void;
+  onSelectAscendancy?: (ascId: string) => void;
+}> = ({
+  activeRoute,
+  onSelectRoute,
+  onGo,
+  dpsResult,
+  gearState,
+  selectedClassId = DEFAULT_CLASS_ID,
+  selectedAscendancyId = DEFAULT_ASCENDANCY_ID,
+  onSelectClass,
+  onSelectAscendancy,
+}) => {
   const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
   const liveDps = dpsResult ? dpsResult.totalDps.toLocaleString('pl-PL') : '1 536';
   const liveLevel = gearState ? gearState.characterLevel : 14;
   const esGoal = gearState && gearState.energyShield >= 3200 ? gearState.energyShield.toLocaleString('pl-PL') : '≥ 3 200';
+  const activeClass = findPoE2Class(selectedClassId);
+  const activeAsc = findPoE2Ascendancy(activeClass, selectedAscendancyId);
+  const isDefaultBuild =
+    activeClass.id === DEFAULT_CLASS_ID && activeAsc?.id === DEFAULT_ASCENDANCY_ID;
 
   return (
     <div className="space-y-5 animate-panel">
+      {/* Entry Class & Subclass (Ascendancy) Selector */}
+      {onSelectClass && onSelectAscendancy && (
+        <ClassSelectorBar
+          selectedClassId={selectedClassId}
+          selectedAscendancyId={selectedAscendancyId}
+          onSelectClass={onSelectClass}
+          onSelectAscendancy={onSelectAscendancy}
+        />
+      )}
+
       {/* Top Bento Row: Stormweaver Meta Hero + 4 Live KPI Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-[#1f2c45] min-h-[290px] flex items-end bg-[#090d16]">
@@ -102,7 +149,9 @@ export const HomeSection: React.FC<{
           <div className="absolute inset-0 bg-gradient-to-r from-[#090d16]/90 via-[#090d16]/45 to-transparent" />
           <div className="relative z-10 p-6 md:p-8 space-y-3 max-w-2xl">
             <p className="text-xs font-medium text-[#8ed3f8] tracking-wide drop-shadow-[0_1px_4px_rgba(9,13,22,0.9)]">
-              Tier S · Sorceress → Stormweaver · Patch 1.0 / 1.0.1
+              {isDefaultBuild
+                ? 'Tier S · Sorceress → Stormweaver · Patch 1.0 / 1.0.1'
+                : `${activeClass.name}${activeAsc ? ` → ${activeAsc.name}` : ' (Wkrótce)'} · Pełny poradnik: Sorceress → Stormweaver`}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl md:text-4xl text-[#eef2f9] leading-[1.1] text-balance">
               Spark / Ember Fusillade Companion
@@ -182,8 +231,8 @@ export const HomeSection: React.FC<{
         <div className="lg:col-span-7 bg-[#101727] border border-[#1f2c45] rounded-2xl p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="font-display text-lg text-[#eef2f9]">Drzewko pasywne Stormweaver (układ gry)</h2>
-              <p className="text-xs text-[#90a1c4]">Start na północy · NW: zaklęcia/ES/CI · NE: żywioły/crit/chain</p>
+              <h2 className="font-display text-lg text-[#eef2f9]">Drzewko pasywne Stormweaver</h2>
+              <p className="text-xs text-[#90a1c4]">Najedź lub kliknij ikonę, aby sprawdzić nazwę EN/PL i efekt węzła</p>
             </div>
             <button
               type="button"
@@ -299,6 +348,10 @@ export const HomeSection: React.FC<{
         </div>
       </div>
 
+      {/* Tactical Quick Tip + Quick Tools Bento Strip */}
+      <QuickTipBanner onGo={onGo} />
+      <QuickToolsStrip onGo={onGo} />
+
       {/* Compact Standalone HTML Download Banner */}
       <div className="bg-[#101727] border border-[#1f2c45] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -397,6 +450,8 @@ export const BuildsTierSection: React.FC<{
         );
       })}
     </div>
+
+    <TierMatrixPanel activeRoute={activeRoute} />
   </div>
 );
 
@@ -574,6 +629,10 @@ export const LevelingPlannerSection: React.FC<{
         </div>
       </div>
 
+      {/* Interactive Rotation Combo Trainer & Act Boss Cheat-Sheet */}
+      <RotationComboTrainer />
+      <BossEncountersPanel />
+
       {/* Save Plan */}
       <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-4">
         <h3 className="font-display text-lg text-[#eef2f9]">Zapisz bieżący plan builda</h3>
@@ -608,48 +667,82 @@ export const LevelingPlannerSection: React.FC<{
   );
 };
 
-export const SkillsGearSection: React.FC = () => {
+export const SkillsGearSection: React.FC<{
+  onTrySkillInArena?: (skillId: string) => void;
+}> = ({ onTrySkillInArena }) => {
   const [elemFilter, setElemFilter] = useState<'all' | BuildRoute>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [expanded, setExpanded] = useState<string>('frost-bomb');
   const { openEntry, showTooltip, moveTooltip, hideTooltip } = useEntityInspector();
 
-  const filtered =
-    elemFilter === 'all'
-      ? COMPENDIUM_SKILLS
-      : COMPENDIUM_SKILLS.filter((s) => s.element === elemFilter);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filtered = COMPENDIUM_SKILLS.filter((s) => {
+    if (elemFilter !== 'all' && s.element !== elemFilter) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      s.name,
+      s.plName,
+      s.role,
+      s.description,
+      s.supportsEarly,
+      s.supportsLate,
+      s.gearAndPassives,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
 
   return (
     <div className="space-y-12 animate-panel">
       {/* Skills */}
       <div className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">Aktywne klejnoty i wsparcia</p>
             <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9]">Umiejętności Czarodziejki</h2>
           </div>
-          <div className="flex items-center gap-1 p-1 bg-[#101727] border border-[#1f2c45] rounded-lg w-fit">
-            {[
-              { id: 'all', label: 'Wszystkie' },
-              { id: 'lightning', label: 'Błyskawice' },
-              { id: 'cold', label: 'Lód' },
-              { id: 'fire', label: 'Ogień' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setElemFilter(f.id as 'all' | BuildRoute)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
-                  elemFilter === f.id
-                    ? 'bg-[#6ec4f2] text-[#090d16]'
-                    : 'text-[#90a1c4] hover:text-[#eef2f9]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#7c8eb3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Szukaj skilla, wsparcia lub roli..."
+                aria-label="Szukaj umiejętności"
+                className="w-full sm:w-64 pl-9 pr-3 py-1.5 text-xs bg-[#101727] border border-[#1f2c45] rounded-lg text-[#eef2f9] placeholder:text-[#7c8eb3] focus:outline-none focus:border-[#6ec4f2]"
+              />
+            </div>
+            <div className="flex items-center gap-1 p-1 bg-[#101727] border border-[#1f2c45] rounded-lg w-fit">
+              {[
+                { id: 'all', label: 'Wszystkie' },
+                { id: 'lightning', label: 'Błyskawice' },
+                { id: 'cold', label: 'Lód' },
+                { id: 'fire', label: 'Ogień' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setElemFilter(f.id as 'all' | BuildRoute)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                    elemFilter === f.id
+                      ? 'bg-[#6ec4f2] text-[#090d16]'
+                      : 'text-[#90a1c4] hover:text-[#eef2f9]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
+        {filtered.length === 0 ? (
+          <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-8 text-center text-sm text-[#90a1c4]">
+            Brak umiejętności pasujących do wyszukiwania „{searchQuery}”.
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {filtered.map((sk) => {
             const isOpen = expanded === sk.id;
@@ -689,7 +782,8 @@ export const SkillsGearSection: React.FC = () => {
                       <span className="truncate">{sk.role}</span>
                     </div>
                     <h3 className="font-display text-lg text-[#eef2f9] truncate">
-                      {sk.name}
+                      {sk.name}{' '}
+                      <span className="text-xs font-sans font-normal text-[#9ddbff]">({sk.plName})</span>
                     </h3>
                   </div>
                 </button>
@@ -711,7 +805,7 @@ export const SkillsGearSection: React.FC = () => {
                       <div className="text-[#6ec4f2] font-medium mb-0.5">Przedmioty i pasywy</div>
                       <div className="text-[#90a1c4]"><RichPoEText text={sk.gearAndPassives} /></div>
                     </div>
-                    <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <div className="pt-2 flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => openEntry(sk.name)}
@@ -720,6 +814,15 @@ export const SkillsGearSection: React.FC = () => {
                         <BookOpen className="w-3.5 h-3.5" />
                         Podsumowanie i statystyki (PoE2DB)
                       </button>
+                      {onTrySkillInArena && (
+                        <button
+                          type="button"
+                          onClick={() => onTrySkillInArena(sk.id)}
+                          className="px-3.5 py-2 text-xs font-medium bg-[#141d31] border border-[#2c3f63] text-[#e8d474] rounded-lg hover:border-[#e8d474] inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          Przetestuj w Arenie 3D →
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
@@ -727,6 +830,7 @@ export const SkillsGearSection: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Gear Feature Split with Armor Relics + Staff Art + Slot Icons */}
@@ -902,6 +1006,15 @@ export const SkillsGearSection: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Interactive Spirit Budget Calculator & Item Drop Evaluator */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-4 border-t border-[#1f2c45]">
+        <SpiritBudgetCalculator />
+        <ItemScoreEvaluator />
+      </div>
+
+      {/* Chase Uniques */}
+      <ChaseUniquesPanel />
     </div>
   );
 };
@@ -1113,6 +1226,10 @@ export const ProgressSourcesSection: React.FC<{
           )}
         </div>
       </div>
+
+      {/* Atlas Farming Strategies & Mechanics Glossary */}
+      <AtlasStrategiesPanel />
+      <GlossaryPanel />
 
       {/* Sources */}
       <div className="bg-[#101727] border border-[#1f2c45] rounded-xl p-6 space-y-4">

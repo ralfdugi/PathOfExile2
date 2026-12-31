@@ -101,6 +101,8 @@ export const RadialPoE2TreePreview: React.FC<{
 
   const getCoords = (id: string) => RADIAL_NODES.find((n) => n.id === id)!;
 
+  const compactLandmarks = new Set(['start', 'ci', 'branching-bolts', 'asc-core']);
+
   return (
     <div className="relative rounded-xl overflow-hidden border border-[#1f2c45] bg-[#090d16]">
       {/* Authentic bronze astrolabe radial tree backdrop */}
@@ -108,33 +110,35 @@ export const RadialPoE2TreePreview: React.FC<{
         src={ASSET_IMAGES.astrolabe}
         alt="Radialne tło drzewka pasywnego Path of Exile 2"
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-55"
+        className={`absolute inset-0 w-full h-full object-cover ${compact ? 'opacity-40' : 'opacity-55'}`}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-[#090b10]/55 via-[#090b10]/35 to-[#090b10]/85" />
 
-      {/* Top subtle direction legend */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-3 text-[10.5px] text-[#cfd4df]">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-          <span className="font-medium whitespace-nowrap" style={{ color: accentHex }}>Północ: Strefa Inteligencji</span>
-          <span className="text-[#697387]">·</span>
-          <span className="whitespace-nowrap">NW: Zaklęcia / ES / CI</span>
-          <span className="text-[#697387]">·</span>
-          <span className="whitespace-nowrap">NE: Żywioły / Crit / Chain</span>
+      {/* Top subtle direction legend (full mode only; Home card already has a header) */}
+      {!compact && (
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-3 text-[10.5px] text-[#cfd4df]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <span className="font-medium whitespace-nowrap" style={{ color: accentHex }}>Północ: Strefa Inteligencji</span>
+            <span className="text-[#697387]">·</span>
+            <span className="whitespace-nowrap">NW: Zaklęcia / ES / CI</span>
+            <span className="text-[#697387]">·</span>
+            <span className="whitespace-nowrap">NE: Żywioły / Crit / Chain</span>
+          </div>
+          <span className="font-mono-num text-[#a6aec0] whitespace-nowrap">Układ radialny · Stormweaver</span>
         </div>
-        {!compact && <span className="font-mono-num text-[#a6aec0] whitespace-nowrap">Układ radialny · Stormweaver</span>}
-      </div>
+      )}
 
       {/* SVG Tree */}
-      <div className="relative z-10 px-2 pb-2">
+      <div className={`relative z-10 ${compact ? 'px-2 py-2' : 'px-2 pb-2'}`}>
         <svg
-          viewBox="0 0 1000 552"
-          className={`w-full ${compact ? 'h-[260px]' : 'h-[360px] md:h-[420px]'} select-none`}
+          viewBox={compact ? '60 52 880 500' : '0 0 1000 552'}
+          className={`w-full ${compact ? 'h-[245px] sm:h-[275px]' : 'h-[360px] md:h-[420px]'} select-none`}
           role="img"
           aria-label="Radialne drzewko pasywne Sorceress i Stormweaver jak w Path of Exile 2"
         >
           {/* Subtle concentric ring guides */}
-          <circle cx="500" cy="285" r="245" fill="none" stroke={accentHex} strokeWidth="0.8" strokeOpacity="0.18" />
-          <circle cx="500" cy="285" r="165" fill="none" stroke="#8fc4f5" strokeWidth="0.7" strokeOpacity="0.14" strokeDasharray="4 6" />
+          <circle cx="500" cy="285" r="245" fill="none" stroke={accentHex} strokeWidth={compact ? '1.1' : '0.8'} strokeOpacity="0.18" />
+          <circle cx="500" cy="285" r="165" fill="none" stroke="#8fc4f5" strokeWidth={compact ? '0.9' : '0.7'} strokeOpacity="0.14" strokeDasharray="4 6" />
 
           {/* Edges */}
           {RADIAL_EDGES.map((edge, idx) => {
@@ -149,7 +153,7 @@ export const RadialPoE2TreePreview: React.FC<{
                     x2={b.x}
                     y2={b.y}
                     stroke={accentHex}
-                    strokeWidth="6"
+                    strokeWidth={compact ? '7' : '6'}
                     strokeOpacity="0.18"
                   />
                 )}
@@ -159,7 +163,7 @@ export const RadialPoE2TreePreview: React.FC<{
                   x2={b.x}
                   y2={b.y}
                   stroke={edge.active ? accentHex : '#384866'}
-                  strokeWidth={edge.active ? '2.4' : '1.4'}
+                  strokeWidth={edge.active ? (compact ? '2.8' : '2.4') : '1.4'}
                   strokeDasharray={edge.dashed ? '6 5' : undefined}
                 />
                 {edge.active && (
@@ -181,8 +185,15 @@ export const RadialPoE2TreePreview: React.FC<{
           {/* Nodes */}
           {RADIAL_NODES.map((node) => {
             const isSel = node.id === selectedId;
-            const r =
-              node.kind === 'keystone' || node.kind === 'ascendancy'
+            const r = compact
+              ? node.kind === 'keystone' || node.kind === 'ascendancy'
+                ? 28
+                : node.kind === 'start'
+                  ? 26
+                  : node.kind === 'notable'
+                    ? 22
+                    : 9
+              : node.kind === 'keystone' || node.kind === 'ascendancy'
                 ? 24
                 : node.kind === 'start'
                   ? 22
@@ -197,20 +208,26 @@ export const RadialPoE2TreePreview: React.FC<{
                   ? '#7ad4ea'
                   : accentHex;
 
+            const showLabel = !compact || compactLandmarks.has(node.id);
+            const shortLabel =
+              compact && node.id === 'start'
+                ? 'Start: Sorceress'
+                : node.name;
+
             const lx =
               node.labelPos === 'left'
-                ? node.x - r - 16
+                ? node.x - r - (compact ? 12 : 16)
                 : node.labelPos === 'right'
-                  ? node.x + r + 16
+                  ? node.x + r + (compact ? 12 : 16)
                   : node.x;
             const ly =
               node.labelPos === 'top'
-                ? node.pts > 0 && node.kind !== 'minor'
+                ? !compact && node.pts > 0 && node.kind !== 'minor'
                   ? node.y - r - 24
-                  : node.y - r - 13
+                  : node.y - r - (compact ? 11 : 13)
                 : node.labelPos === 'bottom'
-                  ? node.y + r + 20
-                  : node.y + 4;
+                  ? node.y + r + (compact ? 21 : 20)
+                  : node.y + 5;
             const anchor =
               node.labelPos === 'left'
                 ? 'end'
@@ -218,6 +235,8 @@ export const RadialPoE2TreePreview: React.FC<{
                   ? 'start'
                   : 'middle';
 
+            const iconSize = compact ? (node.kind === 'notable' ? 24 : 26) : 22;
+            const foSize = iconSize + 4;
             const nodeEntry = findEncyclopediaEntry(node.name);
             return (
               <g
@@ -232,7 +251,7 @@ export const RadialPoE2TreePreview: React.FC<{
                 onMouseLeave={nodeEntry ? hideTooltip : undefined}
               >
                 {isSel && (
-                  <circle cx={node.x} cy={node.y} r={r + 8} fill="none" stroke={accentHex} strokeWidth="2" strokeOpacity="0.65" />
+                  <circle cx={node.x} cy={node.y} r={r + 8} fill="none" stroke={accentHex} strokeWidth="2.4" strokeOpacity="0.8" />
                 )}
                 <circle
                   cx={node.x}
@@ -240,34 +259,40 @@ export const RadialPoE2TreePreview: React.FC<{
                   r={r}
                   fill="#0f131b"
                   stroke={strokeCol}
-                  strokeWidth={node.kind === 'notable' || node.kind === 'keystone' ? 2.6 : 1.8}
+                  strokeWidth={node.kind === 'notable' || node.kind === 'keystone' ? 2.6 : 1.9}
                 />
                 {node.kind === 'minor' ? (
-                  <circle cx={node.x} cy={node.y} r={4.2} fill={accentHex} />
+                  <circle cx={node.x} cy={node.y} r={compact ? 3.5 : 4.2} fill={accentHex} />
                 ) : (
                   <foreignObject
-                    x={node.x - 13}
-                    y={node.y - 13}
-                    width={26}
-                    height={26}
+                    x={node.x - foSize / 2}
+                    y={node.y - foSize / 2}
+                    width={foSize}
+                    height={foSize}
                     className="pointer-events-none"
                   >
                     <div className="w-full h-full flex items-center justify-center">
-                      <PoE2EntityIcon kind={node.icon} size={22} />
+                      <PoE2EntityIcon kind={node.icon} size={iconSize} />
                     </div>
                   </foreignObject>
                 )}
-                <text
-                  x={lx}
-                  y={ly}
-                  textAnchor={anchor}
-                  fill={isSel ? '#fff4d4' : '#ece7dc'}
-                  fontSize={node.kind === 'minor' ? 11.5 : 13}
-                  fontWeight={isSel || node.kind === 'keystone' || node.kind === 'ascendancy' ? 700 : 600}
-                >
-                  {node.name}
-                </text>
-                {node.pts > 0 && node.kind !== 'minor' && (
+                {showLabel && (
+                  <text
+                    x={lx}
+                    y={ly}
+                    textAnchor={anchor}
+                    fill={isSel ? '#ffffff' : '#eef2f9'}
+                    stroke="#090d16"
+                    strokeWidth={compact ? 5 : 3}
+                    strokeLinejoin="round"
+                    style={{ paintOrder: 'stroke' }}
+                    fontSize={compact ? (isSel ? 16 : 15) : node.kind === 'minor' ? 11.5 : 13}
+                    fontWeight={isSel || node.kind === 'keystone' || node.kind === 'ascendancy' || node.kind === 'start' ? 700 : 600}
+                  >
+                    {shortLabel}
+                  </text>
+                )}
+                {!compact && node.pts > 0 && node.kind !== 'minor' && (
                   <text
                     x={lx}
                     y={ly + 14}
@@ -285,13 +310,13 @@ export const RadialPoE2TreePreview: React.FC<{
       </div>
 
       {/* Active Node Summary Footer Strip */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0d121f]/92 border-t border-[#1f2c45]">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="relative z-10 flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#0d121f]/92 border-t border-[#1f2c45]">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="p-1.5 rounded-lg bg-[#141d31] border border-[#2c3f63] shrink-0">
-            <PoE2EntityIcon kind={active.icon} size={24} />
+            <PoE2EntityIcon kind={active.icon} size={compact ? 22 : 24} />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-[#eef2f9] truncate">
+            <div className="text-xs sm:text-sm font-semibold text-[#eef2f9] truncate">
               <button
                 type="button"
                 onClick={() => activeEntry && openEntry(activeEntry)}
@@ -311,12 +336,14 @@ export const RadialPoE2TreePreview: React.FC<{
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#90a1c4] truncate">{active.stat}</div>
+            <div className="text-[11px] sm:text-xs text-[#90a1c4] truncate">{active.stat}</div>
           </div>
         </div>
-        <span className="text-[11px] text-[#7c8eb3]">
-          Kliknij dowolny węzeł, aby podejrzeć efekt i kierunek ścieżki
-        </span>
+        {!compact && (
+          <span className="text-[11px] text-[#7c8eb3] shrink-0">
+            Kliknij dowolny węzeł, aby podejrzeć efekt i kierunek ścieżki
+          </span>
+        )}
       </div>
     </div>
   );

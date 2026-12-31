@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Maximize2, Minus, Plus, RotateCcw, Search } from 'lucide-react';
 import { ASSET_IMAGES, PASSIVE_TREE_NODES, type PassiveNodeItem } from '../data/poe2Data';
+import { STORMWEAVER_ASCENDANCY_STEPS } from '../data/poe2AdvancedData';
 import { PoE2EntityIcon, type PoE2IconKind } from './PoE2Icons';
 import { RichPoEText, useEntityInspector } from './EntityInspector';
 import { findEncyclopediaEntry } from '../data/poe2Encyclopedia';
@@ -78,6 +79,8 @@ const RADIAL_EDGES: Array<{ from: string; to: string; dashed?: boolean; branch: 
 export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApplyBonus }) => {
   const [selectedId, setSelectedId] = useState<string>('secrets-orb');
   const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
+  const [nodeSearch, setNodeSearch] = useState<string>('');
+  const [onlyUnlocked, setOnlyUnlocked] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const dragRef = useRef<{ active: boolean; startX: number; startY: number; ox: number; oy: number }>({
@@ -124,12 +127,30 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
   };
 
   const unlockedCount = PASSIVE_TREE_NODES.filter((n) => characterLevel + 10 >= n.points).length;
+  const unlockPct = Math.round((unlockedCount / PASSIVE_TREE_NODES.length) * 100);
+  const normalizedSearch = nodeSearch.trim().toLowerCase();
+
+  const matchesNodeFilters = (node: PassiveNodeItem) => {
+    const unlocked = characterLevel + 10 >= node.points;
+    if (onlyUnlocked && !unlocked) return false;
+    if (!normalizedSearch) return true;
+    const entry = findEncyclopediaEntry(node.name);
+    const hay = [node.name, entry?.plName ?? '', node.stage, node.effect, node.statBoost]
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(normalizedSearch);
+  };
+
+  const filteredTableNodes = PASSIVE_TREE_NODES.filter(matchesNodeFilters);
 
   const isEdgeHighlighted = (branch: BranchFilter) =>
     branchFilter === 'all' || branchFilter === branch;
 
-  const isNodeDimmed = (branch: string) =>
-    branchFilter !== 'all' && branch !== 'hub' && branch !== branchFilter;
+  const isNodeDimmed = (branch: string, node?: PassiveNodeItem) => {
+    if (branchFilter !== 'all' && branch !== 'hub' && branch !== branchFilter) return true;
+    if (node && !matchesNodeFilters(node)) return true;
+    return false;
+  };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -149,13 +170,21 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
   return (
     <div className="space-y-6 animate-panel">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">
-            Strefa Północna Inteligencji · Sorceress → Stormweaver · Odblokowano {unlockedCount}/{PASSIVE_TREE_NODES.length}
-          </p>
-          <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9] text-balance">
-            Radialne Drzewko Pasywne (układ jak w grze)
-          </h2>
+        <div className="space-y-2 flex-1 min-w-0">
+          <div>
+            <p className="text-xs text-[#6ec4f2] tracking-wide mb-1">
+              Strefa Północna Inteligencji · Sorceress → Stormweaver · Odblokowano {unlockedCount}/{PASSIVE_TREE_NODES.length} ({unlockPct}%)
+            </p>
+            <h2 className="font-display text-2xl md:text-3xl text-[#eef2f9] text-balance">
+              Radialne Drzewko Pasywne (układ jak w grze)
+            </h2>
+          </div>
+          <div className="h-1.5 max-w-sm bg-[#17223a] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#6ec4f2] transition-all duration-200"
+              style={{ width: `${unlockPct}%` }}
+            />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="flex items-center gap-1 p-1 bg-[#101727] border border-[#1f2c45] rounded-lg">
@@ -188,6 +217,30 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             PoE2 Planner ↗
           </a>
         </div>
+      </div>
+
+      {/* Node Search & Unlock Toggle Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#101727] border border-[#1f2c45] rounded-xl px-4 py-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-3.5 h-3.5 text-[#7c8eb3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={nodeSearch}
+            onChange={(e) => setNodeSearch(e.target.value)}
+            placeholder="Szukaj węzła pasywnego (np. Chaos, Crit, Mana)..."
+            aria-label="Szukaj węzła pasywnego"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#0c1220] border border-[#1f2c45] rounded-lg text-[#eef2f9] placeholder:text-[#7c8eb3] focus:outline-none focus:border-[#6ec4f2]"
+          />
+        </div>
+        <label className="inline-flex items-center gap-2 text-xs text-[#cfd8eb] cursor-pointer whitespace-nowrap select-none">
+          <input
+            type="checkbox"
+            checked={onlyUnlocked}
+            onChange={(e) => setOnlyUnlocked(e.target.checked)}
+            className="accent-[#6ec4f2]"
+          />
+          Tylko odblokowane (poz. {characterLevel})
+        </label>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -367,7 +420,7 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                       : lay.y + 4;
                 const anchor =
                   lay.labelPos === 'left' ? 'end' : lay.labelPos === 'right' ? 'start' : 'middle';
-                const dimmed = isNodeDimmed(lay.branch);
+                const dimmed = isNodeDimmed(lay.branch, node);
 
                 const nodeEntry = findEncyclopediaEntry(node.name);
                 return (
@@ -523,8 +576,16 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
             </tr>
           </thead>
           <tbody className="divide-y divide-[#1a253d]">
-            {PASSIVE_TREE_NODES.map((n) => {
+            {filteredTableNodes.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="py-6 px-4 text-center text-xs text-[#90a1c4]">
+                  Brak węzłów pasujących do wybranych filtrów.
+                </td>
+              </tr>
+            ) : (
+            filteredTableNodes.map((n) => {
               const entry = findEncyclopediaEntry(n.name);
+              const unlocked = characterLevel + 10 >= n.points;
               return (
               <tr
                 key={n.id}
@@ -550,16 +611,45 @@ export const PassiveTreeView: React.FC<Props> = ({ characterLevel, onSelectApply
                     <span className="underline decoration-[#6ec4f2]/45 underline-offset-2">{n.name}</span>
                   </button>
                 </td>
-                <td className="py-3 px-4 text-[#90a1c4]">{n.stage}</td>
+                <td className="py-3 px-4 text-[#90a1c4]">
+                  {n.stage}
+                  {unlocked && <span className="ml-2 text-[10px] text-[#7ec296]">✓</span>}
+                </td>
                 <td className="py-3 px-4 text-right font-mono-num text-[#e8d474]">{n.points}</td>
                 <td className="py-3 px-4 text-[#cfd8eb]">
                   <RichPoEText text={n.effect} />
                 </td>
               </tr>
               );
-            })}
+            }))}
           </tbody>
         </table>
+      </div>
+
+      {/* Stormweaver Ascendancy Trial Order (4 Steps) */}
+      <div className="bg-[#101727] border border-[#1f2c45] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <p className="text-xs text-[#e8d474] tracking-wide mb-0.5">Ascendancy · 8 punktów</p>
+          <h3 className="font-display text-xl text-[#eef2f9]">Kolejność prób Stormweaver (1.–4. Próba)</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {STORMWEAVER_ASCENDANCY_STEPS.map((st) => (
+            <div
+              key={st.order}
+              className="rounded-xl p-4 bg-[#0c1220] border border-[#1f2c45] space-y-2 flex flex-col justify-between"
+            >
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono-num font-semibold" style={{ color: st.color }}>
+                  {st.order}
+                </div>
+                <div className="font-display text-base text-[#eef2f9] leading-snug">{st.name}</div>
+                <div className="text-[11px] text-[#9ddbff]">{st.plName}</div>
+                <p className="text-xs text-[#cfd8eb] leading-relaxed pt-1">{st.effect}</p>
+              </div>
+              <p className="text-[11px] text-[#90a1c4] pt-2 border-t border-[#1a253d]">{st.why}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

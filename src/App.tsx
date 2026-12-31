@@ -53,6 +53,12 @@ import {
 } from './lib/firebase';
 import { buildStandaloneCompendiumHtml } from './lib/exportHtml';
 import type { PassiveNodeItem } from './data/poe2Data';
+import {
+  DEFAULT_ASCENDANCY_ID,
+  DEFAULT_CLASS_ID,
+  findPoE2Ascendancy,
+  findPoE2Class,
+} from './data/poe2Classes';
 
 type PageId = 'home' | 'tier' | 'leveling' | 'skills' | 'tree' | 'arena' | 'ai' | 'progress';
 
@@ -76,6 +82,8 @@ interface LocalPersistedState {
   checkedIds: string[];
   savedBuilds: SavedBuildRecord[];
   benchmarks: DpsBenchmarkRecord[];
+  selectedClassId?: string;
+  selectedAscendancyId?: string;
 }
 
 function loadLocalState(): LocalPersistedState {
@@ -86,6 +94,8 @@ function loadLocalState(): LocalPersistedState {
     checkedIds: [],
     savedBuilds: [],
     benchmarks: [],
+    selectedClassId: DEFAULT_CLASS_ID,
+    selectedAscendancyId: DEFAULT_ASCENDANCY_ID,
   };
   try {
     const raw = localStorage.getItem(LS_KEY);
@@ -95,6 +105,11 @@ function loadLocalState(): LocalPersistedState {
       parsed.activeRoute === 'cold' || parsed.activeRoute === 'fire' || parsed.activeRoute === 'lightning'
         ? parsed.activeRoute
         : 'lightning';
+    const cls = findPoE2Class(typeof parsed.selectedClassId === 'string' ? parsed.selectedClassId : undefined);
+    const asc = findPoE2Ascendancy(
+      cls,
+      typeof parsed.selectedAscendancyId === 'string' ? parsed.selectedAscendancyId : undefined
+    );
     return {
       activeRoute: route,
       skillId: typeof parsed.skillId === 'string' && parsed.skillId ? parsed.skillId : 'spark',
@@ -105,6 +120,8 @@ function loadLocalState(): LocalPersistedState {
       checkedIds: Array.isArray(parsed.checkedIds) ? parsed.checkedIds : [],
       savedBuilds: Array.isArray(parsed.savedBuilds) ? parsed.savedBuilds : [],
       benchmarks: Array.isArray(parsed.benchmarks) ? parsed.benchmarks : [],
+      selectedClassId: cls.id,
+      selectedAscendancyId: asc?.id ?? '',
     };
   } catch {
     return fallback;
@@ -158,6 +175,10 @@ export default function App() {
   const [checkedIds, setCheckedIds] = useState<string[]>(initial.checkedIds);
   const [savedBuilds, setSavedBuilds] = useState<SavedBuildRecord[]>(initial.savedBuilds);
   const [benchmarks, setBenchmarks] = useState<DpsBenchmarkRecord[]>(initial.benchmarks);
+  const [selectedClassId, setSelectedClassId] = useState<string>(initial.selectedClassId ?? DEFAULT_CLASS_ID);
+  const [selectedAscendancyId, setSelectedAscendancyId] = useState<string>(
+    initial.selectedAscendancyId ?? DEFAULT_ASCENDANCY_ID
+  );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
@@ -198,6 +219,21 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [toastMsg]);
 
+  const selectedClassObj = useMemo(() => findPoE2Class(selectedClassId), [selectedClassId]);
+  const selectedAscObj = useMemo(
+    () => findPoE2Ascendancy(selectedClassObj, selectedAscendancyId),
+    [selectedClassObj, selectedAscendancyId]
+  );
+
+  const handleSelectClass = useCallback((classId: string, defaultAscId: string) => {
+    setSelectedClassId(classId);
+    setSelectedAscendancyId(defaultAscId);
+  }, []);
+
+  const handleSelectAscendancy = useCallback((ascId: string) => {
+    setSelectedAscendancyId(ascId);
+  }, []);
+
   // Persist local state whenever key values change
   useEffect(() => {
     try {
@@ -208,12 +244,14 @@ export default function App() {
         checkedIds,
         savedBuilds,
         benchmarks,
+        selectedClassId,
+        selectedAscendancyId,
       };
       localStorage.setItem(LS_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage quota errors
     }
-  }, [activeRoute, skillId, gearState, checkedIds, savedBuilds, benchmarks]);
+  }, [activeRoute, skillId, gearState, checkedIds, savedBuilds, benchmarks, selectedClassId, selectedAscendancyId]);
 
   // Hash navigation sync
   useEffect(() => {
@@ -733,7 +771,12 @@ export default function App() {
                   Plik offline .html
                 </a>
               </div>
-              <div className="text-[#90a1c4] font-mono-num flex items-center gap-2">
+              <div className="text-[#90a1c4] font-mono-num flex flex-wrap items-center gap-2">
+                <span className="text-[#cfd8eb]">
+                  {selectedClassObj.name}
+                  {selectedAscObj ? ` → ${selectedAscObj.name}` : ''}
+                </span>
+                <span aria-hidden="true">·</span>
                 <span>{ROUTE_LABELS[activeRoute]}</span>
                 <span aria-hidden="true">·</span>
                 <span>poz. {gearState.characterLevel}</span>
@@ -749,6 +792,10 @@ export default function App() {
                 onGo={navigate}
                 dpsResult={dpsResult}
                 gearState={gearState}
+                selectedClassId={selectedClassId}
+                selectedAscendancyId={selectedAscendancyId}
+                onSelectClass={handleSelectClass}
+                onSelectAscendancy={handleSelectAscendancy}
               />
             )}
 
@@ -772,7 +819,14 @@ export default function App() {
             />
           )}
 
-          {page === 'skills' && <SkillsGearSection />}
+          {page === 'skills' && (
+            <SkillsGearSection
+              onTrySkillInArena={(id) => {
+                setSkillId(id);
+                navigate('arena');
+              }}
+            />
+          )}
 
           {page === 'tree' && (
             <PassiveTreeView

@@ -18,6 +18,25 @@ import {
   getEnglishDisplayLabel,
 } from '../data/poe2Encyclopedia.ts';
 import { DEFAULT_GEAR_BY_STAGE, SIM_SKILLS, type BuildRoute } from './poe2Math.ts';
+import {
+  ATTRIBUTE_META,
+  DEFAULT_ASCENDANCY_ID,
+  DEFAULT_CLASS_ID,
+  POE2_CLASSES,
+  getTotalActiveAscendancies,
+} from '../data/poe2Classes.ts';
+import {
+  ATLAS_STRATEGIES,
+  BOSS_ENCOUNTERS,
+  CHASE_UNIQUES,
+  ITEM_EVAL_SLOTS,
+  POE2_GLOSSARY,
+  QUICK_TIPS,
+  ROTATION_SIM_STEPS,
+  ROUTE_METRICS,
+  SPIRIT_BUFFS,
+  STORMWEAVER_ASCENDANCY_STEPS,
+} from '../data/poe2AdvancedData.ts';
 
 export interface HtmlExportOptions {
   activeRoute?: BuildRoute;
@@ -356,6 +375,46 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       </div>`;
   }).join('\n');
 
+  const routeNamesMeta: Record<BuildRoute, { title: string; color: string }> = {
+    lightning: { title: 'Błyskawice / Stormweaver', color: '#e8d474' },
+    cold: { title: 'Lód / Comet', color: '#6ec4f2' },
+    fire: { title: 'Ogień / Firestorm', color: '#ee8450' },
+  };
+  const tierMetricCols: Array<{ key: 'clearSpeed' | 'bossDps' | 'survivability' | 'budget' | 'ease'; label: string }> = [
+    { key: 'clearSpeed', label: 'Czyszczenie map' },
+    { key: 'bossDps', label: 'Obrażenia bossów' },
+    { key: 'survivability', label: 'Przeżywalność' },
+    { key: 'budget', label: 'Przyjazny budżet' },
+    { key: 'ease', label: 'Łatwość gry' },
+  ];
+  const tierMatrixHtml = ROUTE_METRICS.map((m) => {
+    const meta = routeNamesMeta[m.id];
+    const bars = tierMetricCols
+      .map((c) => `<div class="tm-row"><div class="tm-lbl"><span>${escapeHtml(c.label)}</span><span class="mono">${m[c.key]}/10</span></div><div class="tm-bar"><div style="width:${m[c.key] * 10}%;background:${meta.color}"></div></div></div>`)
+      .join('');
+    return `<div class="card${m.id === activeRoute ? ' card-active' : ''}" style="background:#0c1220"><h4 style="margin:0 0 10px">${escapeHtml(meta.title)}</h4>${bars}<div class="small muted" style="margin-top:10px;padding-top:8px;border-top:1px solid #1a253d"><strong style="color:#cfd8eb">Najlepsza pod:</strong> ${escapeHtml(m.bestFor)}</div></div>`;
+  }).join('\n');
+
+  const bossCountersHtml = BOSS_ENCOUNTERS.map(
+    (b) => `<tr><td data-label="Boss"><strong>${escapeHtml(b.boss)}</strong></td><td data-label="Etap" class="mono gold">${escapeHtml(b.stage)}</td><td data-label="Typ obrażeń" class="muted">${escapeHtml(b.damageType)}</td><td data-label="Cel obronny" class="cyan">${escapeHtml(b.resFocus)}</td><td data-label="Wskazówka">${enrichHtml(b.tip)}</td></tr>`
+  ).join('\n');
+
+  const ascOrderHtml = STORMWEAVER_ASCENDANCY_STEPS.map(
+    (st) => `<div class="card" style="background:#0c1220;display:flex;flex-direction:column;justify-content:space-between;gap:8px"><div><div class="meta mono" style="color:${escapeHtml(st.color)};font-weight:700">${escapeHtml(st.order)}</div><h4 style="margin:2px 0">${escapeHtml(st.name)}</h4><div class="small" style="color:#9ddbff">${escapeHtml(st.plName)}</div><p class="small" style="margin-top:6px;color:#cfd8eb">${escapeHtml(st.effect)}</p></div><div class="small muted" style="padding-top:8px;border-top:1px solid #1a253d">${escapeHtml(st.why)}</div></div>`
+  ).join('\n');
+
+  const chaseUniquesHtml = CHASE_UNIQUES.map(
+    (u) => `<div class="card" style="border-color:#6e4c2b;display:flex;flex-direction:column;justify-content:space-between;gap:10px"><div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:#c88a4b;font-weight:700">${escapeHtml(u.slot)}</span><span class="mono muted">${escapeHtml(u.stage)}</span></div><h4 style="color:#e6b37d;margin:0">${escapeHtml(u.name)}</h4><div class="small" style="color:#9ddbff;margin-bottom:6px">${escapeHtml(u.plName)}</div><p class="small" style="margin-bottom:6px">${escapeHtml(u.effect)}</p><p class="small muted" style="margin:0">${enrichHtml(u.whyGood)}</p></div><a href="${escapeHtml(u.poe2dbUrl)}" target="_blank" rel="noopener noreferrer" style="color:#c88a4b;font-size:11.5px;border-top:1px solid #2d241b;padding-top:8px">Sprawdź na PoE2DB ↗</a></div>`
+  ).join('\n');
+
+  const atlasHtml = ATLAS_STRATEGIES.map(
+    (st) => `<div class="card" style="background:#0c1220"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px"><strong style="font-size:14px">${escapeHtml(st.name)}</strong><span class="mono" style="font-size:11px;color:${escapeHtml(st.color)}">${escapeHtml(st.fit)}</span></div><div class="meta">${escapeHtml(st.focus)}</div><p class="small" style="margin:6px 0 0;color:#cfd8eb">${enrichHtml(st.tip)}</p></div>`
+  ).join('\n');
+
+  const glossaryHtml = POE2_GLOSSARY.map(
+    (g, idx) => `<details class="gl-item"${idx === 0 ? ' open' : ''}><summary><strong>${escapeHtml(g.term)}</strong> <span class="muted small">(${escapeHtml(g.plTitle)})</span><span class="chev">▾</span></summary><p class="small" style="margin:8px 0 2px;color:#cfd8eb">${enrichHtml(g.desc)}</p></details>`
+  ).join('\n');
+
   const sourcesHtml = SOURCES_LIST.map(
     (s) => `<li><strong>${escapeHtml(s.title)}</strong> — ${escapeHtml(s.desc)} <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">Otwórz ↗</a></li>`
   ).join('\n');
@@ -403,6 +462,16 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     checklist: CHECKLIST_ITEMS,
     encyclopedia: offlineEncyclopedia,
     polishTokens: Array.from(POLISH_LABEL_TOKENS),
+    classes: POE2_CLASSES,
+    attributeMeta: ATTRIBUTE_META,
+    defaultClassId: DEFAULT_CLASS_ID,
+    defaultAscId: DEFAULT_ASCENDANCY_ID,
+    totalAscendancies: getTotalActiveAscendancies(),
+    quickTips: QUICK_TIPS,
+    rotationSteps: ROTATION_SIM_STEPS,
+    spiritBuffs: SPIRIT_BUFFS,
+    itemEvalSlots: ITEM_EVAL_SLOTS,
+    generatedAt,
     icons: ICON_SVG_INNER,
     radialNodes: nodeMapData,
     radialEdges: RADIAL_EDGES,
@@ -488,6 +557,9 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
     .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .uniques-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:640px) { .uniques-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (min-width:980px) { .uniques-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
     .bento-split { display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:16px; }
     @media (min-width:960px) { .bento-split { grid-template-columns:7fr 5fr; } .tree-split { grid-template-columns:8fr 4fr !important; } }
@@ -591,6 +663,48 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     .pt-hint { font-size:10px; color:#7c8eb3; margin-top:4px; }
     footer { border-top:1px solid var(--bd); padding:16px; font-size:12px; color:#7c8eb3; }
     .foot-in { max-width:1360px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+    .cls-panel { background:var(--s1); border:1px solid var(--bd); border-radius:16px; padding:16px; margin-bottom:16px; }
+    .cls-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .cls-filters { display:inline-flex; flex-wrap:wrap; gap:4px; padding:4px; background:#0b101b; border:1px solid var(--bd); border-radius:10px; }
+    .cls-filters button { display:inline-flex; align-items:center; gap:5px; background:transparent; color:var(--mu); border:1px solid transparent; border-radius:7px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .cls-filters button.active { background:#1f2f4d; color:var(--tx); border-color:rgba(110,196,242,.6); }
+    .cls-dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .cls-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    @media (min-width:640px) { .cls-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (min-width:900px) { .cls-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media (min-width:1180px) { .cls-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+    .cls-btn { display:flex; align-items:center; gap:9px; text-align:left; background:#0c1220; border:1px solid var(--bd); border-radius:11px; padding:9px 10px; color:var(--tx); cursor:pointer; min-width:0; transition:.15s; font:inherit; }
+    .cls-btn:hover { background:#121a2d; border-color:var(--bd2); }
+    .cls-btn.active { background:#162138; }
+    .cls-name { font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+    .cls-sub { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--mu); margin-top:3px; font-family:ui-monospace,monospace; }
+    .cls-tag { margin-left:auto; font-size:9.5px; font-family:system-ui,sans-serif; }
+    .asc-wrap { margin-top:12px; padding-top:12px; border-top:1px solid #1c2840; }
+    .asc-grid { display:grid; grid-template-columns:1fr; gap:9px; margin-top:10px; }
+    @media (min-width:780px) { .asc-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    .asc-card { background:#0c1220; border:1px solid var(--bd); border-radius:12px; padding:11px 12px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; gap:8px; transition:.15s; }
+    .asc-card:hover { background:#121a2d; border-color:var(--bd2); }
+    .asc-card.active { background:#17233b; }
+    .cls-note { margin-top:10px; padding:9px 12px; border-radius:10px; background:#0e1526; border:1px solid var(--bd2); font-size:12px; color:#cfd8eb; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .cls-planned { margin-top:10px; padding:12px 14px; border-radius:12px; background:#0c1220; border:1px dashed var(--bd2); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .tip-strip { background:var(--s1); border:1px solid var(--bd); border-radius:14px; padding:14px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:16px 0; }
+    .tm-row { margin-bottom:8px; }
+    .tm-lbl { display:flex; justify-content:space-between; font-size:11.5px; color:var(--mu); margin-bottom:3px; }
+    .tm-bar { height:6px; background:#17223a; border-radius:999px; overflow:hidden; }
+    .tm-bar > div { height:100%; border-radius:999px; }
+    .search-in { background:#0c1220; border:1px solid var(--bd2); border-radius:8px; padding:8px 12px; color:var(--tx); font-size:12.5px; min-width:220px; max-width:100%; }
+    .search-in:focus { outline:none; border-color:var(--cy); }
+    .sim-step { text-align:left; background:#0c1220; border:1px solid var(--bd); border-radius:12px; padding:10px 12px; color:var(--tx); cursor:pointer; display:flex; align-items:flex-start; gap:10px; transition:.15s; font:inherit; }
+    .sim-step:hover { border-color:var(--bd2); }
+    .sim-step.on { background:#162138; }
+    .opt-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0c1220; border:1px solid var(--bd); border-radius:9px; padding:8px 11px; font-size:12.5px; cursor:pointer; }
+    .opt-row.on { background:#162138; border-color:rgba(110,196,242,.65); }
+    .opt-row input { accent-color:var(--cy); flex-shrink:0; }
+    details.gl-item { border-bottom:1px solid #1a253d; padding:10px 0; }
+    details.gl-item:last-child { border-bottom:none; }
+    details.gl-item summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; }
+    details.gl-item summary::-webkit-details-marker { display:none; }
+    details.gl-item[open] .chev { transform:rotate(180deg); color:var(--cy); }
     @media print { .rail, header, .arena-actions, .vfx-toggle { display:none !important; } section { display:block !important; page-break-inside:avoid; margin-bottom:24px; } }
   </style>
 </head>
@@ -625,11 +739,12 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     <main>
       <!-- 1. DASHBOARD HOME -->
       <section id="tab-start" class="active">
+        <div id="class-selector-panel" class="cls-panel" aria-label="Wybór klasy i podklasy Path of Exile 2"></div>
         <div class="bento-hero">
           ${imgs.metaHero ? imgTag('metaHero', 'Czarodziejka Stormweaver w sanktuarium burz') : ''}
           <div class="hero-ov"></div>
           <div class="hero-content">
-            <div class="meta cyan" style="font-weight:700;letter-spacing:.04em">PATH OF EXILE 2 · SORCERESS → STORMWEAVER · OFFLINE · ${escapeHtml(generatedAt)}</div>
+            <div id="hero-class-meta" class="meta cyan" style="font-weight:700;letter-spacing:.04em">PATH OF EXILE 2 · SORCERESS → STORMWEAVER · OFFLINE · ${escapeHtml(generatedAt)}</div>
             <h1>Kompendium Czarodziejki<br /><span class="cyan">Meta&nbsp;Hub</span></h1>
             <p class="small" style="color:#cfd8eb">Jeden samodzielny plik HTML z osadzonymi grafikami PoE2, animowanymi podglądami zaklęć na Canvas, interaktywnym radialnym drzewkiem pasywnym, encyklopedią PoE2DB i Areną DPS 2.5D.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
@@ -650,12 +765,15 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         <div class="bento-split">
           <div class="card" style="padding:0;overflow:hidden">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)">
-              <div><strong style="font-size:14px">Podgląd drzewka radialnego (Strefa Północna INT)</strong></div>
+              <div>
+                <strong style="font-size:14px">Drzewko pasywne Stormweaver</strong>
+                <div class="muted" style="font-size:11px">Najedź na ikonę, aby sprawdzić nazwę EN/PL</div>
+              </div>
               <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:11.5px" data-tab="tree">Pełny planer ↗</button>
             </div>
-            <div style="position:relative;height:250px;background:#090d16">
+            <div style="position:relative;height:270px;background:#090d16">
               ${imgs.astrolabe ? imgTag('astrolabe', 'Astrolabium drzewka pasywnego', 'tree-bg') : ''}
-              <svg id="home-mini-tree" viewBox="0 0 1000 560" style="position:relative;z-index:2;width:100%;height:100%"></svg>
+              <svg id="home-mini-tree" viewBox="60 52 880 500" style="position:relative;z-index:2;width:100%;height:100%"></svg>
             </div>
           </div>
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
@@ -708,7 +826,22 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
         </div>
 
         <h2>Katalog buildów i Tier lista</h2>
-        <div class="grid">${routeCardsHtml}</div>
+        <div class="grid" style="margin-bottom:16px">${routeCardsHtml}</div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="meta cyan">Porównanie parametrów</div>
+          <h3 style="margin:0 0 12px">Macierz ścieżek Czarodziejki (1–10)</h3>
+          <div class="grid-3">${tierMatrixHtml}</div>
+        </div>
+        <div class="tip-strip" id="quick-tip-box">
+          <div style="min-width:0;flex:1">
+            <div class="meta"><strong class="gold">Wskazówka taktyczna</strong> · <span class="cyan" id="qt-cat"></span> <span class="mono" id="qt-idx"></span></div>
+            <div class="small" id="qt-text" style="color:#cfd8eb"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0">
+            <button type="button" class="btn-ghost" id="qt-go">Przejdź →</button>
+            <button type="button" class="btn-cyan" id="qt-next">Kolejna</button>
+          </div>
+        </div>
       </section>
 
       <!-- 2. LEVELING 5-90 -->
@@ -731,17 +864,49 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
             <p class="small muted" style="margin:2px 0 0">Kliknij dowolny krok, aby otworzyć podsumowanie umiejętności i parametry PoE2DB.</p>
           </div>
         </div>
-        <div class="grid">${bossHtml}</div>
+        <div class="grid" style="margin-bottom:16px">${bossHtml}</div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+            <div>
+              <div class="meta cyan">Interaktywny symulator</div>
+              <h3 style="margin:0">Trener rotacji bossowej (combo)</h3>
+              <div class="small muted">Klikaj kroki sekwencji, aby sprawdzić łączny mnożnik okna burstu:</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="background:#0c1220;border:1px solid var(--bd2);border-radius:10px;padding:7px 14px;text-align:right">
+                <div class="meta" style="margin:0">Mnożnik sekwencji</div>
+                <div class="mono gold" id="rot-mult" style="font-size:20px;font-weight:700">×1.00</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" id="rot-all">Pełne combo</button>
+                <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px" id="rot-clear">Wyczyść</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-3" id="rot-grid"></div>
+        </div>
+
+        <h3 style="margin-top:16px">Kontry na kluczowych bossów kampanii</h3>
+        <div class="table-wrap">
+          <table class="resp-table">
+            <thead><tr><th>Boss</th><th>Etap</th><th>Typ obrażeń</th><th>Cel obronny</th><th>Wskazówka taktyczna</th></tr></thead>
+            <tbody>${bossCountersHtml}</tbody>
+          </table>
+        </div>
       </section>
 
       <!-- 3. SKILLS + LIVE VFX -->
       <section id="tab-skills">
         <h2>Umiejętności Czarodziejki (10 klejnotów z animacjami)</h2>
-        <div class="filter-bar" id="skill-filters">
-          <button type="button" data-filter="all" class="active">Wszystkie</button>
-          <button type="button" data-filter="lightning">Błyskawice</button>
-          <button type="button" data-filter="cold">Lód</button>
-          <button type="button" data-filter="fire">Ogień</button>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <input type="search" id="skill-search" class="search-in" placeholder="Szukaj skilla, wsparcia lub roli..." aria-label="Szukaj umiejętności" />
+          <div class="filter-bar" id="skill-filters" style="margin:0">
+            <button type="button" data-filter="all" class="active">Wszystkie</button>
+            <button type="button" data-filter="lightning">Błyskawice</button>
+            <button type="button" data-filter="cold">Lód</button>
+            <button type="button" data-filter="fire">Ogień</button>
+          </div>
         </div>
         <div class="grid-2" id="skills-grid">${skillsHtml}</div>
       </section>
@@ -800,11 +965,21 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
           </div>
         </div>
 
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+          <input type="search" id="tree-search" class="search-in" placeholder="Szukaj węzła pasywnego (np. Chaos, Crit, Mana)..." aria-label="Szukaj węzła pasywnego" />
+          <span class="meta mono" id="tree-search-meta" style="margin:0"></span>
+        </div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Węzeł</th><th>Etap</th><th>Próg pkt</th><th>Działanie</th></tr></thead>
             <tbody>${passiveRowsHtml}</tbody>
           </table>
+        </div>
+
+        <div class="card">
+          <div class="meta gold">Ascendancy · 8 punktów</div>
+          <h3 style="margin:0 0 12px">Kolejność prób Stormweaver (1.–4. Próba)</h3>
+          <div class="grid">${ascOrderHtml}</div>
         </div>
       </section>
 
@@ -835,7 +1010,35 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
             <p class="small muted" style="margin:2px 0 0">Kliknij dowolną kulę lub runę, aby zobaczyć zastosowanie i wskazówki.</p>
           </div>
         </div>
-        <div class="grid">${currenciesHtml}</div>
+        <div class="grid" style="margin-bottom:18px">${currenciesHtml}</div>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px">
+              <div><div class="meta cyan">Planer stałych aur</div><h3 style="margin:0">Kalkulator budżetu Spirit</h3></div>
+              <div style="text-align:right"><div class="meta" style="margin:0">Pozostało</div><div class="mono" id="sp-rem" style="font-size:20px;font-weight:700;color:#7ec296">30 / 100</div></div>
+            </div>
+            <label class="ctrl">Łączny Spirit: <strong id="sp-tot-v" class="gold mono">100</strong>
+              <input id="sp-slider" type="range" min="60" max="240" step="5" value="100" />
+            </label>
+            <div class="bar"><div class="bar-fill" id="sp-bar" style="width:70%"></div></div>
+            <div id="sp-warn" class="small" style="color:#e17c7c;display:none;margin-bottom:8px"></div>
+            <div id="sp-list" style="display:flex;flex-direction:column;gap:7px"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px">
+              <div><div class="meta cyan">Asystent lootu</div><h3 style="margin:0">Szybka ocena przedmiotu</h3></div>
+              <div style="text-align:right"><div class="meta" style="margin:0">Wynik dropu</div><div class="mono gold" id="ie-score" style="font-size:22px;font-weight:700">0/100</div></div>
+            </div>
+            <div class="filter-bar" id="ie-tabs" style="margin-bottom:10px"></div>
+            <div id="ie-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+            <div id="ie-verdict" class="small" style="padding:9px 12px;border-radius:9px;background:#0c1220;border:1px solid var(--bd2);font-weight:600"></div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:6px">Najlepsze unikaty dla Stormweaver</h3>
+        <div class="uniques-grid">${chaseUniquesHtml}</div>
       </section>
 
       <!-- 6. ARENA 2.5D & DPS CALCULATOR -->
@@ -930,6 +1133,16 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
           <div class="card"><h3 style="margin-top:0">Zapisane buildy (migawka)</h3><ul class="clean">${savedBuildsHtml}</ul></div>
           <div class="card"><h3 style="margin-top:0">Wyniki testów DPS (migawka)</h3><ul class="clean">${benchHtml}</ul></div>
         </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="meta cyan">Endgame Atlasu</div>
+          <h3 style="margin:0 0 12px">Najlepsze aktywności do farmingu</h3>
+          <div class="grid-2">${atlasHtml}</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="meta cyan">Kompendium mechanik</div>
+          <h3 style="margin:0 0 6px">Słownik kluczowych pojęć PoE2</h3>
+          <div>${glossaryHtml}</div>
+        </div>
         <div class="card">
           <h3 style="margin-top:0">Źródła i wiarygodność</h3>
           <ul class="clean">${sourcesHtml}</ul>
@@ -1018,17 +1231,26 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     });
   });
 
-  // --- Skill Element Filter ---
+  // --- Skill Element Filter + Live Search ---
   var sfBtns = document.querySelectorAll('#skill-filters button');
+  var skSearch = document.getElementById('skill-search');
+  var curSkillFilter = 'all';
+  function applySkillFilters() {
+    var q = skSearch ? skSearch.value.trim().toLowerCase() : '';
+    document.querySelectorAll('#skills-grid details').forEach(function (d) {
+      var elemOk = curSkillFilter === 'all' || d.getAttribute('data-elem') === curSkillFilter;
+      var txtOk = !q || (d.textContent || '').toLowerCase().indexOf(q) !== -1;
+      d.style.display = (elemOk && txtOk) ? '' : 'none';
+    });
+  }
   sfBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var f = btn.getAttribute('data-filter');
+      curSkillFilter = btn.getAttribute('data-filter') || 'all';
       sfBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
-      document.querySelectorAll('#skills-grid details').forEach(function (d) {
-        d.style.display = (f === 'all' || d.getAttribute('data-elem') === f) ? '' : 'none';
-      });
+      applySkillFilters();
     });
   });
+  if (skSearch) skSearch.addEventListener('input', applySkillFilters);
 
   // --- Lightweight Reusable Spell Canvas Renderer ---
   function drawSpellEffect(ctx, w, h, skillId, time, particles, dt) {
@@ -1204,32 +1426,42 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
       if (hi) el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#fff', 'stroke-width': 1.4, 'stroke-opacity': 0.7, class: 'poe-edge-flow' }, g);
     });
 
+    var miniLandmarks = { start: true, 'chaos-inoculation': true, 'branching-bolts': true, 'asc-storm': true };
     (data.radialNodes || []).forEach(function (n) {
-      var r = n.kind === 'keystone' || n.kind === 'ascendancy' ? 24 : n.kind === 'start' ? 22 : n.kind === 'notable' ? 19 : 11;
+      var r = !interactive
+        ? (n.kind === 'keystone' || n.kind === 'ascendancy' ? 28 : n.kind === 'start' ? 26 : n.kind === 'notable' ? 22 : 9)
+        : (n.kind === 'keystone' || n.kind === 'ascendancy' ? 24 : n.kind === 'start' ? 22 : n.kind === 'notable' ? 19 : 11);
       var dimmed = filterBranch !== 'all' && n.branch !== 'hub' && n.branch !== filterBranch;
       var sel = interactive && n.id === selectedId;
       var col = n.id === 'chaos-inoculation' ? '#c78ef5' : n.kind === 'ascendancy' ? '#6ec4f2' : n.element === 'fire' ? '#ee8450' : n.element === 'cold' ? '#6ec4f2' : '#e8d474';
-      var g = el('g', { opacity: dimmed ? 0.28 : 1, style: interactive ? 'cursor:pointer' : '' }, svg);
+      var g = el('g', { opacity: dimmed ? 0.28 : 1, style: 'cursor:pointer' }, svg);
       if (sel) el('circle', { cx: n.x, cy: n.y, r: r + 8, fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-opacity': 0.85 }, g);
       el('circle', { cx: n.x, cy: n.y, r: r, fill: '#0d121f', stroke: sel ? '#fff' : col, 'stroke-width': sel ? 3 : 2.2 }, g);
       if (n.kind === 'minor') {
-        el('circle', { cx: n.x, cy: n.y, r: 4, fill: col }, g);
+        el('circle', { cx: n.x, cy: n.y, r: !interactive ? 3.5 : 4, fill: col }, g);
       } else {
         var inn = (data.icons && data.icons[n.icon]) || '';
-        var sub = el('svg', { x: n.x - 11, y: n.y - 11, width: 22, height: 22, viewBox: '0 0 24 24' }, g);
+        var iSz = !interactive ? 24 : 22;
+        var sub = el('svg', { x: n.x - iSz / 2, y: n.y - iSz / 2, width: iSz, height: iSz, viewBox: '0 0 24 24' }, g);
         sub.innerHTML = inn;
       }
-      var lx = n.labelPos === 'left' ? n.x - r - 14 : n.labelPos === 'right' ? n.x + r + 14 : n.x;
-      var ly = n.labelPos === 'top' ? (n.pts > 0 && n.kind !== 'minor' ? n.y - r - 22 : n.y - r - 11) : n.labelPos === 'bottom' ? n.y + r + 18 : n.y + 4;
-      var anc = n.labelPos === 'left' ? 'end' : n.labelPos === 'right' ? 'start' : 'middle';
-      var t = el('text', { x: lx, y: ly, 'text-anchor': anc, fill: sel ? '#fff' : '#eef2f9', 'font-size': n.kind === 'minor' ? 11 : 13, 'font-weight': sel || n.kind === 'keystone' || n.kind === 'ascendancy' ? 700 : 600 }, g);
-      t.textContent = n.name;
-      if (n.pts > 0 && n.kind !== 'minor' && interactive) {
-        var tp = el('text', { x: lx, y: ly + 14, 'text-anchor': anc, fill: '#6ec4f2', 'font-size': 10.5 }, g);
-        tp.textContent = n.pts + ' pkt';
+      var showLabel = interactive || miniLandmarks[n.id];
+      if (showLabel) {
+        var labelTxt = (!interactive && n.id === 'start') ? 'Start: Sorceress' : n.name;
+        var lx = n.labelPos === 'left' ? n.x - r - 14 : n.labelPos === 'right' ? n.x + r + 14 : n.x;
+        var ly = n.labelPos === 'top' ? (interactive && n.pts > 0 && n.kind !== 'minor' ? n.y - r - 22 : n.y - r - 11) : n.labelPos === 'bottom' ? n.y + r + (!interactive ? 21 : 18) : n.y + 4;
+        var anc = n.labelPos === 'left' ? 'end' : n.labelPos === 'right' ? 'start' : 'middle';
+        var t = el('text', { x: lx, y: ly, 'text-anchor': anc, fill: sel ? '#fff' : '#eef2f9', stroke: '#090d16', 'stroke-width': !interactive ? 5 : 2.5, 'stroke-linejoin': 'round', style: 'paint-order:stroke', 'font-size': !interactive ? 15 : (n.kind === 'minor' ? 11 : 13), 'font-weight': sel || n.kind === 'keystone' || n.kind === 'ascendancy' || n.kind === 'start' ? 700 : 600 }, g);
+        t.textContent = labelTxt;
+        if (n.pts > 0 && n.kind !== 'minor' && interactive) {
+          var tp = el('text', { x: lx, y: ly + 14, 'text-anchor': anc, fill: '#6ec4f2', 'font-size': 10.5 }, g);
+          tp.textContent = n.pts + ' pkt';
+        }
       }
       if (interactive) {
         g.addEventListener('click', function () { selectTreeNode(n.id); });
+      } else {
+        g.addEventListener('click', function () { if (findEntry(n.name)) openModal(n.name); });
       }
       g.addEventListener('pointerenter', function (ev) { if (findEntry(n.name)) showTip(n.name, ev.clientX, ev.clientY, n.name); });
       g.addEventListener('pointermove', function (ev) { moveTip(ev.clientX, ev.clientY); });
@@ -1775,6 +2007,370 @@ export function buildStandaloneCompendiumHtml(opts: HtmlExportOptions = {}): str
     savedChk = []; try { localStorage.setItem(LS_CHK, '[]'); } catch (e) {} renderChecklist();
   });
   renderChecklist();
+
+  // --- Class & Ascendancy Selector (All 12 Classes & 26 Active Subclasses) ---
+  var LS_CLS = 'poe2_offline_class_v1';
+  var allClasses = Array.isArray(data.classes) ? data.classes : [];
+  var attrMeta = data.attributeMeta || { STR: { color: '#ee8450' }, DEX: { color: '#7ec296' }, INT: { color: '#6ec4f2' } };
+  var clsFilter = 'all';
+  var selClassId = data.defaultClassId || 'sorceress';
+  var selAscId = data.defaultAscId || 'stormweaver';
+  try {
+    var sc = JSON.parse(localStorage.getItem(LS_CLS) || 'null');
+    if (sc && sc.classId && allClasses.some(function (c) { return c.id === sc.classId; })) {
+      selClassId = sc.classId;
+      selAscId = sc.ascId || '';
+    }
+  } catch (e) {}
+
+  function saveCls() {
+    try { localStorage.setItem(LS_CLS, JSON.stringify({ classId: selClassId, ascId: selAscId })); } catch (e) {}
+  }
+
+  function showCustomTip(cat, en, pl, sub, svgInner, x, y) {
+    if (!tipEl || bg.classList.contains('open')) return;
+    tipEl.innerHTML = '';
+    var row = document.createElement('div'); row.className = 'pt-row';
+    var ic = document.createElement('div'); ic.className = 'pt-ico';
+    ic.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true">' + (svgInner || '') + '</svg>';
+    var body = document.createElement('div'); body.style.minWidth = '0'; body.style.flex = '1';
+    var cDiv = document.createElement('div'); cDiv.className = 'pt-cat'; cDiv.textContent = cat;
+    var lEn = document.createElement('div'); lEn.className = 'pt-line';
+    var bEn = document.createElement('span'); bEn.className = 'em-badge em-badge-en'; bEn.textContent = 'EN';
+    var tEn = document.createElement('strong'); tEn.textContent = en;
+    lEn.appendChild(bEn); lEn.appendChild(tEn);
+    var lPl = document.createElement('div'); lPl.className = 'pt-line'; lPl.style.color = '#9ddbff';
+    var bPl = document.createElement('span'); bPl.className = 'em-badge em-badge-pl'; bPl.textContent = 'PL';
+    lPl.appendChild(bPl); lPl.appendChild(document.createTextNode(pl));
+    var sDiv = document.createElement('div'); sDiv.className = 'pt-hint'; sDiv.textContent = sub;
+    body.appendChild(cDiv); body.appendChild(lEn); body.appendChild(lPl); body.appendChild(sDiv);
+    row.appendChild(ic); row.appendChild(body); tipEl.appendChild(row);
+    tipEl.classList.add('show'); tipEl.setAttribute('aria-hidden', 'false');
+    positionTip(x, y);
+  }
+
+  function renderClassSelector() {
+    var root = document.getElementById('class-selector-panel');
+    if (!root || !allClasses.length) return;
+    var activeCls = allClasses.find(function (c) { return c.id === selClassId; }) || allClasses[0];
+    var activeAsc = (activeCls.ascendancies || []).find(function (a) { return a.id === selAscId; }) || activeCls.ascendancies[0] || null;
+    if (activeAsc) selAscId = activeAsc.id;
+    var isDefault = activeCls.id === (data.defaultClassId || 'sorceress') && activeAsc && activeAsc.id === (data.defaultAscId || 'stormweaver');
+
+    var heroMeta = document.getElementById('hero-class-meta');
+    if (heroMeta) {
+      heroMeta.textContent = isDefault
+        ? 'PATH OF EXILE 2 · SORCERESS → STORMWEAVER · OFFLINE · ' + (data.generatedAt || '')
+        : 'PATH OF EXILE 2 · ' + activeCls.name.toUpperCase() + (activeAsc ? ' → ' + activeAsc.name.toUpperCase() : ' (WKRÓTCE)') + ' · PEŁNY PORADNIK: SORCERESS → STORMWEAVER';
+    }
+
+    root.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'cls-head';
+    var hLeft = document.createElement('div');
+    var hTitle = document.createElement('div');
+    hTitle.innerHTML = '<strong style="font-family:Georgia,serif;font-size:17px">Klasy i podklasy (Ascendancy)</strong> <span class="muted mono" style="font-size:11px;margin-left:6px">' + allClasses.length + ' klas · ' + (data.totalAscendancies || 26) + ' aktywnych podklas</span>';
+    var hSub = document.createElement('div'); hSub.className = 'muted'; hSub.style.fontSize = '12px';
+    hSub.textContent = 'Najedź na dowolną ikonę po nazwę EN i tłumaczenie PL. Wybierz klasę oraz podklasę:';
+    hLeft.appendChild(hTitle); hLeft.appendChild(hSub);
+
+    var fBar = document.createElement('div'); fBar.className = 'cls-filters';
+    [
+      { id: 'all', label: 'Wszystkie (' + allClasses.length + ')' },
+      { id: 'STR', label: 'STR', color: attrMeta.STR.color },
+      { id: 'DEX', label: 'DEX', color: attrMeta.DEX.color },
+      { id: 'INT', label: 'INT', color: attrMeta.INT.color },
+      { id: 'hybrid', label: 'Hybrydy' },
+    ].forEach(function (f) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (clsFilter === f.id) b.className = 'active';
+      if (f.color) { var d = document.createElement('span'); d.className = 'cls-dot'; d.style.background = f.color; b.appendChild(d); }
+      b.appendChild(document.createTextNode(f.label));
+      b.addEventListener('click', function () { clsFilter = f.id; renderClassSelector(); });
+      fBar.appendChild(b);
+    });
+    head.appendChild(hLeft); head.appendChild(fBar); root.appendChild(head);
+
+    var grid = document.createElement('div'); grid.className = 'cls-grid';
+    allClasses.filter(function (c) {
+      if (clsFilter === 'all') return true;
+      if (clsFilter === 'hybrid') return c.attributes.length > 1;
+      return c.attributes.length === 1 && c.attributes[0] === clsFilter;
+    }).forEach(function (c) {
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'cls-btn' + (c.id === activeCls.id ? ' active' : '');
+      if (c.id === activeCls.id) btn.style.borderColor = c.accentHex;
+      btn.setAttribute('aria-pressed', c.id === activeCls.id ? 'true' : 'false');
+      btn.setAttribute('aria-label', c.name + ' (' + c.plName + ')');
+      var ico = document.createElement('span'); ico.style.display = 'flex';
+      ico.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true">' + c.iconSvgInner + '</svg>';
+      var txt = document.createElement('span'); txt.style.minWidth = '0'; txt.style.flex = '1';
+      var nm = document.createElement('span'); nm.className = 'cls-name'; nm.style.display = 'block'; nm.textContent = c.name;
+      var sub = document.createElement('span'); sub.className = 'cls-sub';
+      c.attributes.forEach(function (a) { var dot = document.createElement('span'); dot.className = 'cls-dot'; dot.style.width = '6px'; dot.style.height = '6px'; dot.style.background = (attrMeta[a] && attrMeta[a].color) || '#6ec4f2'; sub.appendChild(dot); });
+      sub.appendChild(document.createTextNode(c.attributes.join('/')));
+      var tag = document.createElement('span'); tag.className = 'cls-tag';
+      if (c.status === 'planned') { tag.style.color = '#e8d474'; tag.textContent = 'Wkrótce'; }
+      else if (c.fullGuideAvailable) { tag.style.color = '#6ec4f2'; tag.textContent = 'Poradnik'; }
+      else { tag.textContent = String((c.ascendancies || []).length); }
+      sub.appendChild(tag);
+      txt.appendChild(nm); txt.appendChild(sub);
+      btn.appendChild(ico); btn.appendChild(txt);
+      btn.addEventListener('click', function () {
+        selClassId = c.id;
+        selAscId = (c.ascendancies && c.ascendancies[0] && c.ascendancies[0].id) || '';
+        saveCls(); renderClassSelector();
+      });
+      btn.addEventListener('mouseenter', function (ev) { showCustomTip(c.status === 'planned' ? 'Klasa (planowana w PoE2)' : 'Klasa bazowa · Path of Exile 2', c.name, c.plName, c.attributes.join(' / ') + ' · ' + c.weaponFocus, c.iconSvgInner, ev.clientX, ev.clientY); });
+      btn.addEventListener('mousemove', function (ev) { positionTip(ev.clientX, ev.clientY); });
+      btn.addEventListener('mouseleave', hideTip);
+      grid.appendChild(btn);
+    });
+    root.appendChild(grid);
+
+    var aw = document.createElement('div'); aw.className = 'asc-wrap';
+    var ah = document.createElement('div'); ah.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px';
+    var aInfo = document.createElement('div'); aInfo.style.cssText = 'display:flex;align-items:center;gap:9px;min-width:0';
+    var aIco = document.createElement('span'); aIco.style.display = 'flex';
+    aIco.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">' + activeCls.iconSvgInner + '</svg>';
+    var aText = document.createElement('div');
+    var aTop = document.createElement('div'); aTop.style.fontSize = '13.5px';
+    aTop.innerHTML = '<strong></strong> <span style="color:#9ddbff;font-size:12px"></span> <span class="muted mono" style="font-size:11px"></span>';
+    aTop.children[0].textContent = activeCls.name;
+    aTop.children[1].textContent = activeCls.plName;
+    aTop.children[2].textContent = ' · ' + activeCls.weaponFocus;
+    var aSum = document.createElement('div'); aSum.className = 'muted'; aSum.style.fontSize = '12px'; aSum.textContent = activeCls.summary;
+    aText.appendChild(aTop); aText.appendChild(aSum); aInfo.appendChild(aIco); aInfo.appendChild(aText);
+    var aLink = document.createElement('a'); aLink.href = activeCls.poe2dbUrl; aLink.target = '_blank'; aLink.rel = 'noopener noreferrer';
+    aLink.style.cssText = 'font-size:11.5px;white-space:nowrap'; aLink.textContent = activeCls.name + ' na PoE2DB ↗';
+    ah.appendChild(aInfo); ah.appendChild(aLink); aw.appendChild(ah);
+
+    if (activeCls.ascendancies && activeCls.ascendancies.length) {
+      var ag = document.createElement('div'); ag.className = 'asc-grid';
+      activeCls.ascendancies.forEach(function (a) {
+        var isA = activeAsc && activeAsc.id === a.id;
+        var card = document.createElement('div'); card.className = 'asc-card' + (isA ? ' active' : '');
+        card.setAttribute('role', 'button'); card.tabIndex = 0;
+        card.setAttribute('aria-pressed', isA ? 'true' : 'false');
+        if (isA) card.style.borderColor = a.accentHex;
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:flex-start;gap:10px';
+        var ai = document.createElement('span'); ai.style.cssText = 'display:flex;flex-shrink:0;margin-top:2px';
+        ai.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">' + a.iconSvgInner + '</svg>';
+        var ab = document.createElement('div'); ab.style.cssText = 'min-width:0;flex:1';
+        var at = document.createElement('div'); at.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px';
+        var an = document.createElement('strong'); an.style.fontSize = '12.5px'; an.textContent = a.name; at.appendChild(an);
+        if (a.fullGuideAvailable) { var fg = document.createElement('span'); fg.style.cssText = 'font-size:10px;color:#6ec4f2;white-space:nowrap'; fg.textContent = '★ Pełny poradnik'; at.appendChild(fg); }
+        else if (isA) { var sel = document.createElement('span'); sel.style.cssText = 'font-size:10px;white-space:nowrap;color:' + a.accentHex; sel.textContent = 'Wybrano'; at.appendChild(sel); }
+        var apl = document.createElement('div'); apl.style.cssText = 'font-size:11px;color:#9ddbff'; apl.textContent = a.plName;
+        var as = document.createElement('div'); as.className = 'muted'; as.style.cssText = 'font-size:11px;margin-top:4px;line-height:1.4'; as.textContent = a.summary;
+        ab.appendChild(at); ab.appendChild(apl); ab.appendChild(as); row.appendChild(ai); row.appendChild(ab);
+        var af = document.createElement('div'); af.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #1b2740;font-size:10px';
+        var ap = document.createElement('span'); ap.className = 'mono muted'; ap.textContent = a.playstyle;
+        var al = document.createElement('a'); al.href = a.poe2dbUrl; al.target = '_blank'; al.rel = 'noopener noreferrer'; al.textContent = 'PoE2DB ↗';
+        al.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        af.appendChild(ap); af.appendChild(al);
+        card.appendChild(row); card.appendChild(af);
+        function pickAsc() { selAscId = a.id; saveCls(); renderClassSelector(); }
+        card.addEventListener('click', pickAsc);
+        card.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickAsc(); } });
+        card.addEventListener('mouseenter', function (ev) { showCustomTip('Ascendancy · ' + activeCls.name, a.name, a.plName, a.playstyle, a.iconSvgInner, ev.clientX, ev.clientY); });
+        card.addEventListener('mousemove', function (ev) { positionTip(ev.clientX, ev.clientY); });
+        card.addEventListener('mouseleave', hideTip);
+        ag.appendChild(card);
+      });
+      aw.appendChild(ag);
+    } else {
+      var plBox = document.createElement('div'); plBox.className = 'cls-planned';
+      var plTxt = document.createElement('div');
+      plTxt.innerHTML = '<strong style="color:#e8d474;font-size:12.5px"></strong><div class="muted" style="font-size:12px;margin-top:2px">Ta klasa i jej podklasy Ascendancy nie zostały jeszcze udostępnione w grze.</div>';
+      plTxt.children[0].textContent = activeCls.name + ' (' + activeCls.plName + ') — wkrótce w Path of Exile 2';
+      var backBtn = document.createElement('button'); backBtn.type = 'button'; backBtn.className = 'btn-ghost';
+      backBtn.textContent = 'Wróć do Sorceress → Stormweaver';
+      backBtn.addEventListener('click', function () { selClassId = data.defaultClassId || 'sorceress'; selAscId = data.defaultAscId || 'stormweaver'; saveCls(); renderClassSelector(); });
+      plBox.appendChild(plTxt); plBox.appendChild(backBtn); aw.appendChild(plBox);
+    }
+
+    if (!isDefault && activeCls.ascendancies && activeCls.ascendancies.length) {
+      var note = document.createElement('div'); note.className = 'cls-note';
+      var nt = document.createElement('span');
+      nt.innerHTML = 'Wybrano podgląd: <strong></strong> — szczegółowe drzewko pasywne, leveling 5–90 i Arena poniżej dotyczą buildu <strong style="color:#9ddbff">Sorceress → Stormweaver</strong>.';
+      nt.children[0].textContent = activeCls.name + (activeAsc ? ' → ' + activeAsc.name : '');
+      var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'poe-ent'; nb.style.color = '#6ec4f2'; nb.textContent = 'Przełącz na Stormweaver →';
+      nb.addEventListener('click', function () { selClassId = data.defaultClassId || 'sorceress'; selAscId = data.defaultAscId || 'stormweaver'; saveCls(); renderClassSelector(); });
+      note.appendChild(nt); note.appendChild(nb); aw.appendChild(note);
+    }
+    root.appendChild(aw);
+  }
+  renderClassSelector();
+
+  // --- Quick Tip Rotator (Home) ---
+  var qTips = Array.isArray(data.quickTips) ? data.quickTips : [];
+  var qtIdx = 0;
+  function renderQuickTip() {
+    if (!qTips.length) return;
+    var t = qTips[qtIdx % qTips.length];
+    var catEl = document.getElementById('qt-cat');
+    var idxEl = document.getElementById('qt-idx');
+    var txEl = document.getElementById('qt-text');
+    var goBtn = document.getElementById('qt-go');
+    if (catEl) catEl.textContent = t.category || '';
+    if (idxEl) idxEl.textContent = '(' + ((qtIdx % qTips.length) + 1) + '/' + qTips.length + ')';
+    if (txEl) enrichElement(txEl, t.text || '');
+    if (goBtn) {
+      var mapSec = { skills: 'skills', leveling: 'leveling', tree: 'tree', progress: 'progress', tier: 'start' };
+      goBtn.onclick = function () { switchTab(mapSec[t.targetSection] || 'start'); };
+    }
+  }
+  var qtNext = document.getElementById('qt-next');
+  if (qtNext) qtNext.addEventListener('click', function () { qtIdx = (qtIdx + 1) % Math.max(1, qTips.length); renderQuickTip(); });
+  renderQuickTip();
+
+  // --- Rotation Combo Trainer (Leveling) ---
+  var rotSteps = Array.isArray(data.rotationSteps) ? data.rotationSteps : [];
+  var rotOn = ['orb', 'frost', 'wall', 'main'];
+  function renderRotationTrainer() {
+    var grid = document.getElementById('rot-grid');
+    if (!grid || !rotSteps.length) return;
+    grid.innerHTML = '';
+    var mult = 1;
+    rotSteps.forEach(function (st, idx) {
+      var on = rotOn.indexOf(st.id) !== -1;
+      if (on) mult *= (1 + st.multPct / 100);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sim-step' + (on ? ' on' : '');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) b.style.borderColor = st.color;
+      var ic = document.createElement('span');
+      ic.className = 'ico-box'; ic.style.padding = '5px';
+      var inn = (data.icons && data.icons[st.icon]) || '';
+      ic.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" class="poe-ico" aria-hidden="true">' + inn + '</svg>';
+      var body = document.createElement('span'); body.style.minWidth = '0'; body.style.flex = '1';
+      body.innerHTML = '<span style="display:flex;justify-content:space-between;font-size:10.5px"><span class="mono muted">Krok ' + (idx + 1) + '</span><span class="mono" style="font-weight:700;color:' + (on ? st.color : '#7c8eb3') + '">+' + st.multPct + '%</span></span><strong style="display:block;font-size:12.5px"></strong><span style="display:block;font-size:11px;color:#9ddbff"></span><span class="muted" style="display:block;font-size:10.5px;margin-top:2px"></span>';
+      body.children[1].textContent = st.name;
+      body.children[2].textContent = st.plName;
+      body.children[3].textContent = st.role;
+      b.appendChild(ic); b.appendChild(body);
+      b.addEventListener('click', function () {
+        if (on) rotOn = rotOn.filter(function (x) { return x !== st.id; });
+        else rotOn.push(st.id);
+        renderRotationTrainer();
+      });
+      grid.appendChild(b);
+    });
+    var mEl = document.getElementById('rot-mult');
+    if (mEl) mEl.textContent = '×' + mult.toFixed(2);
+  }
+  var rAll = document.getElementById('rot-all');
+  var rClr = document.getElementById('rot-clear');
+  if (rAll) rAll.addEventListener('click', function () { rotOn = rotSteps.map(function (s) { return s.id; }); renderRotationTrainer(); });
+  if (rClr) rClr.addEventListener('click', function () { rotOn = []; renderRotationTrainer(); });
+  renderRotationTrainer();
+
+  // --- Passive Tree Reference Table Search ---
+  var treeSearch = document.getElementById('tree-search');
+  var treeSearchMeta = document.getElementById('tree-search-meta');
+  if (treeSearch) {
+    treeSearch.addEventListener('input', function () {
+      var q = treeSearch.value.trim().toLowerCase();
+      var rows = document.querySelectorAll('tr[data-node-row]');
+      var shown = 0;
+      rows.forEach(function (tr) {
+        var hit = !q || (tr.textContent || '').toLowerCase().indexOf(q) !== -1;
+        tr.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      if (treeSearchMeta) treeSearchMeta.textContent = q ? ('Wyników: ' + shown + '/' + rows.length) : '';
+    });
+  }
+
+  // --- Spirit Budget Calculator (Gear) ---
+  var spBuffs = Array.isArray(data.spiritBuffs) ? data.spiritBuffs : [];
+  var spOn = spBuffs.filter(function (b) { return b.defaultOn; }).map(function (b) { return b.id; });
+  var spSlider = document.getElementById('sp-slider');
+  function renderSpirit() {
+    var list = document.getElementById('sp-list');
+    if (!list || !spSlider) return;
+    var tot = Number(spSlider.value || 100);
+    var used = 0;
+    list.innerHTML = '';
+    spBuffs.forEach(function (b) {
+      var on = spOn.indexOf(b.id) !== -1;
+      if (on) used += b.cost;
+      var lab = document.createElement('label');
+      lab.className = 'opt-row' + (on ? ' on' : '');
+      var left = document.createElement('span'); left.style.cssText = 'display:flex;align-items:flex-start;gap:8px;min-width:0';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = on; cb.style.marginTop = '3px';
+      cb.addEventListener('change', function () {
+        if (cb.checked && spOn.indexOf(b.id) === -1) spOn.push(b.id);
+        if (!cb.checked) spOn = spOn.filter(function (x) { return x !== b.id; });
+        renderSpirit();
+      });
+      var txt = document.createElement('span');
+      txt.innerHTML = '<strong style="font-size:12px"></strong> <span style="font-size:11px;color:#9ddbff"></span><span class="muted" style="display:block;font-size:10.5px"></span>';
+      txt.children[0].textContent = b.name;
+      txt.children[1].textContent = '(' + b.plName + ')';
+      txt.children[2].textContent = b.role;
+      left.appendChild(cb); left.appendChild(txt);
+      var cost = document.createElement('span'); cost.className = 'mono gold'; cost.style.fontSize = '12px'; cost.textContent = String(b.cost);
+      lab.appendChild(left); lab.appendChild(cost); list.appendChild(lab);
+    });
+    var rem = tot - used;
+    document.getElementById('sp-tot-v').textContent = String(tot);
+    var remEl = document.getElementById('sp-rem');
+    remEl.textContent = rem + ' / ' + tot;
+    remEl.style.color = rem < 0 ? '#e17c7c' : '#7ec296';
+    var bar = document.getElementById('sp-bar');
+    bar.style.width = Math.min(100, Math.round((used / Math.max(1, tot)) * 100)) + '%';
+    bar.style.background = rem < 0 ? '#e17c7c' : '#6ec4f2';
+    var warn = document.getElementById('sp-warn');
+    if (rem < 0) { warn.style.display = 'block'; warn.textContent = 'Przekroczono limit Spirit o ' + Math.abs(rem) + ' pkt — wyłącz buff lub dobierz +Spirit.'; }
+    else { warn.style.display = 'none'; }
+  }
+  if (spSlider) spSlider.addEventListener('input', renderSpirit);
+  renderSpirit();
+
+  // --- Item Score Evaluator (Gear) ---
+  var ieSlots = Array.isArray(data.itemEvalSlots) ? data.itemEvalSlots : [];
+  var ieSlotId = 'staff';
+  var ieOn = ['all-lvl', 'spell-dmg', 'cast-speed'];
+  function renderItemEval() {
+    var tabs = document.getElementById('ie-tabs');
+    var list = document.getElementById('ie-list');
+    if (!tabs || !list || !ieSlots.length) return;
+    tabs.innerHTML = '';
+    var slot = ieSlots.find(function (s) { return s.id === ieSlotId; }) || ieSlots[0];
+    ieSlots.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (s.id === slot.id) b.className = 'active';
+      b.textContent = s.label;
+      b.addEventListener('click', function () { ieSlotId = s.id; ieOn = []; renderItemEval(); });
+      tabs.appendChild(b);
+    });
+    list.innerHTML = '';
+    var score = 0;
+    slot.affixes.forEach(function (a) {
+      var on = ieOn.indexOf(a.id) !== -1;
+      if (on) score += a.weight;
+      var lab = document.createElement('label');
+      lab.className = 'opt-row' + (on ? ' on' : '');
+      var left = document.createElement('span'); left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = on;
+      cb.addEventListener('change', function () {
+        if (cb.checked && ieOn.indexOf(a.id) === -1) ieOn.push(a.id);
+        if (!cb.checked) ieOn = ieOn.filter(function (x) { return x !== a.id; });
+        renderItemEval();
+      });
+      var nm = document.createElement('span'); nm.textContent = a.label;
+      left.appendChild(cb); left.appendChild(nm);
+      var wt = document.createElement('span'); wt.className = 'mono gold'; wt.style.fontSize = '11.5px'; wt.textContent = '+' + a.weight;
+      lab.appendChild(left); lab.appendChild(wt); list.appendChild(lab);
+    });
+    var vCol = score >= 70 ? '#7ec296' : score >= 40 ? '#e8d474' : '#90a1c4';
+    var vTxt = score >= 70 ? 'Świetny przedmiot — zachowaj i użyj Exalted Orb / Runes' : score >= 40 ? 'Solidny na kampanię — dobry do tymczasowej zamiany' : 'Słaby roll — lepiej sprzedać lub użyć jako bazę';
+    var scEl = document.getElementById('ie-score'); scEl.textContent = score + '/100'; scEl.style.color = vCol;
+    var vrEl = document.getElementById('ie-verdict'); vrEl.textContent = vTxt; vrEl.style.color = vCol;
+  }
+  renderItemEval();
 })();
 </script>
 </body>
